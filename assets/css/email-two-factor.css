@@ -1,0 +1,70 @@
+/* Email OTP enrollment, recovery and native WordPress challenge components. */
+.hmdia-email-2fa-profile{box-sizing:border-box;width:100%;max-width:900px;padding:20px;margin:12px 0 24px;border:1px solid var(--ui-account-border,#dbe4ff);border-radius:13px;background:var(--ui-account-card,#fff);color:var(--ui-account-text,#111827);font-family:inherit;font-size:13px;line-height:1.45}
+.hmdia-email-2fa-profile .ui-security-row,.hmdia-email-2fa-profile .ui-security-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.hmdia-email-2fa-profile .ui-security-main-toggle{padding-bottom:18px;border-bottom:1px solid var(--ui-account-border,#dbe4ff)}
+.hmdia-email-2fa-profile .ui-security-card{padding:18px 0;border-bottom:1px solid var(--ui-account-border,#dbe4ff)}
+.hmdia-email-2fa-profile .ui-security-card:last-of-type{border-bottom:0;padding-bottom:0}
+.hmdia-email-2fa-profile p{margin:6px 0 0;color:var(--ui-account-muted,#64748b)}
+.hmdia-email-2fa-profile .hmdia-email-2fa-switch{display:inline-flex;align-items:center;gap:10px;flex-shrink:0;font-weight:600}
+.hmdia-email-2fa-profile .ui-switch{position:relative;display:inline-flex;flex:0 0 40px;width:40px;height:22px}
+.hmdia-email-2fa-profile .ui-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}
+.hmdia-email-2fa-profile .ui-switch i{position:absolute;inset:0;pointer-events:none;border-radius:999px;background:#d1d5db;transition:background .16s}
+.hmdia-email-2fa-profile .ui-switch i:before{content:"";position:absolute;inset-inline-start:3px;top:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .16s}
+.hmdia-email-2fa-profile .ui-switch input:checked+i{background:var(--ui-account-primary,#4f46e5)}
+.hmdia-email-2fa-profile .ui-switch input:checked+i:before{transform:translateX(18px)}
+[dir=rtl] .hmdia-email-2fa-profile .ui-switch input:checked+i:before{transform:translateX(-18px)}
+.hmdia-email-2fa-profile .ui-switch input:focus-visible+i{outline:2px solid var(--ui-account-primary,#4f46e5);outline-offset:3px}
+.hmdia-email-2fa-profile .ui-switch input:disabled{cursor:not-allowed}
+.hmdia-email-2fa-profile .ui-switch input:disabled+i{opacity:.55}
+.hmdia-email-2fa-profile .button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:12px;padding:6px 12px;border:1px solid var(--ui-account-border,#dbe4ff);border-radius:8px;background:#fff;color:var(--ui-account-primary,#4f46e5);font:inherit;font-weight:600;line-height:1.3;cursor:pointer}
+.hmdia-email-2fa-profile .button:hover{background:#eef2ff}
+.hmdia-email-2fa-profile .button:focus-visible{outline:2px solid var(--ui-account-primary,#4f46e5);outline-offset:2px}
+.hmdia-email-2fa-profile .button:disabled{opacity:.55;cursor:not-allowed}
+.hmdia-email-2fa-profile .hmdia-email-2fa-notice{padding:12px;border:1px solid #fed7aa;border-radius:9px;margin:0 0 16px;background:#fff7ed;color:#9a3412}
+.hmdia-email-2fa-message{padding:10px 12px;border-radius:9px;background:#eef2ff;color:#374151;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.hmdia-email-2fa-message.is-error{background:#fef2f2;color:#b91c1c}
+.hmdia-email-2fa-message.is-success{background:#f0fdf4;color:#15803d}
+.hmdia-email-2fa-profile .hmdia-email-2fa-message{margin-top:14px}
+.hmdia-email-2fa-profile .ui-recovery-codes{margin-top:14px;padding:14px;border:1px solid #dbe4ff;border-radius:9px;background:#f8faff}
+.hmdia-email-2fa-recovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.hmdia-email-2fa-recovery-grid code{padding:8px;border:1px solid #dbe4ff;border-radius:6px;background:#fff;color:#263244;text-align:center;overflow-wrap:anywhere;user-select:all}
+.hmdia-email-2fa-native h2{font-size:20px;margin:0 0 12px;line-height:1.3}
+.hmdia-email-2fa-native [data-ui-native-2fa-methods]{display:grid;gap:10px;margin:18px 0}
+.hmdia-email-2fa-native [data-ui-native-2fa-code-wrap]{margin-top:18px}
+.hmdia-email-2fa-native .hmdia-email-2fa-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.hmdia-email-2fa-native input{box-sizing:border-box;width:100%;margin-top:8px}
+.hmdia-email-2fa-native [hidden],.hmdia-email-2fa-profile [hidden]{display:none!important}
+body.hmdia-email-2fa-step #loginform>.user-pass-wrap,body.hmdia-email-2fa-step #loginform>p{display:none}
+body.hmdia-email-2fa-step #loginform .hmdia-email-2fa-native{display:block}
+/* The body-portalled dialog owns its styles independently of form roots. */
+@layer hmdia-email-2fa-dialog {
+.hmdia-email-2fa-dialog :where(h2,p,label,span,input,button){font-family:inherit!important;font-style:inherit!important;font-variant:inherit!important;letter-spacing:normal!important;text-transform:none!important;text-shadow:none!important;text-align:inherit!important;box-sizing:border-box!important}
+.hmdia-email-2fa-dialog-field>span{font:inherit!important;color:inherit!important;margin:0!important;padding:0!important}
+.hmdia-email-2fa-dialog-overlay [hidden]{display:none!important}
+.hmdia-email-2fa-dialog-overlay{position:fixed!important;inset:0!important;z-index:100000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:20px!important;box-sizing:border-box!important;background:rgba(15,23,42,.68)!important;backdrop-filter:blur(3px)!important}
+.hmdia-email-2fa-dialog{box-sizing:border-box!important;max-width:440px!important;width:100%!important;max-height:calc(100vh - 40px)!important;overflow:auto!important;padding:24px!important;border:1px solid #dbe4ff!important;border-radius:18px!important;background:#fff!important;color:#111827!important;box-shadow:0 24px 80px rgba(0,0,0,.3)!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif!important;font-size:13px!important;font-weight:400!important;font-style:normal!important;font-variant:normal!important;font-stretch:normal!important;line-height:1.5!important;text-align:start!important;letter-spacing:normal!important;text-transform:none!important;text-shadow:none!important}
+.hmdia-email-2fa-dialog h2{margin:0 0 12px!important;padding:0!important;font-size:18px!important;font-weight:700!important;line-height:1.3!important;color:#111827!important}
+.hmdia-email-2fa-dialog .hmdia-authenticator-qr{box-sizing:content-box!important;width:160px!important;height:160px!important;margin:0 auto 14px!important;padding:12px!important;background:#fff!important}
+.hmdia-email-2fa-dialog .hmdia-authenticator-qr :is(canvas,img){max-width:100%!important;box-shadow:none!important}
+.hmdia-authenticator-key code{overflow-wrap:anywhere;user-select:all}
+.hmdia-email-2fa-dialog p:not(.hmdia-email-2fa-message){margin:0 0 14px!important;color:#475569!important;font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important}
+.hmdia-email-2fa-dialog .hmdia-email-2fa-message{margin:0 0 14px!important;padding:10px 12px!important;border-radius:9px!important;background:#eef2ff!important;color:#475569!important;font:inherit!important;font-size:13px!important;line-height:1.45!important;overflow-wrap:anywhere!important}
+.hmdia-email-2fa-dialog .hmdia-email-2fa-message.is-error{background:#fef2f2!important;color:#b91c1c!important}
+.hmdia-email-2fa-dialog .hmdia-email-2fa-message.is-success{background:#f0fdf4!important;color:#15803d!important}
+.hmdia-email-2fa-dialog-field{display:grid!important;gap:8px!important;margin:16px 0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font:inherit!important;font-weight:600!important;color:#374151!important}
+.hmdia-email-2fa-dialog-field input{appearance:none!important;box-sizing:border-box!important;margin:0!important;min-height:0!important;max-width:100%!important;box-shadow:none!important;width:100%!important;height:36px!important;padding:5px 9px!important;border:1px solid #cfd6e1!important;border-radius:8px!important;background:#fff!important;color:#263244!important;font:inherit!important}
+.hmdia-email-2fa-dialog-actions{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin-top:18px!important}
+.hmdia-email-2fa-dialog-actions .button{box-sizing:border-box!important;margin:0!important;height:auto!important;line-height:1.5!important;text-decoration:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:36px!important;padding:6px 14px!important;border:1px solid #dbe4ff!important;border-radius:8px!important;background:#fff!important;color:#4f46e5!important;font:inherit!important;font-weight:600!important;cursor:pointer!important}
+
+/* Body-portalled dialog actions retain the Account palette over theme styles. */
+.hmdia-email-2fa-dialog-overlay .hmdia-email-2fa-dialog .hmdia-email-2fa-dialog-actions .button{appearance:none!important;border:1px solid var(--ui-primary,#4f46e5)!important;background:#fff!important;color:var(--ui-primary,#4f46e5)!important;box-shadow:none!important}
+.hmdia-email-2fa-dialog-overlay .hmdia-email-2fa-dialog .hmdia-email-2fa-dialog-actions .button-primary{background:var(--ui-primary,#4f46e5)!important;color:#fff!important}
+.hmdia-email-2fa-dialog-overlay .hmdia-email-2fa-dialog .hmdia-email-2fa-dialog-actions .button:hover:not(:disabled){background:#eef2ff!important;background:color-mix(in srgb,var(--ui-primary,#4f46e5) 8%,#fff)!important}
+.hmdia-email-2fa-dialog-overlay .hmdia-email-2fa-dialog .hmdia-email-2fa-dialog-actions .button-primary:hover:not(:disabled){background:var(--ui-primary,#4f46e5)!important;background:color-mix(in srgb,var(--ui-primary,#4f46e5) 88%,#000)!important}
+.hmdia-email-2fa-dialog-overlay .hmdia-email-2fa-dialog .hmdia-email-2fa-dialog-actions .button:focus-visible{outline:2px solid var(--ui-primary,#4f46e5)!important;outline-offset:3px!important}
+.hmdia-email-2fa-dialog :focus-visible{outline:2px solid #6366f1!important;outline-offset:2px!important}
+.hmdia-email-2fa-dialog-actions .button:disabled{opacity:.55!important;cursor:wait!important}
+@media(max-width:600px){.hmdia-email-2fa-dialog-overlay{padding:12px!important}.hmdia-email-2fa-dialog{padding:20px!important;max-height:calc(100vh - 24px)!important}}
+}
+@media(max-width:600px){.hmdia-email-2fa-profile{padding:14px}.hmdia-email-2fa-profile .ui-security-row,.hmdia-email-2fa-profile .ui-security-card-head{flex-direction:column;gap:12px}.hmdia-email-2fa-profile .hmdia-email-2fa-switch{justify-content:space-between;width:100%}.hmdia-email-2fa-recovery-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.hmdia-email-2fa-profile .ui-switch i,.hmdia-email-2fa-profile .ui-switch i:before{transition:none}}

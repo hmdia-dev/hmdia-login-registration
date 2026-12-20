@@ -1,0 +1,26 @@
+.hmdia-turnstile-slot {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 300px !important;
+  min-width: 0;
+  /* The mounted iframe must not set the minimum width of its form. */
+  contain: inline-size;
+}
+
+.hmdia-turnstile-slot.hmdia-turnstile-fitted {
+  height: var(--hmdia-turnstile-height);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.hmdia-turnstile-slot.hmdia-turnstile-fitted > .hmdia-turnstile-mount {
+  position: absolute !important;
+  top: 0;
+  left: 50%;
+  width: var(--hmdia-turnstile-mount-width) !important;
+  max-width: none !important;
+  margin: 0 !important;
+  transform: translateX(-50%) scale(var(--hmdia-turnstile-scale));
+  transform-origin: center top;
+}

@@ -1,0 +1,49 @@
+/* Keep the default panels out of the first paint while saved tabs are restored. */
+html.sav-settings-restoring .sav-admin-wrap{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+
+/* Shared Core and Pro settings actions. */
+.sav-admin-wrap .sav-settings-form.sav-has-settings-save-bar{padding-bottom:84px}
+.sav-admin-wrap .sav-settings-save-bar{
+  position:fixed;bottom:15px;inset-inline-end:15px;z-index:50;
+  box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end;gap:10px;
+  width:max-content;max-width:calc(100vw - 30px);margin:0;padding:10px;
+  border:1px solid #4f46e5;border-radius:10px;background:#fff;
+  box-shadow:0 12px 30px rgba(15,23,42,.14);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(calc(100% + 15px));
+  transition:opacity .3s ease,visibility .3s ease,transform .3s ease;
+}
+.sav-admin-wrap .sav-settings-save-bar[hidden]{display:none!important}
+.sav-admin-wrap .sav-settings-save-bar.is-active{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+.sav-admin-wrap .sav-settings-save-bar button.button{
+  display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;gap:7px;
+  width:auto!important;min-width:0!important;min-height:40px!important;height:40px!important;
+  margin:0!important;padding:0 16px!important;border:1px solid #dbe4ff!important;border-radius:8px!important;
+  background:#fff!important;color:#4f46e5!important;font-size:14px!important;font-weight:600!important;
+  line-height:1!important;text-decoration:none;box-shadow:none!important;transform:none!important;
+}
+.sav-admin-wrap .sav-settings-save-bar button.button.button-primary.sav-settings-save{
+  background:#4f46e5!important;background-image:none!important;border-color:#4f46e5!important;color:#fff!important;
+}
+.sav-admin-wrap .sav-settings-save-bar button.button:hover:not(:disabled){background:#eef2ff!important}
+.sav-admin-wrap .sav-settings-save-bar button.button.button-primary.sav-settings-save:hover:not(:disabled){background:#4338ca!important;border-color:#4338ca!important;color:#fff!important}
+.sav-admin-wrap .sav-settings-save-bar button.button:focus-visible{outline:2px solid #4f46e5!important;outline-offset:3px}
+.sav-admin-wrap .sav-settings-save-bar button.button:disabled{opacity:.65!important;cursor:default!important}
+.sav-admin-wrap .sav-settings-form[aria-busy="true"] .sav-settings-save-bar button.sav-settings-save{cursor:wait!important}
+.sav-admin-wrap .sav-settings-save-feedback{
+  position:fixed;bottom:15px;inset-inline-end:15px;z-index:50;
+  box-sizing:border-box;max-width:min(380px,calc(100vw - 30px));overflow-wrap:anywhere;
+}
+.sav-admin-wrap .sav-settings-save-feedback:not(:empty){
+  padding:10px 12px;border:1px solid #BBF7D0;border-radius:10px;background:#F0FDF4;color:#166534;
+  box-shadow:0 12px 30px rgba(15,23,42,.14);font-size:14px;font-weight:600;line-height:1.4;
+}
+.sav-admin-wrap .sav-settings-save-bar.is-active + .sav-settings-save-feedback{bottom:85px}
+.sav-admin-wrap .sav-settings-save-feedback.is-error:not(:empty){border-color:#FECACA;background:#FEF2F2;color:#991B1B}
+.sav-admin-wrap .sav-settings-form select:disabled{
+  background-repeat:no-repeat!important;background-position:right 8px center!important;background-size:16px 16px!important;
+}
+.rtl .sav-admin-wrap .sav-settings-form select:disabled{background-position:left 8px center!important}
+.sav-admin-wrap .sav-settings-form select[multiple]:disabled{background-image:none!important}
+@media(prefers-reduced-motion:reduce){.sav-admin-wrap .sav-settings-save-bar{transition:none}}

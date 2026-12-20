@@ -1,0 +1,62 @@
+.sav-admin-wrap .sav-2fa-usage-method{margin:0 0 4px}
+.sav-admin-wrap .sav-2fa-usage-method .sav-toggle-row{margin-bottom:0}
+.sav-admin-wrap .sav-2fa-usage-method+.sav-2fa-usage-method .sav-toggle-row{border-top:1px solid #f0f2f5}
+.sav-admin-wrap .sav-2fa-method-copy{min-width:0;flex:1}
+.sav-admin-wrap .sav-2fa-method-copy .sav-option-label-line{flex-wrap:wrap;gap:7px}
+.sav-admin-wrap .sav-2fa-method-copy label{cursor:pointer}
+.sav-admin-wrap .sav-2fa-usage-count{color:#64748b;font-size:11px;font-weight:500;white-space:nowrap}
+.sav-admin-wrap .sav-2fa-view-users{display:inline-flex;align-items:center;min-height:28px;padding:0 3px;border:0;border-radius:4px;background:transparent;color:#4f46e5;font:inherit;font-size:11px;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.sav-admin-wrap .sav-2fa-view-users:hover{color:#4338ca}
+.sav-admin-wrap .sav-2fa-view-users:focus-visible,.sav-2fa-users-drawer button:focus-visible{outline:2px solid #6366f1;outline-offset:3px}
+.sav-admin-wrap .sav-2fa-usage-lock{margin:3px 0 10px;padding:8px 10px;border:1px solid #fed7aa;border-radius:9px;background:#fff7ed;color:#9a3412;font-size:11px;line-height:1.45}
+.sav-admin-wrap .sav-2fa-usage-status{margin:8px 0;color:#64748b;font-size:11px}
+.sav-admin-wrap .sav-2fa-usage-status.is-error{color:#b91c1c}
+.sav-admin-wrap .sav-2fa-view-users[hidden],.sav-admin-wrap .sav-2fa-usage-lock[hidden],.sav-admin-wrap .sav-2fa-usage-status[hidden],.sav-2fa-users-drawer [hidden]{display:none!important}
+html.sav-2fa-users-open,body.sav-2fa-users-open{overflow:hidden!important}
+.sav-2fa-users-drawer{font-family:inherit;font-size:13px;line-height:1.45}
+.sav-2fa-users-drawer,.sav-2fa-users-drawer *{box-sizing:border-box}
+.sav-2fa-users-drawer .sav-user-modal-dialog{width:min(30vw,456px);max-width:calc(100vw - 24px)}
+.sav-2fa-users-drawer .sav-user-modal-backdrop{background:rgba(15,23,42,.68);backdrop-filter:blur(3px)}
+.sav-2fa-users-toolbar{position:relative;padding:22px 24px;padding-inline-end:66px;border-bottom:1px solid #dbe4ff;background:#fff}
+.sav-2fa-users-toolbar h2{margin:0;color:#111827;font-size:16px;font-weight:700;line-height:1.35}
+.sav-2fa-users-drawer .sav-user-modal-close{top:16px;right:auto;inset-inline-end:18px;width:38px;height:38px}
+.sav-2fa-users-drawer .sav-user-modal-body{padding:22px 24px 24px}
+.sav-2fa-users-search{margin-bottom:18px}
+.sav-2fa-users-search label{display:block;margin-bottom:5px;color:#374151;font-size:13px;font-weight:600}
+.sav-2fa-users-search>div{display:flex;gap:8px}
+.sav-2fa-users-search input{flex:1;min-width:0;height:36px;margin:0;padding:5px 9px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#263244;font-size:13px}
+.sav-2fa-users-search input:focus{border-color:#6366f1;box-shadow:0 0 0 1px #6366f1;outline:none}
+.sav-2fa-users-drawer .button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin:0;padding:0 12px;border:1px solid #dbe4ff;border-radius:8px;background:#fff;color:#4f46e5;font-size:12px;font-weight:600;cursor:pointer}
+.sav-2fa-users-drawer .button:hover{border-color:#c7d2fe;background:#eef2ff;color:#4338ca}
+.sav-2fa-users-drawer .button:disabled{color:#94a3b8;border-color:#e1e6ee;background:#f1f5f9;cursor:default}
+.sav-2fa-users-message{margin:0 0 14px;padding:10px 12px;border:1px solid #dbe4ff;border-radius:9px;background:#eef2ff;color:#475569;font-size:12px}
+.sav-2fa-users-message.is-error{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
+.sav-2fa-users-retry{margin-bottom:14px!important}
+.sav-2fa-users-list{display:grid;gap:12px}
+.sav-2fa-user-card{min-width:0;padding:16px;border:1px solid #dbe4ff;border-radius:13px;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+.sav-2fa-user-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sav-2fa-user-heading h3{margin:0;color:#111827;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.sav-2fa-user-card p{margin:5px 0 0;overflow-wrap:anywhere}
+.sav-2fa-user-username{color:#64748b;font-size:11px}
+.sav-2fa-user-email{color:#374151;font-size:12px}
+.sav-2fa-user-methods{padding-top:7px;color:#475569;font-size:11px;line-height:1.5}
+.sav-2fa-dependent-badge{display:inline-flex;padding:3px 7px;border:1px solid #fed7aa;border-radius:999px;background:#fff7ed;color:#9a3412;font-size:10px;font-weight:700;line-height:1.3}
+.sav-2fa-users-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;color:#64748b;font-size:12px}
+@media(max-width:1100px){.sav-2fa-users-drawer .sav-user-modal-dialog{width:min(46.8vw,432px)}}
+@media(max-width:782px){.sav-2fa-users-drawer .sav-user-modal-dialog{width:100vw;max-width:100vw}.sav-2fa-users-drawer .sav-user-modal-body{padding:18px}.sav-2fa-users-toolbar{padding-inline-start:18px}.sav-2fa-users-pagination{gap:6px}.sav-2fa-users-pagination .button{padding:0 9px}}
+@media(prefers-reduced-motion:reduce){.sav-2fa-users-drawer .sav-user-modal-dialog,.sav-2fa-users-drawer .sav-user-modal-backdrop{transition:none}}
+.sav-2fa-master-confirm[hidden]{display:none!important}
+html.sav-2fa-master-confirm-open,body.sav-2fa-master-confirm-open{overflow:hidden!important}
+.sav-2fa-master-confirm{position:fixed;inset:0;z-index:100300;display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit;font-size:13px;line-height:1.45}
+.sav-2fa-master-confirm,.sav-2fa-master-confirm *{box-sizing:border-box}
+.sav-2fa-master-confirm-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.68);backdrop-filter:blur(3px)}
+.sav-2fa-master-confirm-dialog{position:relative;width:min(100%,480px);max-height:calc(100dvh - 40px);overflow:auto;padding:25px;border:1px solid #dbe4ff;border-radius:18px;background:#fff;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.sav-2fa-master-confirm-dialog h2{margin:0 0 12px;color:#111827;font-size:16px;font-weight:700;line-height:1.35}
+.sav-2fa-master-confirm-dialog p{margin:0;color:#475569;font-size:13px;line-height:1.55}
+.sav-2fa-master-confirm-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:22px}
+.sav-2fa-master-confirm-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border:1px solid #dbe4ff;border-radius:8px;background:#fff;color:#4f46e5;font-size:12px;font-weight:600;cursor:pointer}
+.sav-2fa-master-confirm-actions button:hover{background:#eef2ff;color:#4338ca}
+.sav-2fa-master-confirm-actions .sav-2fa-master-confirm-off{border-color:#4f46e5;background:#4f46e5;color:#fff}
+.sav-2fa-master-confirm-actions .sav-2fa-master-confirm-off:hover{border-color:#4338ca;background:#4338ca;color:#fff}
+.sav-2fa-master-confirm-actions button:focus-visible{outline:2px solid #6366f1;outline-offset:3px}
+@media(max-width:600px){.sav-2fa-master-confirm{padding:14px}.sav-2fa-master-confirm-dialog{padding:20px}.sav-2fa-master-confirm-actions{justify-content:stretch}.sav-2fa-master-confirm-actions button{flex:1}}

@@ -1,0 +1,850 @@
+@import url("icon-motion.css?v=2.0.48");
+
+.ui-account-shell{
+  width:100%;max-width:var(--ui-account-max-width,100%);margin:24px auto;
+  background:var(--ui-account-background,#fff);color:var(--ui-account-text,#111827);
+  border:1px solid var(--ui-account-border,#dbe4ff);border-radius:var(--ui-account-radius,16px);
+  /* form-priority:runtime */box-shadow:var(--ui-account-shadow,none);/* form-priority:end */
+  padding:var(--ui-account-padding,24px);box-sizing:border-box;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif
+}
+.ui-account-shell *{box-sizing:border-box}
+/* form-priority:runtime */.ui-account-shell[data-ui-account-session-hidden],
+.ui-account-shell[data-ui-account-session-hidden] *,
+[data-ui-account-reauth][data-ui-account-session-hidden],
+[data-ui-account-reauth][data-ui-account-session-hidden] *{visibility:hidden!important}/* form-priority:end */
+@layer hmdia-form-state {
+  .hmdia-account-session-status[hidden],
+  .hmdia-account-session-status button[hidden]{display:none!important}
+  .ui-account-shell[data-ui-account-session-hidden],
+  [data-ui-account-reauth][data-ui-account-session-hidden]{opacity:0!important}
+}
+.ui-account-header{margin-bottom:18px}
+.ui-account-header h2{margin:0;color:var(--ui-account-title-color,var(--ui-account-text,#111827));font:inherit;font-size:var(--ui-account-title-font-size,27px);font-weight:700;line-height:1.2}
+.ui-account-header p{margin:6px 0 0;color:var(--ui-account-muted,#64748b);font-size:var(--ui-account-field-font-size,13px)}
+/* Account identity and the owner's local profile image. */
+.ui-account-shell .ui-account-identity{display:flex;align-items:center;gap:11px;margin:10px 0 0;padding:0;min-width:0;text-align:start}
+.ui-account-shell .ui-account-identity-copy{display:block;min-width:0;max-width:100%;margin:0;padding:0}
+.ui-account-shell .ui-account-display-name{display:block;margin:0;padding:0;color:var(--ui-account-text,#111827);font-family:inherit;font-size:var(--ui-account-field-font-size,13px);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.ui-account-shell .ui-account-identity-copy .ui-account-custom-subtitle{margin:3px 0 0;padding:0;color:var(--ui-account-muted,#64748b);font-family:inherit;font-size:var(--ui-account-field-font-size,13px);font-weight:400;line-height:1.45;overflow-wrap:anywhere}
+.ui-account-shell .ui-account-avatar{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;max-width:40px;margin:0;padding:0;overflow:hidden;border:1px solid var(--ui-account-border,#dbe4ff);border-radius:50%;background:var(--ui-account-field-background,#f8fafc);color:var(--ui-account-muted,#64748b);line-height:1;vertical-align:middle}
+.ui-account-shell .ui-account-avatar .ui-account-avatar-image{display:block;width:100%;height:100%;min-width:0;max-width:100%;margin:0;padding:0;border:0;border-radius:50%;box-shadow:none;object-fit:cover;object-position:center;aspect-ratio:1}
+.ui-account-shell .ui-account-avatar-placeholder{display:flex;align-items:center;justify-content:center;width:100%;height:100%;margin:0;padding:0;background:var(--ui-account-field-background,#f8fafc);color:var(--ui-account-muted,#64748b)}
+.ui-account-shell .ui-account-avatar-placeholder svg{display:block;width:62%;height:62%;margin:0;padding:0;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ui-account-shell .ui-account-avatar-form{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin:0 0 22px;padding:0 0 22px;border:0;border-bottom:1px solid var(--ui-account-border,#dbe4ff);font-family:inherit;text-align:start}
+.ui-account-shell .ui-account-avatar-form [data-hmdia-form-script-notice]{align-self:stretch}
+.ui-account-shell .ui-account-profile-avatar{width:72px;height:72px;min-width:72px;max-width:72px}
+.ui-account-shell .ui-account-avatar-controls{display:flex;flex-direction:column;align-items:flex-start;gap:9px;width:320px;min-width:0;max-width:100%;margin:0;padding:0}
+.ui-account-shell .ui-account-avatar-label-row{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;margin:0;padding:0;border:0;line-height:1.4}
+.ui-account-shell .ui-account-avatar-label{display:block;margin:0;padding:0;color:var(--ui-account-field-label-color,#111827);font-family:inherit;font-size:var(--ui-account-field-label-font-size,13px);font-weight:var(--ui-account-field-label-font-weight,600);line-height:1.4;text-align:start}
+.ui-account-shell button.ui-account-image-help-toggle{appearance:none!important;display:inline-flex!important;flex:0 0 21px;align-items:center!important;justify-content:center!important;position:static!important;width:21px!important;min-width:21px!important;max-width:21px!important;height:21px!important;min-height:21px!important;margin:0!important;padding:0!important;border:1px solid #c7d2fe!important;border-radius:50%!important;background:#f5f6ff!important;color:#4f46e5!important;font:400 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;text-align:center!important;text-transform:none!important;text-decoration:none!important;letter-spacing:normal!important;box-shadow:none!important;cursor:pointer}
+.ui-account-shell button.ui-account-image-help-toggle:hover,.ui-account-shell button.ui-account-image-help-toggle[aria-expanded=true]{border-color:#818cf8!important;background:#eef2ff!important;color:#4338ca!important}
+.ui-account-shell button.ui-account-image-help-toggle:focus-visible{outline:2px solid #6366f1!important;outline-offset:2px}
+.ui-account-shell .ui-account-image-help-toggle svg{display:block!important;width:13px!important;height:13px!important;margin:0!important;padding:0!important;fill:none!important;stroke:currentColor!important;stroke-width:1.5!important;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ui-account-shell .ui-account-image-help-toggle svg .ui-account-image-help-dot{fill:currentColor!important;stroke:none!important}
+.ui-account-shell .ui-account-avatar-file{display:block;position:static;width:100%;min-width:0;max-width:100%;height:auto;min-height:40px;margin:0;padding:6px;border:1px solid var(--ui-account-field-border,#d1d5db);border-radius:var(--ui-account-field-radius,9px);background:var(--ui-account-field-background,#fff);color:var(--ui-account-field-text,#111827);font-family:inherit;font-size:var(--ui-account-field-font-size,13px);font-weight:var(--ui-account-field-font-weight,400);line-height:1.4;box-shadow:none;text-align:start}
+.ui-account-shell .ui-account-avatar-file::file-selector-button{margin:0;margin-inline-end:10px;padding:7px 10px;border:1px solid var(--ui-account-border,#dbe4ff);border-radius:6px;background:var(--ui-account-secondary-background,#fff);color:var(--ui-account-secondary-text,#374151);font:inherit;line-height:1.2;cursor:pointer}
+.ui-account-shell .ui-account-avatar-file:focus-visible{outline:2px solid var(--ui-account-primary,#4f46e5);outline-offset:2px}
+.ui-account-shell .ui-account-avatar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0;padding:0}
+.ui-account-shell .ui-account-avatar-form .ui-account-message{width:100%;margin:0;overflow-wrap:anywhere;outline:0;box-shadow:none}
+.ui-account-shell .ui-account-avatar-image[hidden],.ui-account-shell .ui-account-avatar-placeholder[hidden],.ui-account-shell [data-ui-account-avatar-remove][hidden]{display:none!important}
+@media(max-width:560px){.ui-account-shell .ui-account-avatar-form{margin-bottom:18px;padding-bottom:18px}.ui-account-shell .ui-account-profile-avatar{width:64px;height:64px;min-width:64px;max-width:64px}.ui-account-shell .ui-account-avatar-file{font-size:16px}}
+/* The explanatory popup is portalled outside theme and builder containers. */
+body .hmdia-account-image-help-popover{box-sizing:border-box!important;display:block!important;position:fixed!important;right:auto!important;bottom:auto!important;z-index:100000!important;width:360px;max-width:calc(100vw - 24px)!important;max-height:calc(100vh - 24px);overflow:auto!important;overscroll-behavior:contain;margin:0!important;padding:19px 20px!important;border:1px solid #4f46e5!important;border-radius:10px!important;background:#fff!important;color:#475569!important;font:400 13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;text-align:start!important;text-transform:none!important;text-decoration:none!important;letter-spacing:normal!important;box-shadow:0 12px 30px rgba(15,23,42,.14)!important;overflow-wrap:anywhere!important;white-space:normal!important}
+body .hmdia-account-image-help-popover[hidden]{display:none!important}
+body .hmdia-account-image-help-popover>strong{display:block!important;margin:0 0 8px!important;padding:0!important;border:0!important;color:#111827!important;font:700 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:normal!important;text-transform:none!important}
+body .hmdia-account-image-help-popover>span{display:block!important;margin:0!important;padding:0!important;border:0!important;color:#475569!important;font:400 13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:normal!important;text-transform:none!important}
+.ui-account-workspace{display:grid;grid-template-columns:var(--ui-account-nav-width,220px) minmax(0,1fr);gap:var(--ui-account-gap,20px);align-items:start}
+.ui-account-nav{display:flex;flex-direction:column;gap:5px;padding:8px;background:var(--ui-account-nav-background,#fff);border:1px solid var(--ui-account-border,#dbe4ff);border-radius:calc(var(--ui-account-radius,16px) - 4px)}
+.ui-account-shell .ui-account-nav :is(button, :where(.ui-account-nav-tab)){appearance:none!important;border:0!important;background:transparent!important;color:var(--ui-account-nav-text,#374151)!important;display:flex;align-items:center;gap:9px;width:100%;padding:11px 12px;border-radius:9px;cursor:pointer;text-align:left;font:inherit;font-size:var(--ui-account-nav-font-size,14px);font-weight:var(--ui-account-nav-font-weight,600);line-height:1.2;box-shadow:none!important;text-decoration:none!important}
+.ui-account-shell .ui-account-nav :is(button, :where(.ui-account-nav-tab)):not(.active):hover,.ui-account-shell .ui-account-nav :is(button, :where(.ui-account-nav-tab)):not(.active):focus-visible{background:color-mix(in srgb,var(--ui-account-nav-active-background,#4f46e5) 9%,transparent)!important;color:var(--ui-account-nav-text,#374151)!important}
+.ui-account-shell .ui-account-nav :is(button, :where(.ui-account-nav-tab)).active,.ui-account-shell .ui-account-nav :is(button, :where(.ui-account-nav-tab)).active:hover,.ui-account-shell .ui-account-nav :is(button, :where(.ui-account-nav-tab)).active:focus,.ui-account-shell .ui-account-nav :is(button, :where(.ui-account-nav-tab)).active:focus-visible{background:var(--ui-account-nav-active-background,#4f46e5)!important;color:var(--ui-account-nav-active-text,#fff)!important}
+.ui-account-nav .dashicons{width:18px;height:18px;font-size:18px;color:inherit!important}
+.ui-account-content{min-width:0;background:var(--ui-account-card,#fff);border:1px solid var(--ui-account-border,#dbe4ff);border-radius:calc(var(--ui-account-radius,16px) - 4px);padding:22px}
+.ui-account-panel[hidden]{display:none!important}
+.ui-account-section-heading{display:var(--ui-account-heading-display,block);margin:0 0 18px;padding:0 0 12px;border-bottom:1px solid var(--ui-account-border,#dbe4ff)}
+.ui-account-section-heading h3{margin:0;color:var(--ui-account-text,#111827);font:inherit;font-size:var(--ui-account-heading-font-size,21px);font-weight:700}
+.ui-account-form{display:flex;flex-direction:column;gap:15px}
+.ui-account-form .hmdia-profile-phone,
+.ui-account-form .hmdia-profile-email{display:flex;flex-direction:column;gap:inherit;min-width:0}
+.ui-account-form .hmdia-profile-phone [hidden]{display:none!important}
+.ui-account-form[data-ui-account-profile-form] .ui-account-grid.two>*{min-width:0}
+/* Override the design template frame only for individual controls in the profile grid. */
+.ui-account-form .hmdia-profile-phone .ui-account-registration-fields,
+.ui-account-form .ui-account-registration-fields.hmdia-profile-inline{grid-template-columns:minmax(0,1fr);padding:0;border:0}
+.ui-account-form .hmdia-profile-phone select{min-width:0;max-width:100%}
+.ui-account-form .ui-account-registration-fields{display:grid;gap:15px;min-width:0;margin:0;padding:14px;border:1px solid var(--ui-account-border,#dbe4ff);border-radius:var(--ui-account-field-radius,9px)}
+.ui-account-form .ui-account-registration-fields legend{padding-inline:5px;color:var(--ui-account-field-label-color,#111827);font-weight:600}
+.ui-account-form .ui-account-registration-fields :is(select,textarea,input[type=date],input[type=datetime-local],input[type=number],input[type=url]){width:100%;min-height:43px;box-sizing:border-box;margin:0;padding:9px 12px;background:var(--ui-account-field-background,#fff);color:var(--ui-account-field-text,#111827);border:1px solid var(--ui-account-field-border,#d1d5db);border-radius:var(--ui-account-field-radius,9px);font:inherit;font-size:var(--ui-account-field-font-size,13px)}
+.ui-account-form .ui-account-registration-fields :is(select,textarea):focus-visible{outline:2px solid var(--ui-account-primary,#4f46e5);outline-offset:2px}
+.ui-account-form .ui-account-profile-choices{display:grid;gap:8px;min-width:0;margin:0;padding:0;border:none}
+.ui-account-form .ui-account-profile-choices legend{padding:0;margin-bottom:5px}
+.ui-account-form .ui-account-registration-fields .ui-account-profile-choice{flex-direction:row;align-items:center}
+.ui-account-form .ui-account-registration-fields input[readonly]{background:#f3f4f6}
+.ui-account-form label{display:flex;flex-direction:column;gap:7px;margin:var(--ui-account-field-margin-top,0) var(--ui-account-field-margin-right,0) var(--ui-account-field-margin-bottom,0) var(--ui-account-field-margin-left,0)}
+.ui-account-form label>span{color:var(--ui-account-field-label-color,#111827);font-size:var(--ui-account-field-label-font-size,13px);font-weight:var(--ui-account-field-label-font-weight,600);margin:var(--ui-account-field-label-margin-top,0) var(--ui-account-field-label-margin-right,0) var(--ui-account-field-label-margin-bottom,0) var(--ui-account-field-label-margin-left,0)}
+.ui-account-form :is(input[type=text],:where(.ui-account-registration-fields) input[type=tel]),.ui-account-form input[type=email],.ui-account-form input[type=password]{width:100%;min-height:43px;margin:0;padding:var(--ui-account-field-padding-top,9px) var(--ui-account-field-padding-right,12px) var(--ui-account-field-padding-bottom,9px) var(--ui-account-field-padding-left,12px);background:var(--ui-account-field-background,#fff);color:var(--ui-account-field-text,#111827);border-style:var(--ui-account-field-border-style,solid);border-color:var(--ui-account-field-border,#d1d5db);border-width:var(--ui-account-field-border-width-top,var(--ui-account-field-border-width,1px)) var(--ui-account-field-border-width-right,var(--ui-account-field-border-width,1px)) var(--ui-account-field-border-width-bottom,var(--ui-account-field-border-width,1px)) var(--ui-account-field-border-width-left,var(--ui-account-field-border-width,1px));border-radius:var(--ui-account-field-radius-top-left,var(--ui-account-field-radius,9px)) var(--ui-account-field-radius-top-right,var(--ui-account-field-radius,9px)) var(--ui-account-field-radius-bottom-right,var(--ui-account-field-radius,9px)) var(--ui-account-field-radius-bottom-left,var(--ui-account-field-radius,9px));font:inherit;font-size:var(--ui-account-field-font-size,13px);font-weight:var(--ui-account-field-font-weight,400);box-shadow:none;outline:none}
+.ui-account-form input:focus{border-color:var(--ui-account-primary,#4f46e5);box-shadow:0 0 0 2px color-mix(in srgb,var(--ui-account-primary,#4f46e5) 16%,transparent)}
+.ui-account-form input:disabled,.ui-account-form input[name="user_email"][readonly]{background:#f3f4f6;color:var(--ui-account-muted,#64748b)}
+.ui-account-form input:disabled{cursor:not-allowed}
+.ui-account-password-field{position:relative;width:100%;min-width:0}
+.ui-account-form .ui-account-password-field input[type=password],.ui-account-form .ui-account-password-field input[type=text]{padding-right:max(46px,var(--ui-account-field-padding-right,12px))}
+.ui-account-shell .ui-account-password-toggle{appearance:none!important;position:absolute;top:50%;right:8px;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0!important;padding:0!important;transform:translateY(-50%);border:0!important;border-radius:7px!important;background:transparent!important;color:var(--ui-account-muted,#64748b)!important;box-shadow:none!important;cursor:pointer;line-height:1}
+.ui-account-shell .ui-account-password-toggle:hover{background:color-mix(in srgb,var(--ui-account-primary,#4f46e5) 8%,transparent)!important;color:var(--ui-account-primary,#4f46e5)!important}
+.ui-account-shell .ui-account-password-toggle:focus-visible{outline:2px solid var(--ui-account-primary,#4f46e5)!important;outline-offset:1px}
+.ui-account-password-toggle svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ui-account-password-toggle .ui-account-eye-off{display:none}
+.ui-account-password-toggle[aria-pressed=true] .ui-account-eye-open{display:none}
+.ui-account-password-toggle[aria-pressed=true] .ui-account-eye-off{display:block}
+.ui-account-grid{display:grid;gap:14px}.ui-account-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ui-account-form-actions,.ui-account-session-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:3px}
+.ui-account-shell .ui-account-button{appearance:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:40px!important;margin:var(--ui-account-button-margin-top,0) var(--ui-account-button-margin-right,0) var(--ui-account-button-margin-bottom,0) var(--ui-account-button-margin-left,0)!important;padding:var(--ui-account-button-padding-top,8px) var(--ui-account-button-padding-right,15px) var(--ui-account-button-padding-bottom,8px) var(--ui-account-button-padding-left,15px)!important;border-width:var(--ui-account-button-border-width,0px)!important;border-style:var(--ui-account-button-border-style,solid)!important;border-color:var(--ui-account-button-border-color,#d1d5db)!important;border-radius:var(--ui-account-button-radius-top-left,var(--ui-account-button-radius,8px)) var(--ui-account-button-radius-top-right,var(--ui-account-button-radius,8px)) var(--ui-account-button-radius-bottom-right,var(--ui-account-button-radius,8px)) var(--ui-account-button-radius-bottom-left,var(--ui-account-button-radius,8px))!important;font:inherit!important;font-size:var(--ui-account-button-font-size,13px)!important;font-weight:var(--ui-account-button-font-weight,650)!important;line-height:1.2!important;text-decoration:none!important;cursor:pointer!important;box-shadow:none!important}
+.ui-account-shell .ui-account-button.primary,
+.ui-account-shell .ui-profile-security .ui-account-button.primary,
+.ui-account-shell .ui-profile-security .ui-security-card>.ui-account-button[data-ui-recovery-regenerate]{
+  background:var(--ui-account-button-background,var(--ui-account-primary,#4f46e5))!important;
+  color:var(--ui-account-primary-text,#fff)!important;
+}
+.ui-account-shell .ui-account-button.primary:hover,
+.ui-account-shell .ui-account-button.primary:focus,
+.ui-account-shell .ui-profile-security .ui-account-button.primary:hover,
+.ui-account-shell .ui-profile-security .ui-account-button.primary:focus,
+.ui-account-shell .ui-profile-security .ui-security-card>.ui-account-button[data-ui-recovery-regenerate]:is(:hover,:focus){
+  background:var(--ui-account-primary-hover,#4338ca)!important;
+  color:var(--ui-account-primary-hover-text,var(--ui-account-primary-text,#fff))!important;
+}
+.ui-account-shell .ui-account-button.secondary,.ui-account-shell .ui-profile-security .ui-account-button.secondary{background:var(--ui-account-secondary-background,#fff)!important;color:var(--ui-account-secondary-text,#374151)!important}
+.ui-account-shell .ui-account-button.secondary:hover,.ui-account-shell .ui-profile-security .ui-account-button.secondary:hover{background:color-mix(in srgb,var(--ui-account-secondary-background,#fff) 92%,var(--ui-account-primary,#4f46e5))!important;color:var(--ui-account-secondary-text,#374151)!important}
+.ui-account-shell .ui-account-button.danger,.ui-account-shell .ui-profile-security .ui-account-button.danger{background:transparent!important;color:var(--ui-account-danger,#dc2626)!important;text-decoration:none!important}
+.ui-account-shell .ui-account-button.danger:hover,.ui-account-shell .ui-profile-security .ui-account-button.danger:hover{background:color-mix(in srgb,var(--ui-account-danger,#dc2626) 7%,transparent)!important;color:var(--ui-account-danger,#dc2626)!important;text-decoration:none!important}
+.ui-account-message{margin:4px 0 0;padding:10px 12px;border-radius:8px;font-size:14px}.ui-account-message.is-success{background:#ecfdf5;color:#047857}.ui-account-message.is-error{background:#fef2f2;color:#b91c1c}
+.ui-password-strength{height:5px;background:#eef2f7;border-radius:99px;overflow:hidden;margin-top:-7px}.ui-password-strength span{display:block;height:100%;width:0;background:#94a3b8;transition:width .18s ease}.ui-password-strength.is-weak span{width:25%}.ui-password-strength.is-fair span{width:50%}.ui-password-strength.is-good span{width:75%}.ui-password-strength.is-strong span{width:100%}
+.ui-account-empty{margin:0;color:var(--ui-account-muted,#64748b);font-size:15px}
+.ui-account-custom-content{min-width:0;color:var(--ui-account-text,#111827)}
+.ui-account-custom-content>*:first-child{margin-top:0}.ui-account-custom-content>*:last-child{margin-bottom:0}
+.ui-account-shell .ui-profile-security{max-width:none;border:0;padding:0;background:transparent;box-shadow:none;margin:0;color:var(--ui-account-text,#111827)}
+.ui-account-shell .ui-profile-security>.ui-security-row:first-child,.ui-account-shell .ui-profile-security>.ui-security-card:first-child{margin-top:0}
+.ui-account-shell .ui-security-card,.ui-account-shell .ui-security-row{border-color:var(--ui-account-border,#dbe4ff);background:var(--ui-account-card,#fff)}
+.ui-account-shell .ui-security-card strong,.ui-account-shell .ui-security-row strong{color:var(--ui-account-text,#111827)}
+.ui-account-shell .ui-security-card p,.ui-account-shell .ui-security-row p{color:var(--ui-account-muted,#64748b)}
+.ui-account-shell .ui-passkey-add input,.ui-account-shell .ui-totp-setup input,.ui-account-shell .ui-sms-start input,.ui-account-shell .ui-sms-setup input{background:var(--ui-account-field-background,#fff);color:var(--ui-account-field-text,#111827);border-style:var(--ui-account-field-border-style,solid);border-color:var(--ui-account-field-border,#d1d5db);border-width:var(--ui-account-field-border-width-top,var(--ui-account-field-border-width,1px)) var(--ui-account-field-border-width-right,var(--ui-account-field-border-width,1px)) var(--ui-account-field-border-width-bottom,var(--ui-account-field-border-width,1px)) var(--ui-account-field-border-width-left,var(--ui-account-field-border-width,1px));border-radius:var(--ui-account-field-radius-top-left,var(--ui-account-field-radius,9px)) var(--ui-account-field-radius-top-right,var(--ui-account-field-radius,9px)) var(--ui-account-field-radius-bottom-right,var(--ui-account-field-radius,9px)) var(--ui-account-field-radius-bottom-left,var(--ui-account-field-radius,9px));font-size:var(--ui-account-field-font-size,13px);font-weight:var(--ui-account-field-font-weight,400)}
+.ui-account-sessions{display:flex;flex-direction:column;gap:10px}
+.ui-session-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 14px;border:1px solid var(--ui-account-border,#dbe4ff);border-radius:10px}
+.ui-session-item>.dashicons{color:var(--ui-account-muted,#64748b);width:22px;height:22px;font-size:22px}.ui-session-item.is-current{border-color:color-mix(in srgb,var(--ui-account-primary,#4f46e5) 40%,var(--ui-account-border,#dbe4ff))}
+.ui-session-main{display:flex;flex-direction:column;gap:2px;min-width:0}.ui-session-main strong{font-size:15px;color:var(--ui-account-text,#111827)}.ui-session-main span,.ui-session-main small{font-size:13px;color:var(--ui-account-muted,#64748b);overflow-wrap:anywhere}.ui-session-current{padding:4px 8px;border-radius:99px;background:color-mix(in srgb,var(--ui-account-primary,#4f46e5) 10%,transparent);color:var(--ui-account-primary,#4f46e5);font-size:12px;font-weight:700;white-space:nowrap}
+.ui-account-layout-horizontal .ui-account-workspace{grid-template-columns:1fr}.ui-account-layout-horizontal .ui-account-nav{flex-direction:row;overflow:auto}.ui-account-layout-horizontal .ui-account-nav :is(button, :where(.ui-account-nav-tab)){width:auto;white-space:nowrap}.ui-account-layout-horizontal .ui-account-nav .dashicons{display:none}
+@media(max-width:760px){.ui-account-shell{margin:16px auto;padding:16px}.ui-account-workspace{grid-template-columns:1fr}.ui-account-nav{flex-direction:row;overflow:auto}.ui-account-nav :is(button, :where(.ui-account-nav-tab)){width:auto!important;white-space:nowrap}.ui-account-nav .dashicons{display:none}.ui-account-content{padding:17px}.ui-account-grid.two{grid-template-columns:1fr}.ui-session-item{grid-template-columns:auto minmax(0,1fr)}.ui-session-current{grid-column:2}.ui-account-header h2{font-size:var(--ui-account-title-font-size,27px)}}
+
+/* v1.9.96 — administrator-defined Account navigation action buttons. */
+.ui-account-nav-actions{display:flex;flex-direction:column;gap:7px;margin-top:5px;padding-top:10px;border-top:1px solid var(--ui-account-border,#dbe4ff)}
+.ui-account-shell .ui-account-nav .ui-account-nav-action{width:100%;text-align:center}
+.ui-account-layout-horizontal .ui-account-nav-actions{flex-direction:row;margin-top:0;margin-left:auto;padding-top:0;padding-left:10px;border-top:0;border-left:1px solid var(--ui-account-border,#dbe4ff)}
+.ui-account-layout-horizontal .ui-account-nav .ui-account-nav-action{width:auto;white-space:nowrap}
+@media(max-width:760px){
+  .ui-account-nav-actions{flex-direction:row;margin-top:0;margin-left:auto;padding-top:0;padding-left:10px;border-top:0;border-left:1px solid var(--ui-account-border,#dbe4ff)}
+  .ui-account-nav .ui-account-nav-action{width:auto!important;white-space:nowrap}
+}
+
+
+/* v1.9.97 — standalone Profile/Password/Security/Sessions shortcodes. */
+.ui-account-standalone .ui-account-content{width:100%;min-width:0}
+.ui-account-standalone .ui-account-panel{display:block}
+
+/* v1.9.106 — refined Account Security UI and mobile-responsive Account layout. */
+.ui-account-shell .ui-profile-security{
+  display:grid;
+  gap:12px;
+}
+.ui-account-shell .ui-security-main-toggle{
+  margin:0;
+  padding:14px 15px!important;
+  border:1px solid color-mix(in srgb,var(--ui-account-primary,#4f46e5) 22%,var(--ui-account-border,#dbe4ff))!important;
+  border-radius:12px;
+  background:color-mix(in srgb,var(--ui-account-primary,#4f46e5) 5%,var(--ui-account-card,#fff))!important;
+  align-items:center;
+}
+.ui-account-shell .ui-security-main-toggle>div{min-width:0}
+.ui-account-shell .ui-security-toggle-label{
+  flex:0 0 auto;
+  color:var(--ui-account-text,#111827);
+  font-size:13px;
+  font-weight:700;
+}
+.ui-account-shell .ui-security-toggle-label input[type=checkbox]{
+  accent-color:var(--ui-account-primary,#4f46e5);
+}
+.ui-account-shell .ui-security-card{
+  margin:0!important;
+  padding:16px!important;
+  border:1px solid var(--ui-account-border,#dbe4ff)!important;
+  border-radius:12px;
+  background:var(--ui-account-card,#fff)!important;
+  box-shadow:0 1px 2px rgba(15,23,42,.035);
+}
+.ui-account-shell .ui-security-card:last-child{padding-bottom:16px!important;border-bottom:1px solid var(--ui-account-border,#dbe4ff)!important}
+.ui-account-shell .ui-security-card-head{
+  align-items:center;
+  gap:14px;
+}
+.ui-account-shell .ui-security-card-head>div{min-width:0}
+
+.ui-account-shell .ui-security-card-tools{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:10px;
+  flex:0 0 auto;
+}
+.ui-account-shell .ui-security-method-switch{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:14px;
+  font-weight:600;
+  color:var(--ui-account-text,#111827);
+  white-space:nowrap;
+}
+.ui-account-shell .ui-switch{position:relative;isolation:isolate;flex:0 0 auto;width:44px;height:24px}
+.ui-account-shell .ui-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}
+.ui-account-shell .ui-switch input:disabled{cursor:not-allowed}
+.ui-account-shell .ui-switch i{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;background:#d1d5db;border-radius:999px;transition:.16s}
+.ui-account-shell .ui-switch i:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:.16s}
+.ui-account-shell .ui-switch input:checked+i{background:#4f46e5}
+.ui-account-shell .ui-switch input:checked+i:before{transform:translateX(20px)}
+.ui-account-shell .ui-switch input:focus-visible+i{box-shadow:0 0 0 2px #fff,0 0 0 4px color-mix(in srgb,var(--ui-account-primary,#4f46e5) 28%,transparent)}
+.ui-account-shell .ui-switch input:disabled+i{opacity:.55}
+.ui-account-shell .ui-security-actions{margin-top:14px}
+.ui-account-shell .ui-account-button.success,
+.ui-account-shell .ui-profile-security .ui-account-button.success,
+.ui-account-shell .ui-profile-security .button.ui-account-button.success{
+  background:var(--ui-account-button-background,var(--ui-account-primary,#4f46e5))!important;
+  border-color:var(--ui-account-button-border-color,#d1d5db)!important;
+  color:var(--ui-account-primary-text,#fff)!important;
+}
+.ui-account-shell .ui-account-button.success:hover,
+.ui-account-shell .ui-account-button.success:focus,
+.ui-account-shell .ui-profile-security .ui-account-button.success:hover,
+.ui-account-shell .ui-profile-security .ui-account-button.success:focus,
+.ui-account-shell .ui-profile-security .button.ui-account-button.success:hover,
+.ui-account-shell .ui-profile-security .button.ui-account-button.success:focus{
+  background:var(--ui-account-primary-hover,#4338ca)!important;
+  border-color:var(--ui-account-button-border-color,#d1d5db)!important;
+  color:var(--ui-account-primary-hover-text,var(--ui-account-primary-text,#fff))!important;
+}
+.ui-account-shell .ui-security-card-head strong,
+.ui-account-shell .ui-security-main-toggle strong{
+  display:block;
+  font-size:15px;
+  line-height:1.35;
+  font-weight:700;
+}
+.ui-account-shell .ui-security-card-head p,
+.ui-account-shell .ui-security-main-toggle p{
+  margin:4px 0 0;
+  font-size:var(--ui-account-field-font-size,13px);
+  line-height:1.5;
+}
+.ui-account-shell .ui-security-title,.ui-profile-security .ui-security-title{display:inline-flex!important;align-items:center!important;gap:10px!important}
+.ui-account-shell .ui-security-title-icon,.ui-profile-security .ui-security-title-icon{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:20px!important;height:20px!important;color:var(--ui-account-primary,#4f46e5)!important;flex:0 0 20px!important}
+.ui-account-shell .ui-security-title-icon svg,.ui-profile-security .ui-security-title-icon svg{display:block;width:20px;height:20px}
+.ui-account-shell .ui-security-status{
+  flex:0 0 auto;
+  padding:5px 9px;
+  border-radius:999px;
+  background:color-mix(in srgb,var(--ui-account-muted,#64748b) 10%,transparent);
+  color:var(--ui-account-muted,#64748b);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.2;
+}
+.ui-account-shell .ui-security-status.is-on{
+  background:#ecfdf5;
+  color:#047857;
+}
+.ui-account-shell .ui-security-card>.ui-account-button,
+.ui-account-shell .ui-security-card>.button{
+  margin-top:12px!important;
+}
+.ui-account-shell .ui-passkey-add{
+  margin:14px 0 0;
+  gap:8px;
+}
+.ui-account-shell .ui-passkey-add input,
+.ui-account-shell .ui-totp-setup input{
+  min-height:42px;
+  margin:0;
+  box-shadow:none;
+  outline:none;
+}
+.ui-account-shell .ui-passkey-add input:focus,
+.ui-account-shell .ui-totp-setup input:focus{
+  border-color:var(--ui-account-primary,#4f46e5);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--ui-account-primary,#4f46e5) 16%,transparent);
+}
+.ui-account-shell .ui-passkey-list{margin-top:12px}
+.ui-account-shell .ui-passkey-item{
+  padding:11px 12px;
+  border:1px solid var(--ui-account-border,#dbe4ff);
+  border-radius:9px;
+  background:color-mix(in srgb,var(--ui-account-background,#f8faff) 70%,var(--ui-account-card,#fff));
+}
+.ui-account-shell .ui-passkey-item+.ui-passkey-item{margin-top:8px}
+.ui-account-shell .ui-passkey-item small{color:var(--ui-account-muted,#64748b);line-height:1.45}
+.ui-account-shell .ui-totp-setup{
+  margin-top:14px;
+  padding:14px;
+  border:1px solid var(--ui-account-border,#dbe4ff);
+  border-radius:10px;
+  background:color-mix(in srgb,var(--ui-account-background,#f8faff) 75%,var(--ui-account-card,#fff));
+}
+.ui-account-shell .ui-totp-qr{
+  border:1px solid var(--ui-account-border,#dbe4ff);
+  border-radius:8px;
+  overflow:hidden;
+}
+.ui-account-shell .ui-totp-setup code{
+  border-color:var(--ui-account-border,#dbe4ff);
+  border-radius:7px;
+  background:var(--ui-account-card,#fff);
+  color:var(--ui-account-text,#111827);
+}
+.ui-account-shell .ui-recovery-codes{
+  margin-top:12px;
+  padding:13px;
+  border-color:var(--ui-account-border,#dbe4ff);
+  border-radius:9px;
+  background:color-mix(in srgb,var(--ui-account-background,#f8faff) 75%,var(--ui-account-card,#fff));
+}
+.ui-account-shell .ui-recovery-code-grid code{
+  border-color:var(--ui-account-border,#dbe4ff);
+  border-radius:7px;
+  background:var(--ui-account-card,#fff);
+  color:var(--ui-account-text,#111827);
+}
+.ui-account-shell .ui-security-warning{
+  margin:12px 0 0;
+  padding:10px 12px;
+  border:1px solid #fecaca;
+  border-radius:8px;
+  background:#fef2f2;
+  color:#b91c1c;
+  font-size:var(--ui-account-field-font-size,13px);
+  line-height:1.45;
+}
+.ui-account-shell .ui-account-enrollment-notice{
+  margin:0;
+  padding:13px 18px;
+  border-top:1px solid #fecaca;
+  border-bottom:1px solid #fecaca;
+  background:#fef2f2;
+  color:#991b1b;
+  font-size:var(--ui-account-field-font-size,13px);
+  line-height:1.5;
+}
+.ui-account-shell .ui-security-message{
+  margin:10px 0 0;
+  border-radius:8px;
+  font-size:var(--ui-account-field-font-size,13px);
+  line-height:1.45;
+}
+
+@media(max-width:820px){
+  .ui-account-shell{
+    width:calc(100% - 24px);
+    max-width:calc(100% - 24px)!important;
+    margin:12px auto;
+    padding:14px;
+  }
+  .ui-account-shell .ui-account-workspace{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+  .ui-account-shell .ui-account-nav{grid-column:1!important;grid-row:1!important}
+  .ui-account-shell .ui-account-content{grid-column:1!important;grid-row:2!important}
+  .ui-account-nav{
+    flex-direction:row;
+    gap:6px;
+    width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:6px;
+    scroll-snap-type:x proximity;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .ui-account-nav::-webkit-scrollbar{display:none}
+  .ui-account-shell .ui-account-nav :is(button, :where(.ui-account-nav-tab)){
+    flex:0 0 auto;
+    width:auto!important;
+    min-height:40px;
+    padding:10px 12px;
+    white-space:nowrap;
+    scroll-snap-align:start;
+  }
+  .ui-account-nav .dashicons{display:none}
+  .ui-account-nav-actions{
+    flex:0 0 auto;
+    flex-direction:row;
+    gap:6px;
+    margin:0 0 0 2px;
+    padding:0 0 0 8px;
+    border-top:0;
+    border-left:1px solid var(--ui-account-border,#dbe4ff);
+  }
+  .ui-account-shell .ui-account-nav .ui-account-nav-action{width:auto!important;white-space:nowrap}
+  .ui-account-content{width:100%;min-width:0;padding:17px}
+  .ui-account-grid.two{grid-template-columns:1fr}
+  .ui-account-form :is(input[type=text],:where(.ui-account-registration-fields) input[type=tel]),
+  .ui-account-form input[type=email],
+  .ui-account-form input[type=password],
+  .ui-account-shell .ui-passkey-add input,
+  .ui-account-shell .ui-totp-setup input{font-size:17px}
+  .ui-account-shell .ui-security-row,
+  .ui-account-shell .ui-security-card-head{gap:10px}
+  .ui-account-shell .ui-security-card-tools{align-items:flex-start}
+  .ui-account-shell .ui-totp-setup{grid-template-columns:1fr}
+  .ui-account-shell .ui-totp-qr{width:min(180px,100%);height:auto;aspect-ratio:1;margin:0 auto}
+  .ui-account-shell .ui-passkey-add{flex-direction:column;align-items:stretch}
+  .ui-account-shell .ui-passkey-add input{min-width:0;width:100%}
+  .ui-session-item{grid-template-columns:auto minmax(0,1fr)}
+  .ui-session-current{grid-column:2;justify-self:start}
+}
+
+@media(max-width:560px){
+  .ui-account-shell{
+    width:calc(100% - 16px);
+    max-width:calc(100% - 16px)!important;
+    margin:8px auto;
+    padding:11px;
+    border-radius:min(var(--ui-account-radius,16px),14px);
+  }
+  .ui-account-header{margin-bottom:13px;padding:2px 2px 0}
+  .ui-account-header h2{font-size:var(--ui-account-title-font-size,27px);line-height:1.2}
+  .ui-account-header p{font-size:var(--ui-account-field-font-size,13px)}
+  .ui-account-nav{border-radius:10px}
+  .ui-account-shell .ui-account-nav :is(button, :where(.ui-account-nav-tab)){min-height:38px;padding:9px 10px;font-size:14px}
+  .ui-account-content{padding:14px;border-radius:10px}
+  .ui-account-section-heading{margin-bottom:14px;padding-bottom:10px}
+  .ui-account-section-heading h3{font-size:var(--ui-account-heading-font-size,21px)}
+  .ui-account-form{gap:13px}
+  .ui-account-form-actions,
+  .ui-account-session-actions{align-items:stretch}
+  .ui-account-form-actions .ui-account-button,
+  .ui-account-session-actions .ui-account-button{width:100%!important}
+  .ui-account-shell .ui-security-main-toggle,
+  .ui-account-shell .ui-security-card{padding:13px!important;border-radius:10px}
+  .ui-account-shell .ui-security-main-toggle,
+  .ui-account-shell .ui-security-card-head{flex-direction:column;align-items:stretch}
+  .ui-account-shell .ui-security-status{align-self:flex-start}
+  .ui-account-shell .ui-security-toggle-label{
+    width:100%;
+    justify-content:space-between;
+    padding-top:10px;
+    border-top:1px solid var(--ui-account-border,#dbe4ff);
+  }
+  .ui-account-shell .ui-security-card>.ui-account-button,
+  .ui-account-shell .ui-security-card>.button,
+  .ui-account-shell .ui-passkey-add .ui-account-button,
+  .ui-account-shell .ui-passkey-add .button,
+  .ui-account-shell .ui-totp-setup .ui-account-button,
+  .ui-account-shell .ui-totp-setup .button{width:100%!important}
+  .ui-account-shell .ui-passkey-item{
+    flex-direction:column;
+    align-items:stretch;
+    gap:9px;
+  }
+  .ui-account-shell .ui-passkey-item .ui-account-button,
+  .ui-account-shell .ui-passkey-item .button-link-delete{align-self:flex-start}
+  .ui-account-shell .ui-recovery-code-grid{grid-template-columns:1fr}
+  .ui-session-item{padding:12px;gap:10px}
+  .ui-session-item>.dashicons{width:20px;height:20px;font-size:20px}
+}
+
+/* v1.9.110 — TOTP setup spacing. */
+.ui-account-shell .ui-totp-code-field{
+  margin:22px 0 22px!important;
+}
+.ui-account-shell .ui-totp-code-field label{display:block}
+.ui-account-shell .ui-totp-code-field input{margin-top:10px!important}
+
+/* v1.9.233 — shared destructive-action button palette. */
+.ui-danger-action{
+  background:#FEF2F2!important;
+  color:#6f0202!important;
+  border-color:#ffdada!important;
+}
+.ui-danger-action:hover,
+.ui-danger-action:focus,
+.ui-danger-action:focus-visible{
+  background:#ffdada!important;
+  color:#6f0202!important;
+  border-color:#ffdada!important;
+}
+.ui-danger-action .dashicons,
+.ui-danger-action svg,
+.ui-danger-action i{
+  color:currentColor!important;
+  fill:currentColor!important;
+  stroke:currentColor!important;
+}
+
+/* v1.9.234 — shared danger-action dimensions and palette. */
+.ui-danger-action{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  width:auto!important;
+  min-width:0!important;
+  min-height:34px!important;
+  height:auto!important;
+  padding:0 12px!important;
+  border:1px solid #ffdada!important;
+  border-radius:8px!important;
+  background:#FEF2F2!important;
+  color:#6f0202!important;
+  font-size:13px!important;
+  font-weight:600!important;
+  line-height:32px!important;
+  letter-spacing:0!important;
+  text-decoration:none!important;
+  white-space:nowrap!important;
+  box-shadow:none!important;
+  box-sizing:border-box!important;
+}
+.ui-danger-action:hover,
+.ui-danger-action:focus,
+.ui-danger-action:focus-visible{
+  background:#ffdada!important;
+  color:#6f0202!important;
+  border-color:#ffdada!important;
+  text-decoration:none!important;
+  box-shadow:none!important;
+}
+.ui-danger-action .dashicons,
+.ui-danger-action [class*="dashicons-"]{
+  width:15px!important;
+  min-width:15px!important;
+  height:15px!important;
+  min-height:15px!important;
+  font-size:15px!important;
+  line-height:15px!important;
+  color:currentColor!important;
+}
+
+/* v1.9.323 — Account actions can be interleaved with navigation sections. */
+.ui-account-shell .ui-account-nav>.ui-account-nav-action{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:9px!important;
+  width:100%!important;
+  min-height:40px!important;
+  margin:0!important;
+  padding:9px 11px!important;
+  text-align:left!important;
+  box-sizing:border-box!important;
+}
+.ui-account-shell .ui-account-nav>.ui-account-logout-action,
+.ui-account-shell .ui-profile-security .ui-security-card>.ui-account-button[data-ui-totp-disable]{
+  border:1px solid #fecaca!important;
+  background:#FEF2F2!important;
+  color:#b91c1c!important;
+  border-radius:8px!important;
+  line-height:1.25!important;
+}
+.ui-account-shell .ui-account-nav>.ui-account-logout-action:hover,
+.ui-account-shell .ui-account-nav>.ui-account-logout-action:focus,
+.ui-account-shell .ui-account-nav>.ui-account-logout-action:focus-visible,
+.ui-account-shell .ui-profile-security .ui-security-card>.ui-account-button[data-ui-totp-disable]:is(:hover,:focus){
+  border-color:#fca5a5!important;
+  background:#FEE2E2!important;
+  color:#b91c1c!important;
+}
+.ui-account-shell .ui-account-nav>.ui-account-logout-action .dashicons{
+  width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;
+  font-size:17px!important;line-height:17px!important;color:currentColor!important
+}
+.ui-account-layout-horizontal .ui-account-nav>.ui-account-nav-action{width:auto!important;white-space:nowrap!important}
+@media(max-width:760px){
+  .ui-account-shell .ui-account-nav{
+    flex-wrap:wrap!important;
+    overflow-x:visible!important;
+    scroll-snap-type:none!important;
+  }
+  .ui-account-shell .ui-account-nav>.ui-account-nav-action{width:auto!important;white-space:nowrap!important}
+}
+/* v1.9.398 — keep the frontend Add passkey action fully controlled by
+   Account → Fields & Buttons, even when WordPress/button styles load later. */
+.ui-account-shell .ui-profile-security .ui-passkey-add .button.ui-account-button[data-ui-passkey-add]{
+  background:var(--ui-account-button-background,var(--ui-account-primary,#4f46e5))!important;
+  color:var(--ui-account-primary-text,#fff)!important;
+  border-width:var(--ui-account-button-border-width,0px)!important;
+  border-style:var(--ui-account-button-border-style,solid)!important;
+  border-color:var(--ui-account-button-border-color,#d1d5db)!important;
+  border-radius:var(--ui-account-button-radius-top-left,var(--ui-account-button-radius,8px)) var(--ui-account-button-radius-top-right,var(--ui-account-button-radius,8px)) var(--ui-account-button-radius-bottom-right,var(--ui-account-button-radius,8px)) var(--ui-account-button-radius-bottom-left,var(--ui-account-button-radius,8px))!important;
+  font-size:var(--ui-account-button-font-size,13px)!important;
+  font-weight:var(--ui-account-button-font-weight,650)!important;
+  box-shadow:none!important;
+}
+.ui-account-shell .ui-profile-security .ui-passkey-add .button.ui-account-button[data-ui-passkey-add]:hover,
+.ui-account-shell .ui-profile-security .ui-passkey-add .button.ui-account-button[data-ui-passkey-add]:focus,
+.ui-account-shell .ui-profile-security .ui-passkey-add .button.ui-account-button[data-ui-passkey-add]:focus-visible{
+  background:var(--ui-account-primary-hover,#4338ca)!important;
+  color:var(--ui-account-primary-hover-text,var(--ui-account-primary-text,#fff))!important;
+  border-color:var(--ui-account-button-border-color,#d1d5db)!important;
+}
+
+
+/* Recent-authentication dialog for sensitive account actions. */
+.ui-reauth-overlay{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.34);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:24px}.ui-reauth-dialog{width:min(440px,100%);box-sizing:border-box;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 24px 70px rgba(15,23,42,.22);padding:26px}.ui-reauth-dialog h3{margin:0 0 8px;font-size:20px;line-height:1.3;font-weight:650;color:#111827}.ui-reauth-copy{margin:0 0 18px;color:#64748b;line-height:1.55}.ui-reauth-field{display:flex;flex-direction:column;gap:7px;font-weight:600;color:#334155}.ui-reauth-field input{width:100%;box-sizing:border-box;min-height:44px;border:1px solid #cbd5e1;border-radius:10px;padding:9px 12px;font:inherit;background:#fff;color:#111827;outline:0}.ui-reauth-field input:focus{border-color:var(--ui-primary,#4f46e5)!important;box-shadow:0 0 0 3px rgba(79,70,229,.12)!important}.ui-reauth-error{margin-top:10px;padding:9px 11px;border:1px solid #fecaca;border-radius:9px;background:#fef2f2;color:#b91c1c;font-size:13px}.ui-reauth-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}.ui-reauth-actions button{min-height:38px;padding:7px 15px;border-radius:9px;font-weight:600;cursor:pointer}.ui-reauth-cancel{border:1px solid #d1d5db;background:#fff;color:#374151}.ui-reauth-confirm{border:1px solid #4F46E5;background:#4F46E5;color:#fff}.ui-reauth-actions button:disabled{opacity:.62;cursor:wait}@media(max-width:600px){.ui-reauth-overlay{padding:14px}.ui-reauth-dialog{padding:20px}}
+
+/* v2.0.13 — administrator-added Account action links use navigation styling,
+   not Account button styling. This keeps their color, spacing, typography,
+   radius and hover state identical to the other navigation items. */
+.ui-account-shell .ui-account-nav>.ui-account-nav-link{
+  appearance:none!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:9px!important;
+  width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:11px 12px!important;
+  border:0!important;
+  border-radius:9px!important;
+  background:transparent!important;
+  color:var(--ui-account-nav-text,#374151)!important;
+  box-shadow:none!important;
+  text-align:left!important;
+  text-decoration:none!important;
+  font:inherit!important;
+  font-size:var(--ui-account-nav-font-size,14px)!important;
+  font-weight:var(--ui-account-nav-font-weight,600)!important;
+  line-height:1.2!important;
+  cursor:pointer!important;
+  box-sizing:border-box!important;
+}
+.ui-account-shell .ui-account-nav>.ui-account-nav-link:hover,
+.ui-account-shell .ui-account-nav>.ui-account-nav-link:focus,
+.ui-account-shell .ui-account-nav>.ui-account-nav-link:focus-visible{
+  border:0!important;
+  background:color-mix(in srgb,var(--ui-account-nav-active-background,#4f46e5) 9%,transparent)!important;
+  color:var(--ui-account-nav-text,#374151)!important;
+  box-shadow:none!important;
+  text-decoration:none!important;
+}
+.ui-account-shell .ui-account-nav>.ui-account-nav-link .dashicons{
+  width:18px!important;
+  min-width:18px!important;
+  height:18px!important;
+  min-height:18px!important;
+  font-size:18px!important;
+  line-height:18px!important;
+  color:inherit!important;
+}
+.ui-account-layout-horizontal .ui-account-nav>.ui-account-nav-link{width:auto!important;white-space:nowrap!important}
+@media(max-width:760px){
+  .ui-account-shell .ui-account-nav>.ui-account-nav-link{width:auto!important;white-space:nowrap!important}
+}
+
+
+/* v2.0.14 — locally bundled Lucide icons for Account navigation. */
+.ui-account-shell .ui-account-nav-icon{display:inline-grid;place-items:center;width:18px;height:18px;min-width:18px;min-height:18px;flex:0 0 18px;color:inherit!important;line-height:1}
+.ui-account-shell .ui-account-nav-icon .ui-account-lucide{display:block;width:18px;height:18px;fill:none;stroke:currentColor;color:inherit!important}
+.ui-account-shell .ui-account-nav-icon>.dashicons{width:18px!important;height:18px!important;font-size:18px!important;line-height:18px!important;color:inherit!important}
+
+/* v2.0.19 — Security explanatory and notice copy follows Account > Fields & Buttons > Text size. */
+.ui-account-shell .ui-profile-security .ui-enrollment-status,
+.ui-account-shell .ui-profile-security .ui-security-card-head p,
+.ui-account-shell .ui-profile-security .ui-security-main-toggle p,
+.ui-account-shell .ui-profile-security .ui-security-warning,
+.ui-account-shell .ui-profile-security .ui-security-message,
+.ui-account-shell .ui-profile-security .ui-passkey-item small,
+.ui-account-shell .ui-account-enrollment-notice{
+  font-size:var(--ui-account-field-font-size,13px)!important;
+}
+
+/* v2.0.20 — Account title/heading typography controls and signed-in text sizing. */
+
+/* Account security visibility is controlled by the existing designer settings. */
+.ui-account-shell.ui-account-hide-2fa .ui-security-main-toggle,
+.ui-account-shell.ui-account-hide-2fa [data-ui-totp-card],
+.ui-account-shell.ui-account-hide-2fa [data-ui-sms-card],
+.ui-account-shell.ui-account-hide-2fa [data-ui-email-card],
+.ui-account-shell.ui-account-hide-passkeys [data-ui-passkey-card],
+.ui-account-shell.ui-account-hide-recovery [data-ui-recovery-card] {
+    display: none !important;
+}
+
+/* Body-portalled confirmation actions retain the Account palette. */
+.ui-reauth-overlay .ui-reauth-actions .ui-reauth-cancel,
+.ui-reauth-overlay .ui-reauth-actions .ui-reauth-confirm{
+  appearance:none!important;
+  border:1px solid var(--ui-primary,#4f46e5)!important;
+  background:#fff!important;
+  color:var(--ui-primary,#4f46e5)!important;
+  box-shadow:none!important;
+}
+.ui-reauth-overlay .ui-reauth-actions .ui-reauth-confirm{
+  background:var(--ui-primary,#4f46e5)!important;
+  color:#fff!important;
+}
+.ui-reauth-overlay .ui-reauth-actions .ui-reauth-cancel:hover:not(:disabled){
+  background:#eef2ff!important;
+  background:color-mix(in srgb,var(--ui-primary,#4f46e5) 8%,#fff)!important;
+}
+.ui-reauth-overlay .ui-reauth-actions .ui-reauth-confirm:hover:not(:disabled){
+  background:var(--ui-primary,#4f46e5)!important;
+  background:color-mix(in srgb,var(--ui-primary,#4f46e5) 88%,#000)!important;
+}
+.ui-reauth-overlay .ui-reauth-actions .ui-reauth-cancel:focus-visible,
+.ui-reauth-overlay .ui-reauth-actions .ui-reauth-confirm:focus-visible{
+  outline:2px solid var(--ui-primary,#4f46e5)!important;
+  outline-offset:3px!important;
+}
+
+/* Submit choices do not restyle security actions, navigation, or other buttons. */
+.ui-account-shell[style*="--ui-submit-align:"] .ui-account-form-actions{
+  justify-content:var(--ui-submit-align)!important;
+}
+.ui-account-shell[style*="--ui-submit-align:"] .ui-account-form-actions>.ui-account-button.primary{
+  width:var(--ui-submit-width)!important;
+  max-width:100%!important;
+}
+.ui-account-shell[style*="--ui-submit-hover-border:"] .ui-account-form-actions>.ui-account-button.primary:not(:disabled):not(.is-loading):hover,
+.ui-account-shell[style*="--ui-submit-hover-border:"] .ui-account-form-actions>.ui-account-button.primary:not(:disabled):not(.is-loading):focus-visible{
+  border-color:var(--ui-submit-hover-border)!important;
+}
+.ui-account-shell [data-hmdia-design-examples]{display:grid;gap:8px;margin-bottom:14px}
+.ui-account-shell [data-hmdia-design-examples] .ui-account-message{margin:0!important}
+.ui-account-shell [data-ui-account-profile-message],
+.ui-account-shell [data-ui-account-avatar-message],
+.ui-account-shell [data-ui-account-password-message],
+.ui-account-shell [data-ui-account-sessions-message],
+.ui-account-shell [data-hmdia-design-examples] .ui-account-message{
+  font-size:var(--ui-account-message-size,14px)!important;
+  font-weight:var(--ui-account-message-weight,inherit)!important;
+  border-radius:var(--ui-account-message-radius,8px)!important;
+  border:var(--ui-account-message-border-width,0px) solid transparent!important;
+}
+.ui-account-shell [data-ui-account-profile-message].is-success,
+.ui-account-shell [data-ui-account-avatar-message].is-success,
+.ui-account-shell [data-ui-account-password-message].is-success,
+.ui-account-shell [data-ui-account-sessions-message].is-success,
+.ui-account-shell [data-hmdia-design-examples] .ui-account-message.is-success{
+  background:var(--ui-account-success-bg,#ecfdf5)!important;
+  color:var(--ui-account-success-text,#047857)!important;
+  border-color:var(--ui-account-success-border,transparent)!important;
+}
+.ui-account-shell [data-ui-account-profile-message].is-error,
+.ui-account-shell [data-ui-account-avatar-message].is-error,
+.ui-account-shell [data-ui-account-password-message].is-error,
+.ui-account-shell [data-ui-account-sessions-message].is-error,
+.ui-account-shell [data-hmdia-design-examples] .ui-account-message.is-error{
+  background:var(--ui-account-error-bg,#fef2f2)!important;
+  color:var(--ui-account-error-text,#b91c1c)!important;
+  border-color:var(--ui-account-error-border,transparent)!important;
+}
+
+/* Account template choices apply to ordinary fields, independently of security switches. */
+.ui-account-shell .ui-account-choice{
+  display:flex;align-items:center;gap:8px;
+  margin:var(--ui-account-choice-margin-top,0) var(--ui-account-choice-margin-right,0) var(--ui-account-choice-margin-bottom,0) var(--ui-account-choice-margin-left,0);
+  color:var(--ui-account-choice-text,#111827);font-size:var(--ui-account-choice-font-size,14px);
+}
+.ui-account-shell .ui-account-choice>span,
+.ui-account-shell .ui-account-form label>input:is([type=checkbox],[type=radio])+span{
+  color:var(--ui-account-choice-text,#111827);font-size:var(--ui-account-choice-font-size,14px);
+}
+.ui-account-shell .ui-account-choice input:is([type=checkbox],[type=radio]),
+.ui-account-shell .ui-account-form input:is([type=checkbox],[type=radio]):not(.ui-switch input):not(.ui-security-method-switch input):not([role=switch]){
+  appearance:none;display:inline-grid;place-content:center;flex:0 0 auto;
+  width:var(--ui-account-choice-size,15px);height:var(--ui-account-choice-size,15px);min-width:0;min-height:0;margin:0;padding:0;
+  border:var(--ui-account-choice-border-width,1px) solid var(--ui-account-choice-border,#b7bfc9);
+  border-radius:var(--ui-account-choice-radius,3px);background:var(--ui-account-choice-background,#fff);box-shadow:none;
+  color:var(--ui-account-choice-check,#fff);cursor:pointer;
+}
+.ui-account-shell .ui-account-choice input[type=checkbox]:checked,
+.ui-account-shell .ui-account-form input[type=checkbox]:checked:not(.ui-switch input):not(.ui-security-method-switch input):not([role=switch]){
+  background:var(--ui-account-choice-checked-background,#4f46e5);
+}
+.ui-account-shell .ui-account-choice input[type=checkbox]:checked::before,
+.ui-account-shell .ui-account-form input[type=checkbox]:checked:not(.ui-switch input):not(.ui-security-method-switch input):not([role=switch])::before{
+  content:"";display:block;width:.65em;height:.4em;margin:0 0 .18em;border:solid var(--ui-account-choice-check,#fff);border-width:0 0 2px 2px;transform:rotate(-45deg);
+}
+.ui-account-shell .ui-account-choice input[type=radio],
+.ui-account-shell .ui-account-form input[type=radio]:not([role=switch]){border-radius:50%}
+.ui-account-shell .ui-account-choice input[type=radio]:checked,
+.ui-account-shell .ui-account-form input[type=radio]:checked:not([role=switch]){
+  background:radial-gradient(circle,var(--ui-account-choice-check,#fff) 0 27%,var(--ui-account-choice-checked-background,#4f46e5) 30%);
+}
+.ui-account-shell .ui-account-choice input:focus-visible,
+.ui-account-shell .ui-account-form input:is([type=checkbox],[type=radio]):focus-visible:not(.ui-switch input):not(.ui-security-method-switch input):not([role=switch]){
+  outline:2px solid var(--ui-account-primary,#4f46e5);outline-offset:2px;
+}
+.ui-account-shell .ui-account-choice input:disabled,
+.ui-account-shell .ui-account-form input:is([type=checkbox],[type=radio]):disabled:not(.ui-switch input):not(.ui-security-method-switch input):not([role=switch]){opacity:.6;cursor:not-allowed}
+.ui-account-shell .ui-account-link-row{
+  color:var(--ui-account-link-text,#111827);font-size:var(--ui-account-link-text-size,14px);font-weight:var(--ui-account-link-text-weight,400);
+}
+.ui-account-shell .ui-account-link-row a,
+.ui-account-shell .ui-account-form a:not(.ui-account-button),
+.ui-account-shell .ui-account-custom-content a:not(.ui-account-button){
+  color:var(--ui-account-link-anchor,#4f46e5);font-size:var(--ui-account-link-anchor-size,14px);font-weight:var(--ui-account-link-anchor-weight,650);
+}
+.ui-account-shell .ui-account-choice a{color:var(--ui-account-choice-link,#4f46e5)}
+.ui-account-shell .ui-account-form :is(.required,.ui-required-marker){color:var(--ui-account-required-color,#fd0000)}
+
+.ui-account-shell .hmdia-form-script-notice[hidden]{display:none!important}
+
+/* Mobile navigation choices reuse the existing Account section controls and actions. */
+.ui-account-shell .ui-account-mobile-navigation-control{display:none;min-width:0;margin:0;padding:0;border:0;background:transparent;font:inherit}
+.ui-account-shell .ui-account-mobile-navigation-control[hidden]{display:none!important}
+.ui-account-shell .ui-account-mobile-navigation-toggle{appearance:none;display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-width:0;min-height:44px;height:auto;margin:0;padding:10px 12px;border:1px solid var(--ui-account-border,#dbe4ff);border-radius:var(--ui-account-field-radius,9px);background:var(--ui-account-nav-background,#fff);color:var(--ui-account-nav-text,#374151);font-family:inherit;font-size:var(--ui-account-nav-font-size,14px);font-weight:var(--ui-account-nav-font-weight,600);line-height:1.4;text-align:start;text-transform:none;text-decoration:none;letter-spacing:normal;box-shadow:none;cursor:pointer}
+.ui-account-shell .ui-account-mobile-navigation-toggle:hover,.ui-account-shell .ui-account-mobile-navigation-toggle[aria-expanded=true]{border-color:var(--ui-account-nav-active-background,#4f46e5);background:var(--ui-account-nav-background,#fff);color:var(--ui-account-nav-text,#374151)}
+.ui-account-shell .ui-account-mobile-navigation-toggle:focus-visible{outline:2px solid var(--ui-account-nav-active-background,#4f46e5);outline-offset:2px}
+.ui-account-shell .ui-account-mobile-navigation-value{display:block;flex:1 1 auto;min-width:0;margin:0;padding:0;color:inherit;font:inherit;line-height:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui-account-shell .ui-account-mobile-navigation-menu-icon{display:none;width:24px;height:24px;flex:0 0 24px;margin:0;padding:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ui-account-shell .ui-account-mobile-navigation-prefix{display:none;flex:0 0 auto;margin:0;padding:0;color:inherit;font:inherit;line-height:inherit}
+.ui-account-shell .ui-account-mobile-navigation-chevron{display:block;flex:0 0 18px;width:18px;height:18px;margin:0;margin-inline-start:auto;padding:0;border:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ui-account-shell .ui-account-mobile-navigation-toggle[aria-expanded=true] .ui-account-mobile-navigation-chevron{transform:rotate(180deg)}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small .ui-account-workspace{position:relative;grid-template-columns:minmax(0,1fr)!important;min-width:0}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=wrapped] .ui-account-nav{flex-direction:row!important;flex-wrap:wrap!important;overflow:visible!important;scroll-snap-type:none!important;min-width:0;max-width:100%}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=scrollable] .ui-account-nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;width:100%;min-width:0;max-width:100%;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-inline:contain;scroll-snap-type:x proximity!important;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=scrollable] .ui-account-nav>*{flex:0 0 auto!important;width:auto!important;white-space:nowrap!important;scroll-snap-align:start}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small:is([data-ui-account-mobile-navigation=dropdown],[data-ui-account-mobile-navigation=collapsible]) .ui-account-mobile-navigation-control{display:block;grid-column:1;grid-row:1}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small:is([data-ui-account-mobile-navigation=dropdown],[data-ui-account-mobile-navigation=collapsible]) .ui-account-content{grid-column:1!important;grid-row:2!important}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small:is([data-ui-account-mobile-navigation=dropdown],[data-ui-account-mobile-navigation=collapsible]):not(.ui-account-mobile-navigation-open) .ui-account-nav{display:none!important}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small:is([data-ui-account-mobile-navigation=dropdown],[data-ui-account-mobile-navigation=collapsible]).ui-account-mobile-navigation-open .ui-account-nav{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;width:100%;min-width:0;max-width:100%;overflow:auto!important;scroll-snap-type:none!important}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small:is([data-ui-account-mobile-navigation=dropdown],[data-ui-account-mobile-navigation=collapsible]) .ui-account-nav>*{flex:0 0 auto!important;width:100%!important;white-space:normal!important;text-align:start!important;overflow-wrap:anywhere}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=dropdown].ui-account-mobile-navigation-open .ui-account-nav{position:absolute;inset-inline:0;top:calc(var(--ui-account-mobile-toggle-height,44px) + 8px);z-index:30;max-height:min(320px,calc(100vh - 160px));padding:6px;border:1px solid var(--ui-account-border,#dbe4ff);border-radius:var(--ui-account-field-radius,9px);box-shadow:0 12px 28px rgba(15,23,42,.14)}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible] .ui-account-mobile-navigation-toggle{width:44px;height:44px;justify-content:center;padding:10px;border-radius:10px;background:var(--ui-account-field-background,#f8fafc)}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible] .ui-account-mobile-navigation-menu-icon{display:block}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible] :is(.ui-account-mobile-navigation-value,.ui-account-mobile-navigation-prefix,.ui-account-mobile-navigation-chevron){display:none}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible].ui-account-mobile-navigation-open .ui-account-nav{position:absolute;inset-inline-start:0;inset-inline-end:auto;top:calc(var(--ui-account-mobile-toggle-height,44px) + 8px);z-index:30;width:min(320px,100%);max-width:100%;max-height:var(--ui-account-mobile-menu-height,min(480px,calc(100vh - 140px)));padding:19px 20px;gap:6px;border:1px solid #4f46e5;border-radius:10px;background:#fff;box-shadow:0 12px 30px rgba(15,23,42,.14)}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible] .ui-account-nav .ui-account-logout-action{order:2147483647;margin-top:18px!important;justify-content:center!important}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible] .ui-account-nav.ui-account-nav-ordered .ui-account-logout-action{order:0;margin-block-start:0!important}
+.ui-account-shell .ui-account-nav>.ui-account-nav-separator{
+  flex:none;align-self:stretch;margin-block:4px;margin-inline:8px;
+  border-block-start:1px solid var(--ui-account-border,#dbe4ff)
+}
+.ui-account-shell.ui-account-layout-horizontal .ui-account-nav>.ui-account-nav-separator{
+  margin-block:6px;margin-inline:4px;border-block-start:0;border-inline-start:1px solid var(--ui-account-border,#dbe4ff)
+}
+@media(max-width:760px){
+  .ui-account-shell .ui-account-nav>.ui-account-nav-separator{
+    margin-block:6px;margin-inline:4px;border-block-start:0;border-inline-start:1px solid var(--ui-account-border,#dbe4ff)
+  }
+}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small:is([data-ui-account-mobile-navigation=dropdown],[data-ui-account-mobile-navigation=collapsible]) .ui-account-nav>.ui-account-nav-separator{
+  width:auto!important;margin-block:4px;margin-inline:8px;border-inline-start:0;border-block-start:1px solid var(--ui-account-border,#dbe4ff)
+}
+@media(forced-colors:active){.ui-account-shell .ui-account-mobile-navigation-toggle{border-color:ButtonText}.ui-account-shell .ui-account-mobile-navigation-toggle:focus-visible{outline-color:Highlight}}
+
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small.ui-account-mobile-navigation-upwards.ui-account-mobile-navigation-open:is([data-ui-account-mobile-navigation=dropdown],[data-ui-account-mobile-navigation=collapsible]) .ui-account-nav{top:auto;bottom:calc(100% - var(--ui-account-mobile-toggle-height,44px) + 8px)}
+
+/* The compact icon belongs to the Account heading, independently of desktop navigation. */
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible]{position:relative}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible] .ui-account-workspace{position:static!important}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible] .ui-account-header h2{padding-inline-end:56px;min-height:44px;overflow-wrap:anywhere}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible] .ui-account-mobile-navigation-control{position:absolute;top:var(--ui-account-mobile-header-top,24px);inset-inline-end:var(--ui-account-mobile-header-edge,24px);width:44px;height:44px;z-index:31}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible] .ui-account-content{grid-row:1!important}
+.ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible].ui-account-mobile-navigation-open .ui-account-nav{top:var(--ui-account-mobile-menu-top,76px)!important;bottom:auto!important;inset-inline-start:auto;inset-inline-end:auto;left:var(--ui-account-mobile-menu-left,12px);right:auto;width:var(--ui-account-mobile-menu-width,320px);max-width:calc(100% - 24px)}

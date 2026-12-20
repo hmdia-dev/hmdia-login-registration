@@ -1,0 +1,90 @@
+/* Control geometry shared by the editors in the Form Builder workspace. */
+:is(.sav-admin-wrap, .hmdia-registration-builder-screen) {
+    --hmdia-builder-indigo: #4f46e5;
+    --hmdia-builder-border: #dbe4ff;
+    --hmdia-builder-toolbar-inset: 16px;
+    --hmdia-builder-toolbar-gap: 10px;
+    --hmdia-builder-picker-width: 220px;
+    --hmdia-builder-control-height: 36px;
+    --hmdia-builder-sidebar-width: 150px;
+    --hmdia-builder-row-height: 52px;
+    --hmdia-builder-row-radius: 10px;
+    --hmdia-builder-row-inset: 10px;
+    --hmdia-builder-row-gap: 8px;
+    --hmdia-builder-row-title-size: 13px;
+    --hmdia-builder-row-title-weight: 650;
+    --hmdia-builder-handle-size: 30px;
+    --hmdia-builder-action-size: 34px;
+    --hmdia-builder-add-size: 20px;
+}
+
+/* Field keys use one copy action, including for rows added in the editor. */
+.hmdia-key-control {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+}
+#wpbody-content .sav-admin-wrap .hmdia-key-control:not(.hmdia-prefixed-key) > input[type=text],
+#wpbody-content .hfc-admin-wrap .hmdia-key-control .hfc-editor-field > input[type=text] {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding-right: 38px !important;
+    direction: ltr;
+    text-align: left;
+}
+#wpbody-content .sav-admin-wrap .hmdia-key-control.hmdia-prefixed-key > input[data-hmdia-field-public-key] {
+    padding-right: 38px !important;
+}
+#wpbody-content .hmdia-key-control > [data-hmdia-copy-field-key] {
+    position: absolute;
+    right: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    color: var(--hmdia-builder-indigo, #4f46e5);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+#wpbody-content .hfc-editor-field-key.hmdia-key-control > [data-hmdia-copy-field-key] {
+    top: auto;
+    bottom: 4px;
+    transform: none;
+}
+#wpbody-content .hmdia-key-control > [data-hmdia-copy-field-key]:hover {
+    background: #eef2ff;
+}
+#wpbody-content .hmdia-key-control > [data-hmdia-copy-field-key]:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: -2px;
+}
+#wpbody-content .hmdia-key-control > [data-hmdia-copy-field-key].is-copied {
+    color: #047857;
+}
+.hmdia-key-control .hmdia-key-feedback:not(:empty) {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    z-index: 5;
+    margin-bottom: 3px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #1e293b;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.4;
+    pointer-events: none;
+}
+.hmdia-key-control > .hmdia-key-feedback:empty {
+    position: absolute;
+}

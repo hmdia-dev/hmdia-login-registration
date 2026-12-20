@@ -1,0 +1,410 @@
+/* Authentication settings refinements. */
+/* v1.9.334 — Two-factor Authentication now uses the exact same outer Settings Group flow as
+   Registration, Sign-in Methods, and Password & Code Settings. The hidden preview modal was
+   moved after the group so Password & Code Settings and Two-factor Authentication are adjacent
+   .sav-general-block siblings; the shared General-group rule therefore supplies the same 10px
+   separator and 30px group padding with no 2FA-specific outer spacing overrides. */
+.sav-admin-wrap .sav-two-factor-settings-group .sav-2fa-role-grid{
+  margin-top:0!important;
+}
+.sav-admin-wrap .sav-two-factor-settings-group .sav-2fa-policy-select{
+  gap:6px;
+}
+.sav-admin-wrap .sav-two-factor-settings-group .sav-2fa-policy-select>span{
+  font-size:var(--sav-ui-title-subgroup,13px);
+  font-weight:700;
+}
+.sav-admin-wrap .sav-two-factor-settings-group .sav-2fa-policy-help{
+  margin:8px 0 0;
+}
+.sav-admin-wrap .sav-two-factor-settings-group .sav-2fa-policy-requirements{
+  margin-top:16px;
+}
+.sav-admin-wrap .sav-optional-setting-heading{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+}
+.sav-admin-wrap .sav-optional-setting-heading small{
+  display:inline-flex!important;
+  align-items:center!important;
+  min-height:22px!important;
+  padding:2px 8px!important;
+  border:1px solid #DBE4FF!important;
+  border-radius:999px!important;
+  background:#F8FAFF!important;
+  color:#64748B!important;
+  font-size:11px!important;
+  font-weight:600!important;
+  line-height:1!important;
+}
+
+
+/* The delivery wrapper lays out the individual settings cards. */
+.sav-admin-wrap .sav-password-code-settings-card>.sav-registration-password-policy.sav-password-code-subgroup,
+.sav-admin-wrap .sav-password-code-settings-card .sav-code-delivery-settings-group>.sav-password-code-subgroup{
+  margin:0!important;
+  padding:20px!important;
+  border:1px solid #dbe4ff!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  box-shadow:none!important;
+  box-sizing:border-box!important;
+}
+.sav-admin-wrap .sav-password-code-settings-card>.sav-code-delivery-settings-group{
+  display:grid!important;
+  gap:20px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.sav-admin-wrap .sav-password-code-settings-card .sav-code-delivery-settings-group>.sav-otp-settings>h3{
+  margin:0 0 20px!important;
+}
+.sav-admin-wrap .sav-verification-limits-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:20px;
+}
+.sav-admin-wrap .sav-verification-limits-head>h3{
+  margin:0!important;
+}
+.sav-admin-wrap [data-sav-verification-limits] .sav-grid{
+  align-items:end;
+}
+.sav-admin-wrap .sav-password-code-settings-card .sav-code-delivery-settings-group>.sav-registration-sms-message .sav-registration-sms-message-head{
+  margin-bottom:20px!important;
+}
+
+/* v1.9.337 — contextual Password & Code subgroups and slightly larger SMS-message typography. */
+.sav-admin-wrap .sav-password-code-settings-card .sav-registration-sms-message .sav-registration-sms-message-head h3{
+  font-size:14px!important;
+}
+.sav-admin-wrap .sav-password-code-settings-card .sav-registration-sms-message .sav-registration-sms-message-head p{
+  font-size:13px!important;
+}
+.sav-admin-wrap .sav-password-code-settings-card .sav-registration-sms-message .sav-sms-template-badge{
+  font-size:12px!important;
+}
+.sav-admin-wrap .sav-password-code-settings-card .sav-registration-sms-message .sav-sms-template-field>span:first-child{
+  font-size:14px!important;
+}
+.sav-admin-wrap .sav-password-code-settings-card .sav-registration-sms-message .sav-sms-template-field textarea{
+  font-size:13px!important;
+}
+.sav-admin-wrap .sav-password-code-settings-card .sav-registration-sms-message .sav-sms-template-field small,
+.sav-admin-wrap .sav-password-code-settings-card .sav-registration-sms-message .sav-sms-template-field small code{
+  font-size:12px!important;
+}
+
+
+/* v1.9.342 — compact always-visible Authentication form previews. */
+.sav-admin-wrap .sav-auth-settings-preview-layout{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.45fr) minmax(340px,.75fr)!important;
+  gap:28px!important;
+  align-items:start!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.sav-admin-wrap .sav-auth-settings-column{
+  min-width:0!important;
+  align-self:start!important;
+}
+.sav-admin-wrap .sav-auth-inline-preview{
+  width:100%!important;
+  max-width:min(500px, calc(var(--sav-auth-preview-native-width, 460px) * var(--hmdia-preview-scale) + 2 * var(--hmdia-preview-padding) + 2px))!important;
+  min-width:0!important;
+  justify-self:end!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+.sav-admin-wrap .sav-auth-inline-preview-stage{
+  position:relative;
+  width:100%;
+  overflow:hidden;
+  border:1px solid var(--hmdia-preview-border);
+  border-radius:12px;
+  background:var(--hmdia-preview-canvas-bg);
+  box-sizing:border-box;
+}
+.sav-admin-wrap .sav-auth-inline-preview-frame{
+  display:block;
+  width:100%;
+  height:var(--sav-preview-content-height,150px);
+  min-width:0;
+  border:0;
+  background:transparent;
+  pointer-events:none;
+  zoom:var(--hmdia-preview-scale);
+}
+.sav-admin-wrap .sav-auth-inline-preview-loading{
+  position:absolute!important;
+  z-index:3!important;
+  top:9px!important;
+  right:9px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  min-height:25px!important;
+  padding:3px 9px!important;
+  border:1px solid #c7d2fe!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.94)!important;
+  color:#6366f1!important;
+  box-shadow:0 3px 10px rgba(15,23,42,.07)!important;
+  font-size:11px!important;
+  font-weight:650!important;
+  line-height:1!important;
+  pointer-events:none!important;
+}
+.sav-admin-wrap .sav-auth-inline-preview-loading[hidden]{display:none!important}
+.sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid{
+  width:100%!important;
+}
+.sav-admin-wrap .sav-auth-signin-preview-layout .sav-signin-methods-layout{
+  gap:30px!important;
+}
+.sav-admin-wrap .sav-registration-verification-card>.sav-auth-method-group-head,
+.sav-admin-wrap .sav-signin-methods-card>.sav-auth-method-group-head{
+  margin-bottom:14px!important;
+}
+/* v1.9.343 — use the empty heading-side space so Authentication previews sit higher and the groups stay compact. */
+@media(min-width:1181px){
+  .sav-admin-wrap .sav-auth-registration-preview-layout>.sav-auth-inline-preview,
+  .sav-admin-wrap .sav-auth-signin-preview-layout>.sav-auth-inline-preview{
+    margin-top:-34px!important;
+  }
+}
+@media(max-width:1180px){
+  .sav-admin-wrap .sav-auth-settings-preview-layout{
+    grid-template-columns:1fr!important;
+    gap:18px!important;
+  }
+  .sav-admin-wrap .sav-auth-inline-preview{
+    justify-self:center!important;
+    margin-top:0!important;
+  }
+}
+
+
+/* v1.9.345 — compact vertical Authentication controls beside the embedded previews. */
+@media(min-width:901px){
+  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:18px!important;
+    width:50%!important;
+    max-width:50%!important;
+  }
+  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>.sav-field{
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  .sav-admin-wrap .sav-auth-signin-preview-layout .sav-signin-methods-layout{
+    display:grid!important;
+    grid-template-columns:1fr!important;
+    gap:12px!important;
+    width:100%!important;
+    max-width:none!important;
+  }
+  .sav-admin-wrap .sav-auth-signin-preview-layout .sav-signin-methods-enabled,
+  .sav-admin-wrap .sav-auth-signin-preview-layout .sav-signin-methods-default-column{
+    width:50%!important;
+    max-width:50%!important;
+    min-width:0!important;
+  }
+  .sav-admin-wrap .sav-auth-signin-preview-layout .sav-default-signin-method-field{
+    width:100%!important;
+    max-width:none!important;
+  }
+}
+@media(max-width:900px){
+  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid,
+  .sav-admin-wrap .sav-auth-signin-preview-layout .sav-signin-methods-enabled,
+  .sav-admin-wrap .sav-auth-signin-preview-layout .sav-signin-methods-default-column{
+    width:100%!important;
+    max-width:100%!important;
+  }
+}
+
+
+/* v1.9.346 — keep Authentication stacked fields identical and add the requested breathing room. */
+@media(min-width:901px){
+  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>.sav-field,
+  .sav-admin-wrap .sav-auth-signin-preview-layout .sav-default-signin-method-field{
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>.sav-field select,
+  .sav-admin-wrap .sav-auth-signin-preview-layout .sav-default-signin-method-field select{
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    height:var(--sav-ui-control-height,36px)!important;
+    min-height:var(--sav-ui-control-height,36px)!important;
+    box-sizing:border-box!important;
+  }
+  .sav-admin-wrap .sav-auth-signin-preview-layout .sav-default-signin-method-field{
+    margin-top:20px!important;
+  }
+}
+
+
+/* v1.9.363 — Authentication controls now inherit the universal admin field scale.
+   The old v1.9.347 desktop-only 42px override was more specific than the shared
+   component rules, so these dropdowns stayed taller than the rest of the plugin. */
+@media(min-width:901px){
+  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>.sav-field .sav-auth-choice-trigger,
+  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>.sav-field .sav-admin-select-trigger,
+  .sav-admin-wrap .sav-auth-signin-preview-layout .sav-default-signin-method-field .sav-admin-select-trigger{
+    height:var(--sav-ui-control-height,36px)!important;
+    min-height:var(--sav-ui-control-height,36px)!important;
+  }
+}
+
+
+/* v1.9.349 — keep 2FA fully active-looking and explain enrollment clearly. */
+.sav-admin-wrap .sav-two-factor-settings-group>.sav-auth-method-group-head{align-items:flex-start}
+.sav-admin-wrap .sav-two-factor-settings-group>.sav-auth-method-group-head>div{min-width:0;max-width:980px}
+.sav-admin-wrap .sav-two-factor-settings-group .sav-two-factor-intro{margin:7px 0 0!important;color:#64748b;font-size:13px!important;line-height:1.55!important;font-weight:400!important}
+
+
+/* v1.9.350 — clearer 2FA help and consistent half-width stacked General fields. */
+.sav-admin-wrap .sav-activity-retention-field{
+  width:50%!important;
+  max-width:50%!important;
+  min-width:0!important;
+}
+.sav-admin-wrap .sav-activity-retention-field>.sav-field{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+}
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="sms"] .sav-sms-settings-stack,
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:20px!important;
+  width:50%!important;
+  max-width:50%!important;
+  min-width:0!important;
+}
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="sms"] .sav-sms-settings-stack>.sav-field,
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-field{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="sms"] .sav-sms-settings-stack input,
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="sms"] .sav-sms-settings-stack .sav-secret-key-control,
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack input,
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack select,
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-provider-select,
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-secret-key-control{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-captcha-provider-row{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+}
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-captcha-key-stack{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:20px!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+}
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-captcha-score-row{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+}
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-captcha-test-panel,
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="sms"] .sav-sms-settings-stack .sav-sms-test-panel{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding-top:0!important;
+  border-top:0!important;
+  background:transparent!important;
+  box-sizing:border-box!important;
+}
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-captcha-test-status,
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-captcha-test-widget,
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="sms"] .sav-sms-settings-stack .sav-sms-test-status{
+  width:100%!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:900px){
+  .sav-admin-wrap .sav-activity-retention-field,
+  .sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="sms"] .sav-sms-settings-stack,
+  .sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack{
+    width:100%!important;
+    max-width:100%!important;
+  }
+}
+
+/* v2.0.23 — align the built-in honeypot beside the provider field. */
+@media(min-width:901px){
+  .sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack{
+    width:100%!important;
+    max-width:100%!important;
+  }
+  .sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-captcha-provider-row{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-items:end!important;
+    column-gap:50px!important;
+  }
+  .sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-honeypot-row{
+    align-self:end!important;
+    min-width:0!important;
+  }
+  .sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-honeypot-row .sav-toggle-row{
+    min-height:42px!important;
+    margin:0!important;
+    padding:0!important;
+    border-top:0!important;
+  }
+  .sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-captcha-key-stack,
+  .sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-captcha-score-row,
+  .sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-captcha-test-panel{
+    width:calc((100% - 50px)/2)!important;
+    max-width:calc((100% - 50px)/2)!important;
+  }
+}
+@media(max-width:900px){
+  .sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-captcha-provider-row{
+    display:grid!important;
+    grid-template-columns:1fr!important;
+    gap:14px!important;
+  }
+}

@@ -1,0 +1,596 @@
+/* form-priority:only .ui-contact form[data-ui-contact-form] .ui-status.is-success:not(:empty){
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+} */
+.ui-contact{--ui-text:var(--ui-contact-text,#1f2937);--ui-muted:var(--ui-contact-muted,#64748b);--ui-primary:var(--ui-contact-button-bg,#4f46e5);--ui-button-bg:var(--ui-contact-button-bg,#4f46e5);--ui-button-hover-bg:var(--ui-contact-button-bg,#4f46e5);--ui-button-text:var(--ui-contact-button-text,#fff);--ui-button-hover-text:var(--ui-contact-button-text,#fff);--ui-button-size:var(--ui-contact-button-size,15px);--ui-button-weight:var(--ui-contact-button-weight,700);width:100%;max-width:var(--ui-contact-width,100%);margin:0 auto;color:var(--ui-contact-text,#1f2937);box-sizing:border-box;container-type:inline-size;contain-intrinsic-inline-size:100vw}
+.ui-contact .ui-contact-card{width:100%;max-width:none;padding:var(--ui-contact-padding-top,36px) var(--ui-contact-padding-right,36px) var(--ui-contact-padding-bottom,36px) var(--ui-contact-padding-left,36px);background:var(--ui-contact-bg,#fff);color:var(--ui-contact-text,#1f2937);border-width:var(--ui-contact-border-width,1px)!important;border-style:solid!important;border-color:var(--ui-contact-border,#dbe4ff)!important;border-radius:var(--ui-contact-radius,14px);box-sizing:border-box;box-shadow:var(--ui-shadow,0 18px 50px rgba(15,23,42,.10))!important}
+.ui-contact .ui-head{margin:0 0 24px;text-align:center}.ui-contact .ui-head h2{margin:0 0 7px;color:var(--ui-contact-text,#1f2937);font-size:25px;font-weight:700;line-height:1.25}.ui-contact .ui-head p{margin:0;font-size:13px;line-height:1.55}
+.ui-contact .ui-head h2{color:var(--ui-contact-text,#1f2937)!important}.ui-contact .ui-head p{color:var(--ui-contact-muted,#64748b)!important}
+.ui-contact-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.ui-contact-layout-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));/* form-priority:runtime */align-items:start;/* form-priority:end */gap:16px;min-width:0}
+.ui-contact-layout-column{display:grid;min-width:0}
+/* form-priority:runtime */.ui-contact-group{display:contents}
+.ui-contact-layout-column:has(>.ui-contact-group){align-content:start;gap:16px}/* form-priority:end */
+.ui-contact-field{display:grid;gap:5px;min-width:0;color:var(--ui-contact-label-color,#1f2937);font-size:var(--ui-contact-label-size,13px);font-weight:var(--ui-contact-label-weight,600)}
+.ui-contact-field>span:first-child{display:block;margin:var(--ui-contact-label-margin-top,0) var(--ui-contact-label-margin-right,0) var(--ui-contact-label-margin-bottom,0) var(--ui-contact-label-margin-left,0);color:var(--ui-contact-label-color,#1f2937);font-size:var(--ui-contact-label-size,13px);font-weight:var(--ui-contact-label-weight,600);line-height:1.35}
+.ui-contact-field>span:first-child i{margin-left:3px;color:var(--ui-contact-required-color,#dc2626);font-style:normal;font-weight:800}
+.ui-contact-field input,.ui-contact-field textarea,.ui-contact-field select{width:100%;min-width:0;min-height:44px;margin:0;padding:var(--ui-contact-field-padding-top,10px) var(--ui-contact-field-padding-right,12px) var(--ui-contact-field-padding-bottom,10px) var(--ui-contact-field-padding-left,12px)!important;border-width:var(--ui-contact-field-border-width,1px)!important;border-style:var(--ui-contact-field-border-style,solid)!important;border-color:var(--ui-contact-field-border,#d1d5db)!important;border-radius:var(--ui-contact-field-radius,9px)!important;background:var(--ui-contact-field-bg,#fff)!important;color:var(--ui-contact-field-text,#111827)!important;font-family:inherit;font-size:var(--ui-contact-field-size,15px)!important;font-weight:var(--ui-contact-field-weight,450)!important;line-height:1.45;box-sizing:border-box;box-shadow:none;outline:0}
+.ui-contact .ui-enhanced-select{--ui-primary:var(--ui-contact-button-bg,#4f46e5);--ui-field-bg:var(--ui-contact-field-bg,#fff);--ui-field-text:var(--ui-contact-field-text,#111827);--ui-field-size:var(--ui-contact-field-size,15px);--ui-field-border:var(--ui-contact-field-border,#d1d5db);--ui-field-border-top:var(--ui-contact-field-border-width,1px);--ui-field-border-right:var(--ui-contact-field-border-width,1px);--ui-field-border-bottom:var(--ui-contact-field-border-width,1px);--ui-field-border-left:var(--ui-contact-field-border-width,1px);--ui-field-padding-top:var(--ui-contact-field-padding-top,10px);--ui-field-padding-right:var(--ui-contact-field-padding-right,12px);--ui-field-padding-bottom:var(--ui-contact-field-padding-bottom,10px);--ui-field-padding-left:var(--ui-contact-field-padding-left,12px);--ui-field-radius-tl:var(--ui-contact-field-radius,9px);--ui-field-radius-tr:var(--ui-contact-field-radius,9px);--ui-field-radius-br:var(--ui-contact-field-radius,9px);--ui-field-radius-bl:var(--ui-contact-field-radius,9px);font-size:var(--ui-contact-field-size,15px);font-weight:var(--ui-contact-field-weight,450)}
+.ui-contact .ui-enhanced-select{position:relative;width:100%;min-width:0;color:var(--ui-contact-field-text,#111827)}
+.ui-contact .ui-enhanced-select:not(.is-ready) .ui-enhanced-select-trigger,.ui-contact .ui-enhanced-select:not(.is-ready) .ui-enhanced-select-menu{display:none!important}
+.ui-contact .ui-enhanced-select.is-ready .ui-enhanced-select-native{position:absolute!important;left:0!important;bottom:0!important;width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;pointer-events:none!important}
+.ui-contact .ui-enhanced-select-trigger{appearance:none;width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:var(--ui-contact-field-padding-top,10px) var(--ui-contact-field-padding-right,12px) var(--ui-contact-field-padding-bottom,10px) var(--ui-contact-field-padding-left,12px)!important;border-width:var(--ui-contact-field-border-width,1px)!important;border-style:var(--ui-contact-field-border-style,solid)!important;border-color:var(--ui-contact-field-border,#d1d5db)!important;border-radius:var(--ui-contact-field-radius,9px)!important;background:var(--ui-contact-field-bg,#fff)!important;color:var(--ui-contact-field-text,#111827)!important;font-family:inherit!important;font-size:var(--ui-contact-field-size,15px)!important;font-weight:var(--ui-contact-field-weight,450)!important;line-height:1.25;text-align:left;cursor:pointer;box-sizing:border-box;box-shadow:none!important;outline:none!important;transition:border-color .15s,box-shadow .15s,background .15s}
+.ui-contact .ui-enhanced-select-trigger:hover,.ui-contact .ui-enhanced-select-trigger:focus-visible,.ui-contact .ui-enhanced-select.is-open .ui-enhanced-select-trigger{border-color:var(--ui-contact-button-bg,#4f46e5)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 16%,transparent)!important}.ui-contact .ui-enhanced-select-trigger:disabled{cursor:default}
+.ui-contact .ui-enhanced-select-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ui-contact .ui-enhanced-select-value.is-placeholder{color:color-mix(in srgb,var(--ui-contact-field-text,#111827) 65%,transparent)}
+.ui-contact .ui-enhanced-select-chevron{width:8px;height:8px;flex:0 0 8px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7;transition:transform .15s}.ui-contact .ui-enhanced-select.is-open .ui-enhanced-select-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+.ui-contact .ui-enhanced-select-menu{position:absolute;z-index:95;top:calc(100% + 7px);left:0;width:100%;min-width:220px;max-height:320px;overflow:hidden;border:1px solid var(--ui-contact-field-border,#d1d5db);border-radius:12px;background:var(--ui-contact-field-bg,#fff);color:var(--ui-contact-field-text,#111827);box-shadow:0 18px 45px rgba(15,23,42,.18)}.ui-contact .ui-enhanced-select-menu[hidden]{display:none!important}
+.ui-contact .ui-enhanced-select-options{max-height:300px;overflow:auto;padding:6px;overscroll-behavior:contain}.ui-contact .ui-enhanced-select-option{appearance:none;width:100%;display:flex;align-items:center;gap:9px;padding:9px 10px;border:0!important;border-radius:8px;background:transparent!important;color:var(--ui-contact-field-text,#111827)!important;text-align:left;font-family:inherit!important;font-size:var(--ui-contact-field-size,15px)!important;font-weight:var(--ui-contact-field-weight,450)!important;line-height:1.3;cursor:pointer;box-shadow:none!important;outline:none!important}.ui-contact .ui-enhanced-select-option:hover,.ui-contact .ui-enhanced-select-option:focus-visible{background:color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 8%,var(--ui-contact-field-bg,#fff))!important}.ui-contact .ui-enhanced-select-option.is-selected{background:color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 12%,var(--ui-contact-field-bg,#fff))!important;color:var(--ui-contact-button-bg,#4f46e5)!important;font-weight:650!important}.ui-contact .ui-enhanced-select-option-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui-contact-field textarea{min-height:126px;resize:vertical}
+/* form-priority:runtime */.ui-contact-field-textarea>textarea[rows]:not([rows="5"]){min-height:0!important}/* form-priority:end */
+.ui-contact-field input:focus,.ui-contact-field textarea:focus,.ui-contact-field select:focus{border-color:var(--ui-contact-button-bg,#4f46e5)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 16%,transparent)!important}
+.ui-contact-field-textarea,.ui-contact-field-checkbox{grid-column:auto}
+.ui-contact-checkbox{display:flex!important;align-items:center;gap:9px;min-height:18px;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-sizing:border-box}
+.ui-contact-checkbox input{position:absolute;width:1px;height:1px;padding:0!important;border:0!important;opacity:0;pointer-events:none}
+.ui-contact-checkbox i{width:18px;height:18px;flex:0 0 18px;border:1px solid var(--ui-contact-field-border,#d1d5db);border-radius:5px;background:#fff;box-sizing:border-box}
+.ui-contact-checkbox input:checked+i{border-color:var(--ui-contact-button-bg,#4f46e5);background:var(--ui-contact-button-bg,#4f46e5);box-shadow:inset 0 0 0 4px #fff}
+.ui-contact-checkbox b{color:var(--ui-contact-field-text,#111827);font-size:var(--ui-contact-field-size,15px);font-weight:var(--ui-contact-field-weight,450)}
+.ui-contact .ui-submit{background:var(--ui-contact-button-bg,#4f46e5)!important;color:var(--ui-contact-button-text,#fff)!important;border-width:var(--ui-contact-button-border-width,0)!important;border-style:solid!important;border-color:var(--ui-contact-button-border,#4f46e5)!important;border-radius:var(--ui-contact-button-radius,10px)!important}
+.ui-contact .ui-submit:hover{background:var(--ui-contact-button-bg,#4f46e5)!important;color:var(--ui-contact-button-text,#fff)!important;filter:brightness(.96)!important}
+.ui-contact .ui-submit-spacing{margin-top:18px}
+.ui-contact .ui-submit{position:relative;width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;padding:var(--ui-contact-button-padding-top,12px) var(--ui-contact-button-padding-right,18px) var(--ui-contact-button-padding-bottom,12px) var(--ui-contact-button-padding-left,18px)!important;font-size:var(--ui-contact-button-size,15px)!important;font-weight:var(--ui-contact-button-weight,700)!important;cursor:pointer;box-sizing:border-box}
+.ui-contact .ui-submit:disabled{cursor:default}
+/* form-priority:runtime */.ui-contact .ui-submit.is-loading{gap:.6em;cursor:progress}
+.ui-contact .ui-submit .hmdia-contact-submit-waiting,
+.ui-contact .ui-submit.is-loading>[data-contact-preview-button]{display:none}
+.ui-contact .ui-submit.is-loading>.hmdia-contact-submit-waiting{display:inline}
+.ui-contact .ui-submit .ui-spinner{
+  display:none;
+  box-sizing:border-box;
+  flex:0 0 1em;
+  inline-size:1em;
+  block-size:1em;
+  border:2px solid currentColor;
+  border-inline-start-color:transparent;
+  border-radius:50%;
+}
+.ui-contact .ui-submit.is-loading>.ui-spinner{display:block;animation:hmdia-contact-send-spin .7s linear infinite}/* form-priority:end */
+/* form-priority:only .ui-contact .ui-spinner{display:none;width:1em;height:1em;border:2px solid currentColor;border-inline-start-color:transparent;border-radius:50%}
+.ui-contact .ui-submit.is-loading>[data-contact-preview-button]{display:none}
+.ui-contact .ui-submit.is-loading .ui-spinner{display:block} */
+.ui-contact .ui-status{min-height:0;margin-top:12px;font-size:12px;font-weight:600;line-height:1.45;text-align:center}
+/* form-priority:runtime */.ui-contact .ui-status.is-pending{position:absolute;inline-size:1px;block-size:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}/* form-priority:end */
+.ui-contact .ui-status.is-success{color:#15803d}
+/* form-priority:runtime */.ui-contact form[data-ui-contact-form] .ui-status.is-success:not(:empty){
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+}/* form-priority:end */
+.ui-contact .ui-status.is-error{color:#b91c1c}
+/* form-priority:runtime */.ui-contact .hmdia-contact-success-icon{
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 1.5em;
+  inline-size:1.5em;
+  block-size:1.5em;
+  box-sizing:border-box;
+  border:1px solid currentColor;
+  border-radius:50%;
+  animation:hmdia-contact-success-in .28s cubic-bezier(.2,.75,.25,1) both;
+}
+.ui-contact .hmdia-contact-success-icon::before{
+  content:"";
+  inline-size:.35em;
+  block-size:.63em;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:translateY(-.07em) rotate(45deg);
+}/* form-priority:end */
+@keyframes hmdia-contact-send-spin{to{transform:rotate(360deg)}}
+@keyframes hmdia-contact-success-in{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){
+  .ui-contact .ui-submit.is-loading>.ui-spinner,
+  .ui-contact .hmdia-contact-success-icon{animation:none}
+}
+@media(max-width:600px){.ui-contact .ui-contact-card{padding:min(var(--ui-contact-padding-top,36px),24px) min(var(--ui-contact-padding-right,36px),18px) min(var(--ui-contact-padding-bottom,36px),24px) min(var(--ui-contact-padding-left,36px),18px)}.ui-contact-fields,.ui-contact-layout-two{grid-template-columns:1fr}.ui-contact-field-textarea,.ui-contact-field-checkbox{grid-column:auto}}
+
+/* v2.0.33 — complete Contact adapter for reusable Form Design Templates. */
+.ui-contact{
+  --ui-primary:var(--ui-contact-accent,var(--ui-contact-button-bg,#4f46e5));
+  --ui-bg:var(--ui-contact-bg,#fff);
+  --ui-text:var(--ui-contact-text,#1f2937);
+  --ui-muted:var(--ui-contact-muted,#64748b);
+  --ui-border:var(--ui-contact-border,#dbe4ff);
+  --ui-field-bg:var(--ui-contact-field-bg,#fff);
+  --ui-field-text:var(--ui-contact-field-text,#111827);
+  --ui-field-size:var(--ui-contact-field-size,15px);
+  --ui-field-weight:var(--ui-contact-field-weight,400);
+  --ui-field-border:var(--ui-contact-field-border,#d1d5db);
+  --ui-field-border-style:var(--ui-contact-field-border-style,solid);
+  --ui-field-border-top:var(--ui-contact-field-border-top,var(--ui-contact-field-border-width,1px));
+  --ui-field-border-right:var(--ui-contact-field-border-right,var(--ui-contact-field-border-width,1px));
+  --ui-field-border-bottom:var(--ui-contact-field-border-bottom,var(--ui-contact-field-border-width,1px));
+  --ui-field-border-left:var(--ui-contact-field-border-left,var(--ui-contact-field-border-width,1px));
+  --ui-field-radius-tl:var(--ui-contact-field-radius-top-left,var(--ui-contact-field-radius,9px));
+  --ui-field-radius-tr:var(--ui-contact-field-radius-top-right,var(--ui-contact-field-radius,9px));
+  --ui-field-radius-br:var(--ui-contact-field-radius-bottom-right,var(--ui-contact-field-radius,9px));
+  --ui-field-radius-bl:var(--ui-contact-field-radius-bottom-left,var(--ui-contact-field-radius,9px));
+  --ui-field-padding-top:var(--ui-contact-field-padding-top,10px);
+  --ui-field-padding-right:var(--ui-contact-field-padding-right,12px);
+  --ui-field-padding-bottom:var(--ui-contact-field-padding-bottom,10px);
+  --ui-field-padding-left:var(--ui-contact-field-padding-left,12px);
+  --ui-button-bg:var(--ui-contact-button-bg,#4f46e5);
+  --ui-button-hover-bg:var(--ui-contact-button-hover-bg,var(--ui-contact-button-bg,#4f46e5));
+  --ui-button-text:var(--ui-contact-button-text,#fff);
+  --ui-button-hover-text:var(--ui-contact-button-hover-text,var(--ui-contact-button-text,#fff));
+  --ui-button-size:var(--ui-contact-button-size,15px);
+  --ui-button-weight:var(--ui-contact-button-weight,700);
+  width:100%;
+  max-width:var(--ui-contact-width,100%);
+  color:var(--ui-contact-text,#1f2937);
+}
+.ui-contact .ui-contact-card{
+  padding:var(--ui-contact-padding-top,36px) var(--ui-contact-padding-right,36px) var(--ui-contact-padding-bottom,36px) var(--ui-contact-padding-left,36px)!important;
+  border-width:var(--ui-contact-border-width,1px)!important;
+  border-style:var(--ui-contact-border-style,solid)!important;
+  border-color:var(--ui-contact-border,#dbe4ff)!important;
+  border-radius:var(--ui-contact-radius-top-left,var(--ui-contact-radius,14px)) var(--ui-contact-radius-top-right,var(--ui-contact-radius,14px)) var(--ui-contact-radius-bottom-right,var(--ui-contact-radius,14px)) var(--ui-contact-radius-bottom-left,var(--ui-contact-radius,14px))!important;
+  background:var(--ui-contact-bg,#fff)!important;
+  color:var(--ui-contact-text,#1f2937)!important;
+  box-shadow:var(--ui-shadow,0 18px 50px rgba(15,23,42,.10))!important;
+}
+.ui-contact .ui-head{text-align:var(--ui-contact-heading-align,center)!important}
+.ui-contact .ui-head h2{
+  color:var(--ui-contact-title-color,var(--ui-contact-text,#1f2937))!important;
+  font-size:var(--ui-contact-title-size,25px)!important;
+  font-weight:var(--ui-contact-title-weight,700)!important;
+}
+.ui-contact .ui-head p{
+  color:var(--ui-contact-subtitle-color,var(--ui-contact-muted,#64748b))!important;
+  font-size:var(--ui-contact-subtitle-size,13px)!important;
+  font-weight:var(--ui-contact-subtitle-weight,400)!important;
+}
+.ui-contact .ui-contact-field{
+  margin:var(--ui-contact-field-margin-top,0) var(--ui-contact-field-margin-right,0) var(--ui-contact-field-margin-bottom,0) var(--ui-contact-field-margin-left,0)!important;
+  color:var(--ui-contact-label-color,#1f2937)!important;
+  font-size:var(--ui-contact-label-size,13px)!important;
+  font-weight:var(--ui-contact-label-weight,600)!important;
+}
+.ui-contact .ui-contact-field>span:first-child{
+  margin:var(--ui-contact-label-margin-top,0) var(--ui-contact-label-margin-right,0) var(--ui-contact-label-margin-bottom,0) var(--ui-contact-label-margin-left,0)!important;
+  color:var(--ui-contact-label-color,#1f2937)!important;
+  font-size:var(--ui-contact-label-size,13px)!important;
+  font-weight:var(--ui-contact-label-weight,600)!important;
+}
+.ui-contact .ui-contact-field>span:first-child i{color:var(--ui-contact-required-color,#dc2626)!important}
+.ui-contact .ui-contact-field input:not([type="checkbox"]),
+.ui-contact .ui-contact-field textarea,
+.ui-contact .ui-contact-field select,
+.ui-contact .ui-enhanced-select-trigger{
+  padding:var(--ui-contact-field-padding-top,10px) var(--ui-contact-field-padding-right,12px) var(--ui-contact-field-padding-bottom,10px) var(--ui-contact-field-padding-left,12px)!important;
+  border-width:var(--ui-contact-field-border-top,var(--ui-contact-field-border-width,1px)) var(--ui-contact-field-border-right,var(--ui-contact-field-border-width,1px)) var(--ui-contact-field-border-bottom,var(--ui-contact-field-border-width,1px)) var(--ui-contact-field-border-left,var(--ui-contact-field-border-width,1px))!important;
+  border-style:var(--ui-contact-field-border-style,solid)!important;
+  border-color:var(--ui-contact-field-border,#d1d5db)!important;
+  border-radius:var(--ui-contact-field-radius-top-left,var(--ui-contact-field-radius,9px)) var(--ui-contact-field-radius-top-right,var(--ui-contact-field-radius,9px)) var(--ui-contact-field-radius-bottom-right,var(--ui-contact-field-radius,9px)) var(--ui-contact-field-radius-bottom-left,var(--ui-contact-field-radius,9px))!important;
+  background:var(--ui-contact-field-bg,#fff)!important;
+  color:var(--ui-contact-field-text,#111827)!important;
+  font-size:var(--ui-contact-field-size,15px)!important;
+  font-weight:var(--ui-contact-field-weight,400)!important;
+}
+.ui-contact .ui-enhanced-select{
+  color:var(--ui-contact-field-text,#111827)!important;
+  font-size:var(--ui-contact-field-size,15px)!important;
+  font-weight:var(--ui-contact-field-weight,400)!important;
+}
+.ui-contact .ui-enhanced-select-menu{
+  border-color:var(--ui-contact-field-border,#d1d5db)!important;
+  border-radius:12px!important;
+  background:var(--ui-contact-field-bg,#fff)!important;
+  color:var(--ui-contact-field-text,#111827)!important;
+}
+.ui-contact .ui-enhanced-select-option{
+  color:var(--ui-contact-field-text,#111827)!important;
+  font-size:var(--ui-contact-field-size,15px)!important;
+  font-weight:var(--ui-contact-field-weight,400)!important;
+}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-checkbox{
+  margin:var(--ui-contact-choice-margin-top,0) var(--ui-contact-choice-margin-right,0) var(--ui-contact-choice-margin-bottom,0) var(--ui-contact-choice-margin-left,0)!important;
+  position:relative!important;
+  min-width:0!important;
+  min-height:var(--ui-contact-choice-box-size,18px)!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  cursor:pointer!important;
+  color:var(--ui-contact-choice-text-color,var(--ui-contact-field-text,#111827))!important;
+  font-size:var(--ui-contact-choice-text-size,var(--ui-contact-field-size,15px))!important;
+}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-checkbox i{
+  width:var(--ui-contact-choice-box-size,18px)!important;
+  height:var(--ui-contact-choice-box-size,18px)!important;
+  flex-basis:var(--ui-contact-choice-box-size,18px)!important;
+  border:var(--ui-contact-choice-box-border-width,1px) solid var(--ui-contact-choice-box-border,var(--ui-contact-field-border,#d1d5db))!important;
+  border-radius:var(--ui-contact-choice-box-radius,5px)!important;
+  background:var(--ui-contact-choice-box-bg,#fff)!important;
+}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-checkbox input:checked+i{
+  border-color:var(--ui-contact-choice-box-checked,var(--ui-contact-button-bg,#4f46e5))!important;
+  background:var(--ui-contact-choice-box-checked,var(--ui-contact-button-bg,#4f46e5))!important;
+  box-shadow:inset 0 0 0 4px var(--ui-contact-choice-check,#fff)!important;
+}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-checkbox b{
+  color:var(--ui-contact-choice-text-color,var(--ui-contact-field-text,#111827))!important;
+  font-size:var(--ui-contact-choice-text-size,var(--ui-contact-field-size,15px))!important;
+  font-weight:var(--ui-contact-field-weight,400)!important;
+}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-checkbox a{color:var(--ui-contact-choice-link-color,var(--ui-contact-accent,#4f46e5))!important}
+.ui-contact .ui-submit-spacing{
+  width:auto!important;
+  margin:var(--ui-contact-button-margin-top,18px) var(--ui-contact-button-margin-right,0) var(--ui-contact-button-margin-bottom,0) var(--ui-contact-button-margin-left,0)!important;
+}
+.ui-contact .ui-submit{
+  padding:var(--ui-contact-button-padding-top,12px) var(--ui-contact-button-padding-right,18px) var(--ui-contact-button-padding-bottom,12px) var(--ui-contact-button-padding-left,18px)!important;
+  border-width:var(--ui-contact-button-border-width,0)!important;
+  border-style:var(--ui-contact-button-border-style,solid)!important;
+  border-color:var(--ui-contact-button-border,var(--ui-contact-button-bg,#4f46e5))!important;
+  border-radius:var(--ui-contact-button-radius-top-left,var(--ui-contact-button-radius,10px)) var(--ui-contact-button-radius-top-right,var(--ui-contact-button-radius,10px)) var(--ui-contact-button-radius-bottom-right,var(--ui-contact-button-radius,10px)) var(--ui-contact-button-radius-bottom-left,var(--ui-contact-button-radius,10px))!important;
+  background:var(--ui-contact-button-bg,#4f46e5)!important;
+  color:var(--ui-contact-button-text,#fff)!important;
+  font-size:var(--ui-contact-button-size,15px)!important;
+  font-weight:var(--ui-contact-button-weight,700)!important;
+}
+.ui-contact .ui-submit:hover,
+.ui-contact .ui-submit:focus-visible{
+  background:var(--ui-contact-button-hover-bg,var(--ui-contact-button-bg,#4f46e5))!important;
+  color:var(--ui-contact-button-hover-text,var(--ui-contact-button-text,#fff))!important;
+  filter:none!important;
+}
+.ui-contact .ui-link-copy{
+  color:var(--ui-contact-link-text-color,var(--ui-contact-muted,#64748b))!important;
+  font-size:var(--ui-contact-link-text-size,14px)!important;
+  font-weight:var(--ui-contact-link-text-weight,400)!important;
+}
+.ui-contact .ui-link{
+  color:var(--ui-contact-link-anchor-color,var(--ui-contact-accent,#4f46e5))!important;
+  font-size:var(--ui-contact-link-anchor-size,14px)!important;
+  font-weight:var(--ui-contact-link-anchor-weight,650)!important;
+}
+.ui-contact .ui-status{
+  border-radius:var(--ui-contact-message-radius,9px)!important;
+  font-size:var(--ui-contact-message-size,14px)!important;
+  font-weight:var(--ui-contact-message-weight,600)!important;
+}
+.ui-contact .ui-status.is-success{
+  border:1px solid var(--ui-contact-success-border,#bbf7d0)!important;
+  background:var(--ui-contact-success-bg,#f0fdf4)!important;
+  color:var(--ui-contact-success-text,#166534)!important;
+}
+.ui-contact .ui-status.is-error{
+  border:1px solid var(--ui-contact-error-border,#fecaca)!important;
+  background:var(--ui-contact-error-bg,#fef2f2)!important;
+  color:var(--ui-contact-error-text,#991b1b)!important;
+}
+@media(max-width:600px){
+  .ui-contact .ui-contact-card{
+    padding:min(var(--ui-contact-padding-top,36px),24px) min(var(--ui-contact-padding-right,36px),18px) min(var(--ui-contact-padding-bottom,36px),24px) min(var(--ui-contact-padding-left,36px),18px)!important;
+  }
+}
+/* Contact phones share the registration country controls and form design values. */
+.ui-contact .ui-phone-field{position:relative;min-width:0}
+.ui-contact .ui-phone-control{position:relative;display:flex;align-items:stretch;min-width:0;width:100%}
+.ui-contact .ui-phone-country{appearance:none;display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:104px;max-width:132px;padding:0 11px!important;border-style:var(--ui-field-border-style,solid)!important;border-color:var(--ui-field-border)!important;border-width:var(--ui-field-border-top) 0 var(--ui-field-border-bottom) var(--ui-field-border-left)!important;border-radius:var(--ui-field-radius-tl) 0 0 var(--ui-field-radius-bl)!important;background:var(--ui-field-bg)!important;color:var(--ui-field-text)!important;font-family:inherit!important;font-size:var(--ui-field-size)!important;font-weight:650!important;line-height:1!important;box-shadow:none!important;cursor:pointer}
+.ui-contact .ui-phone-country,.ui-contact .ui-phone-option{min-height:0!important;height:auto!important}
+.ui-contact .ui-phone-country::before,.ui-contact .ui-phone-country::after,.ui-contact .ui-phone-option::before,.ui-contact .ui-phone-option::after,.ui-contact .ui-submit::before,.ui-contact .ui-submit::after{content:none!important;display:none!important}
+.ui-contact .ui-phone-country b{font-size:21px!important;line-height:1!important;font-weight:400!important}
+.ui-contact .ui-phone-country>span{white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.ui-contact .ui-phone-country i{width:7px;height:7px;flex:0 0 7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-inline-start:auto;opacity:.65}
+.ui-contact .ui-phone-field .ui-phone-control>input[data-ui-phone-local]{flex:1 1 0;width:0;min-width:0;direction:ltr;text-align:start;border-radius:0 var(--ui-field-radius-tr) var(--ui-field-radius-br) 0!important}
+.ui-contact .ui-phone-control>[data-contact-phone-country-native]{flex:0 1 46%;width:46%;min-width:92px;max-width:46%;border-width:var(--ui-field-border-top) 0 var(--ui-field-border-bottom) var(--ui-field-border-left)!important;border-radius:var(--ui-field-radius-tl) 0 0 var(--ui-field-radius-bl)!important}
+.ui-contact .ui-phone-control>[data-contact-phone-country-native][hidden],.ui-contact .ui-phone-control>[data-ui-phone-country][hidden]{display:none!important}
+.ui-contact .ui-phone-country:focus-visible,.ui-contact .ui-phone-option:focus-visible{outline:2px solid var(--ui-primary,#4f46e5)!important;outline-offset:-2px}
+.ui-contact .ui-phone-country:disabled{cursor:default}
+.ui-contact .ui-phone-menu{position:absolute;z-index:80;top:calc(100% + 7px);left:auto;inset-inline-start:0;width:min(390px,100%);max-height:min(320px,65vh);overflow:hidden;border:1px solid var(--ui-contact-border,#dbe4ff);border-radius:12px;background:var(--ui-field-bg,#fff);color:var(--ui-field-text,#111827);box-shadow:0 18px 45px rgba(15,23,42,.16)}
+.ui-contact .ui-phone-menu[hidden]{display:none!important}
+.ui-contact .ui-phone-search-wrap{display:flex;align-items:center;gap:8px;padding:9px;border-bottom:1px solid var(--ui-contact-border,#dbe4ff)}
+.ui-contact .ui-phone-search-wrap .dashicons{width:18px;height:18px;flex:0 0 18px;font-size:18px;line-height:1;color:var(--ui-contact-muted,#64748b)}
+.ui-contact .ui-phone-menu [data-ui-phone-search]{min-height:38px!important;height:38px!important;padding:7px 9px!important;border:1px solid var(--ui-field-border,#d1d5db)!important;border-radius:8px!important;font-size:14px!important}
+.ui-contact .ui-phone-options{max-height:min(264px,45vh);overflow:auto;padding:5px;overscroll-behavior:contain}
+.ui-contact .ui-phone-option{appearance:none;width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 10px;border:0!important;border-radius:8px;background:var(--ui-field-bg,#fff)!important;color:var(--ui-field-text,#111827)!important;text-align:start;font-family:inherit!important;font-size:14px!important;font-weight:400!important;line-height:1.25!important;cursor:pointer;box-shadow:none!important}
+.ui-contact .ui-phone-option:hover,.ui-contact .ui-phone-option:focus-visible{background:color-mix(in srgb,var(--ui-primary,#4f46e5) 8%,var(--ui-field-bg,#fff))!important}
+.ui-contact .ui-phone-option.is-selected{background:color-mix(in srgb,var(--ui-primary,#4f46e5) 12%,var(--ui-field-bg,#fff))!important;color:var(--ui-primary,#4f46e5)!important;font-weight:650!important}
+.ui-contact .ui-phone-option-flag{font-size:20px;line-height:1}
+.ui-contact .ui-phone-option-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui-contact .ui-phone-option-dial{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.ui-contact:dir(rtl) .ui-phone-country,.ui-contact:dir(rtl) .ui-phone-control>[data-contact-phone-country-native]{border-width:var(--ui-field-border-top) var(--ui-field-border-right) var(--ui-field-border-bottom) 0!important;border-radius:0 var(--ui-field-radius-tr) var(--ui-field-radius-br) 0!important}
+.ui-contact:dir(rtl) .ui-phone-field .ui-phone-control>input[data-ui-phone-local]{border-radius:var(--ui-field-radius-tl) 0 0 var(--ui-field-radius-bl)!important}
+@media(max-width:420px){.ui-contact .ui-phone-country{min-width:88px;padding:0 8px!important}.ui-contact .ui-phone-country b{font-size:19px!important}}
+
+
+/* Contact choice fields inherit saved field and choice design values. */
+.ui-contact .ui-contact-field-checkbox{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.ui-contact .ui-contact-field-radio,.ui-contact .ui-contact-field-multiselect,.ui-contact .ui-contact-field-select{display:block!important;min-width:0!important;margin:var(--ui-contact-field-margin-top,0) var(--ui-contact-field-margin-right,0) var(--ui-contact-field-margin-bottom,0) var(--ui-contact-field-margin-left,0)!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.ui-contact .ui-contact-field-radio>legend,.ui-contact .ui-contact-field-multiselect>legend,.ui-contact .ui-contact-field-select>legend{display:block!important;width:100%!important;margin:var(--ui-contact-label-margin-top,0) var(--ui-contact-label-margin-right,0) var(--ui-contact-label-margin-bottom,0) var(--ui-contact-label-margin-left,0)!important;padding:0!important;color:var(--ui-contact-label-color,#1f2937)!important;font-family:inherit!important;font-size:var(--ui-contact-label-size,13px)!important;font-weight:var(--ui-contact-label-weight,600)!important;line-height:1.35!important;text-align:start!important;border:0!important;float:none!important}
+.ui-contact .ui-contact-field-radio>legend>i,.ui-contact .ui-contact-field-multiselect>legend>i,.ui-contact .ui-contact-field-select>legend>i{margin-inline-start:3px!important;color:var(--ui-contact-required-color,#dc2626)!important;font-style:normal!important;font-weight:800!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-radio-options,.ui-contact .ui-contact-multiselect-options{display:grid!important;gap:8px!important;margin-top:7px!important;min-width:0!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-radio-option{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;margin:var(--ui-contact-choice-margin-top,0) var(--ui-contact-choice-margin-right,0) var(--ui-contact-choice-margin-bottom,0) var(--ui-contact-choice-margin-left,0)!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-radio-option>input[type="radio"]{position:static!important;appearance:auto!important;opacity:1!important;pointer-events:auto!important;flex:0 0 var(--ui-contact-choice-box-size,18px)!important;width:var(--ui-contact-choice-box-size,18px)!important;min-width:0!important;height:var(--ui-contact-choice-box-size,18px)!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:50%!important;accent-color:var(--ui-contact-choice-box-checked,var(--ui-contact-button-bg,#4f46e5))!important;box-shadow:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-radio-option>input[type="radio"]:focus-visible{outline:2px solid var(--ui-contact-button-bg,#4f46e5)!important;outline-offset:3px!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-radio-option>input[type="radio"]:disabled{cursor:default!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-radio-option>span{display:block!important;margin:0!important;padding:0!important;color:var(--ui-contact-choice-text-color,var(--ui-contact-field-text,#111827))!important;font-family:inherit!important;font-size:var(--ui-contact-choice-text-size,var(--ui-contact-field-size,15px))!important;font-weight:var(--ui-contact-field-weight,400)!important;line-height:1.45!important;text-align:start!important;overflow-wrap:anywhere!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-checkbox>input[type="checkbox"]{position:absolute!important;width:1px!important;min-width:0!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;pointer-events:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-checkbox>i{position:relative!important;display:block!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;box-sizing:border-box!important;box-shadow:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-checkbox>input:checked+i{box-shadow:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-checkbox>input:checked+i::after{content:""!important;display:block!important;position:absolute!important;left:28%!important;top:8%!important;width:27%!important;height:52%!important;border:solid var(--ui-contact-choice-check,#fff)!important;border-width:0 2px 2px 0!important;transform:rotate(45deg)!important;box-sizing:content-box!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-checkbox>input:focus-visible+i{outline:2px solid var(--ui-contact-button-bg,#4f46e5)!important;outline-offset:3px!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-checkbox>b{display:block!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-family:inherit!important;line-height:1.45!important;text-align:start!important;overflow-wrap:anywhere!important}
+@media (forced-colors:active){:is(.ui-contact,.ui-choice-scope) .ui-contact-checkbox>input[type="checkbox"]{position:static!important;appearance:auto!important;width:var(--ui-contact-choice-box-size,18px)!important;height:var(--ui-contact-choice-box-size,18px)!important;opacity:1!important;pointer-events:auto!important;flex:0 0 auto!important}:is(.ui-contact,.ui-choice-scope) .ui-contact-checkbox>i{display:none!important}}
+
+
+/* Choice option direction is independent of the form column layout. */
+.ui-contact .ui-contact-field-radio[data-ui-options-layout="horizontal"]>.ui-contact-radio-options{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:8px 20px!important}
+.ui-contact .ui-contact-field-radio[data-ui-options-layout="vertical"]>.ui-contact-radio-options{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+.ui-contact .ui-contact-field-checkbox[data-ui-options-layout="horizontal"]>.ui-contact-checkbox{display:inline-flex!important;width:auto!important}
+.ui-contact .ui-contact-field-checkbox[data-ui-options-layout="vertical"]>.ui-contact-checkbox{display:flex!important;width:100%!important}
+.ui-contact [data-ui-checkbox-group]{display:block!important;min-width:0!important;margin:var(--ui-contact-field-margin-top,0) var(--ui-contact-field-margin-right,0) var(--ui-contact-field-margin-bottom,0) var(--ui-contact-field-margin-left,0)!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.ui-contact [data-ui-checkbox-group]>legend{display:block!important;width:100%!important;margin:var(--ui-contact-label-margin-top,0) var(--ui-contact-label-margin-right,0) var(--ui-contact-label-margin-bottom,0) var(--ui-contact-label-margin-left,0)!important;padding:0!important;border:0!important;background:transparent!important;color:var(--ui-contact-label-color,#1f2937)!important;font-family:inherit!important;font-size:var(--ui-contact-label-size,13px)!important;font-weight:var(--ui-contact-label-weight,600)!important;line-height:1.35!important;text-align:start!important;float:none!important}
+.ui-contact [data-ui-checkbox-group]>legend>i{margin-inline-start:3px!important;color:var(--ui-contact-required-color,#dc2626)!important;font-style:normal!important;font-weight:800!important}
+.ui-contact [data-ui-checkbox-group]>.ui-contact-checkbox-options{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;min-width:0!important;margin:7px 0 0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.ui-contact [data-ui-checkbox-group][data-ui-options-layout="horizontal"]>.ui-contact-checkbox-options{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:8px 20px!important}
+:is(.ui-contact,.ui-choice-scope) [data-ui-checkbox-group][aria-invalid="true"] .ui-contact-checkbox>i,.ui-choice-scope[data-ui-checkbox-group][aria-invalid="true"] .ui-contact-checkbox>i{border-color:var(--ui-contact-error-text,#dc2626)!important}
+
+/* Contact multi-select keeps a native value source behind its dropdown. */
+:is(.ui-contact [data-ui-contact-multiselect],.ui-contact [data-ui-choice-select],.ui-choice-scope[data-ui-choice-select]){position:relative!important;min-width:0!important}
+:is(.ui-contact [data-ui-contact-multiselect],.ui-contact [data-ui-choice-select],.ui-choice-scope[data-ui-choice-select]):not(.ui-contact-multi-enhanced)>select[multiple]{margin-top:7px!important;min-height:96px!important}
+:is(.ui-contact .ui-contact-multi-enhanced,.ui-choice-scope.ui-contact-multi-enhanced)>.ui-contact-multi-native{position:absolute!important;inset-inline-start:0!important;top:0!important;width:1px!important;min-width:0!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;pointer-events:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-control{position:relative!important;display:block!important;width:100%!important;min-width:0!important;margin:7px 0 0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-trigger{appearance:none!important;position:relative!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;min-width:0!important;min-height:44px!important;height:auto!important;margin:0!important;padding:var(--ui-contact-field-padding-top,10px) var(--ui-contact-field-padding-right,12px) var(--ui-contact-field-padding-bottom,10px) var(--ui-contact-field-padding-left,12px)!important;border-width:var(--ui-contact-field-border-top,var(--ui-contact-field-border-width,1px)) var(--ui-contact-field-border-right,var(--ui-contact-field-border-width,1px)) var(--ui-contact-field-border-bottom,var(--ui-contact-field-border-width,1px)) var(--ui-contact-field-border-left,var(--ui-contact-field-border-width,1px))!important;border-style:var(--ui-contact-field-border-style,solid)!important;border-color:var(--ui-contact-field-border,#d1d5db)!important;border-radius:var(--ui-contact-field-radius-top-left,var(--ui-contact-field-radius,9px)) var(--ui-contact-field-radius-top-right,var(--ui-contact-field-radius,9px)) var(--ui-contact-field-radius-bottom-right,var(--ui-contact-field-radius,9px)) var(--ui-contact-field-radius-bottom-left,var(--ui-contact-field-radius,9px))!important;background:var(--ui-contact-field-bg,#fff)!important;color:var(--ui-contact-field-text,#111827)!important;font-family:inherit!important;font-size:var(--ui-contact-field-size,15px)!important;font-weight:var(--ui-contact-field-weight,400)!important;line-height:1.3!important;letter-spacing:normal!important;text-transform:none!important;text-align:start!important;text-decoration:none!important;box-sizing:border-box!important;box-shadow:none!important;outline:none!important;cursor:pointer!important;transform:none!important;transition:border-color .15s,box-shadow .15s}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-trigger:hover,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-trigger:focus-visible,:is(.ui-contact .ui-contact-multi-enhanced,.ui-choice-scope.ui-contact-multi-enhanced).is-open .ui-contact-multi-trigger{border-color:var(--ui-contact-button-bg,#4f46e5)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 16%,transparent)!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-trigger:disabled{cursor:default!important;opacity:.65!important;box-shadow:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-trigger::before,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-trigger::after,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option::before,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option::after,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-remove::before,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-remove::after{content:none!important;display:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-trigger[aria-invalid="true"]{border-color:var(--ui-contact-error-border,#dc2626)!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-summary{display:block!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:inherit!important;font:inherit!important;line-height:1.3!important;text-align:start!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-arrow{position:static!important;display:block!important;flex:0 0 8px!important;width:8px!important;min-width:0!important;height:8px!important;min-height:0!important;margin:0!important;margin-inline-end:2px!important;padding:0!important;border:0!important;border-inline-end:1.8px solid currentColor!important;border-bottom:1.8px solid currentColor!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;opacity:.7!important;transform:rotate(45deg) translateY(-2px)!important;transition:transform .15s}
+:is(.ui-contact .ui-contact-multi-enhanced,.ui-choice-scope.ui-contact-multi-enhanced).is-open .ui-contact-multi-arrow{transform:rotate(225deg) translate(-1px,-1px)!important}
+:is(.ui-contact,.ui-choice-scope):dir(rtl) .ui-contact-multi-arrow{transform:rotate(-45deg) translateY(-2px)!important}
+:is(.ui-contact:dir(rtl) .ui-contact-multi-enhanced,.ui-choice-scope:dir(rtl).ui-contact-multi-enhanced).is-open .ui-contact-multi-arrow{transform:rotate(135deg) translate(-1px,-1px)!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-menu{position:absolute!important;z-index:95!important;top:var(--ui-contact-multi-menu-top,calc(100% + 7px))!important;bottom:var(--ui-contact-multi-menu-bottom,auto)!important;left:var(--ui-contact-multi-menu-left,0)!important;right:auto!important;display:block!important;width:var(--ui-contact-multi-menu-width,100%)!important;min-width:0!important;max-width:100%!important;max-height:var(--ui-contact-multi-menu-height,300px)!important;margin:0!important;padding:6px!important;overflow:auto!important;overscroll-behavior:contain!important;border:1px solid var(--ui-contact-field-border,#d1d5db)!important;border-radius:12px!important;background:var(--ui-contact-field-bg,#fff)!important;color:var(--ui-contact-field-text,#111827)!important;box-sizing:border-box!important;box-shadow:0 18px 45px rgba(15,23,42,.18)!important;text-align:start!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-menu[hidden],:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-chips[hidden],:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-error[hidden]{display:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option{appearance:none!important;position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;min-width:0!important;min-height:36px!important;height:auto!important;margin:0!important;padding:9px 10px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--ui-contact-field-text,#111827)!important;font-family:inherit!important;font-size:var(--ui-contact-field-size,15px)!important;font-weight:var(--ui-contact-field-weight,400)!important;line-height:1.3!important;letter-spacing:normal!important;text-transform:none!important;text-align:start!important;text-decoration:none!important;box-sizing:border-box!important;box-shadow:none!important;outline:none!important;cursor:pointer!important;transform:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option:hover,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option:focus-visible{background:color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 8%,var(--ui-contact-field-bg,#fff))!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option:focus-visible{outline:2px solid var(--ui-contact-button-bg,#4f46e5)!important;outline-offset:-2px!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option[aria-selected="true"]{background:color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 12%,var(--ui-contact-field-bg,#fff))!important;color:var(--ui-contact-button-bg,#4f46e5)!important;font-weight:600!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option:disabled{cursor:default!important;opacity:.5!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-check{position:relative!important;display:block!important;flex:0 0 18px!important;width:18px!important;min-width:0!important;height:18px!important;min-height:0!important;margin:0!important;padding:0!important;border:1px solid var(--ui-contact-field-border,#d1d5db)!important;border-radius:5px!important;background:var(--ui-contact-field-bg,#fff)!important;color:transparent!important;font-size:0!important;line-height:1!important;box-sizing:border-box!important;box-shadow:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option[aria-selected="true"] .ui-contact-multi-check{border-color:var(--ui-contact-button-bg,#4f46e5)!important;background:var(--ui-contact-button-bg,#4f46e5)!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option[aria-selected="true"] .ui-contact-multi-check::after{content:""!important;position:absolute!important;display:block!important;left:28%!important;top:8%!important;width:27%!important;height:52%!important;border:solid var(--ui-contact-choice-check,#fff)!important;border-width:0 2px 2px 0!important;transform:rotate(45deg)!important;box-sizing:content-box!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-label{display:block!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:inherit!important;font:inherit!important;line-height:1.3!important;text-align:start!important;white-space:normal!important;overflow-wrap:anywhere!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-chips{display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:8px!important;min-width:0!important;margin:12px 0 0!important;padding:0!important;list-style:none!important;border:0!important;background:transparent!important;box-shadow:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-chip{display:inline-flex!important;align-items:center!important;gap:8px!important;max-width:100%!important;min-width:0!important;min-height:34px!important;margin:0!important;padding:4px 7px 4px 12px!important;border:1px solid color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 16%,var(--ui-contact-field-bg,#fff))!important;border-radius:999px!important;background:color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 3%,var(--ui-contact-field-bg,#fff))!important;color:var(--ui-contact-field-text,#111827)!important;font-family:inherit!important;font-size:var(--ui-contact-field-size,15px)!important;font-weight:var(--ui-contact-field-weight,400)!important;line-height:1.3!important;list-style:none!important;box-sizing:border-box!important;box-shadow:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-chip::before,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-chip::after{content:none!important;display:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-chip-label{display:block!important;min-width:0!important;margin:0!important;padding:0!important;color:inherit!important;font:inherit!important;line-height:1.3!important;white-space:normal!important;overflow-wrap:anywhere!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-remove{appearance:none!important;position:relative!important;display:grid!important;place-items:center!important;flex:0 0 24px!important;width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:var(--ui-contact-muted,#64748b)!important;font-family:inherit!important;font-size:18px!important;font-weight:400!important;line-height:1!important;letter-spacing:normal!important;text-transform:none!important;text-decoration:none!important;box-sizing:border-box!important;box-shadow:none!important;outline:none!important;cursor:pointer!important;transform:none!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-remove>span{display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:inherit!important;font-family:inherit!important;font-size:18px!important;font-weight:400!important;line-height:1!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-remove:hover,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-remove:focus-visible{background:color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 8%,var(--ui-contact-field-bg,#fff))!important;color:var(--ui-contact-button-bg,#4f46e5)!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-remove:focus-visible{outline:2px solid var(--ui-contact-button-bg,#4f46e5)!important;outline-offset:1px!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-remove:disabled{cursor:default!important;opacity:.5!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-error{display:block!important;margin:7px 0 0!important;padding:0!important;border:0!important;background:transparent!important;color:var(--ui-contact-error-text,#991b1b)!important;font-family:inherit!important;font-size:var(--ui-contact-label-size,13px)!important;font-weight:400!important;line-height:1.45!important;text-align:start!important;overflow-wrap:anywhere!important}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-count{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+:is(.ui-contact,.ui-choice-scope).ui-contact-multi-portal{position:fixed!important;z-index:100000!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;display:block!important;width:0!important;min-width:0!important;max-width:none!important;height:0!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;pointer-events:none!important;container-type:normal!important;container-name:none!important;contain:none!important;contain-intrinsic-inline-size:auto!important;transform:none!important;filter:none!important;perspective:none!important;box-sizing:border-box!important}
+:is(.ui-contact,.ui-choice-scope).ui-contact-multi-portal .ui-contact-multi-menu.is-portaled{position:fixed!important;max-width:calc(100vw - 24px)!important;pointer-events:auto!important}
+@media(prefers-reduced-motion:reduce){:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-trigger,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-arrow{transition:none!important}}
+@media(forced-colors:active){:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-trigger,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-menu,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-check,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-chip{border-color:ButtonText!important}:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option[aria-selected="true"]{background:Highlight!important;color:HighlightText!important}:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option[aria-selected="true"] .ui-contact-multi-check{forced-color-adjust:none!important;border-color:HighlightText!important;background:Highlight!important}:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option[aria-selected="true"] .ui-contact-multi-check::after{border-color:HighlightText!important}:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-trigger:focus-visible,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-option:focus-visible,:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-remove:focus-visible{outline:2px solid Highlight!important}}
+
+:is(.ui-contact,.ui-choice-scope) [data-ui-choice-select][data-ui-choice-mode="single"] .ui-contact-multi-check,.ui-choice-scope[data-ui-choice-select][data-ui-choice-mode="single"] .ui-contact-multi-check{display:none!important}
+
+:is(.ui-contact [data-ui-choice-select],.ui-choice-scope[data-ui-choice-select]):not(.ui-contact-multi-enhanced)>select{margin-top:7px!important}
+:is(.ui-contact,.ui-choice-scope).ui-contact-multi-portal[data-ui-choice-mode="single"] .ui-contact-multi-check{display:none!important}
+
+/* Location and upload fields share registration controls and Contact design values. */
+.ui-contact input[type="hidden"]{display:none!important}
+.ui-contact :is(.ui-contact-field-country,.ui-contact-field-address){display:block!important;min-width:0!important;margin:var(--ui-contact-field-margin-top,0) var(--ui-contact-field-margin-right,0) var(--ui-contact-field-margin-bottom,0) var(--ui-contact-field-margin-left,0)!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.ui-contact :is(.ui-contact-field-country,.ui-contact-field-address)>legend{display:block!important;width:100%!important;margin:var(--ui-contact-label-margin-top,0) var(--ui-contact-label-margin-right,0) var(--ui-contact-label-margin-bottom,0) var(--ui-contact-label-margin-left,0)!important;padding:0!important;border:0!important;background:transparent!important;color:var(--ui-contact-label-color,#1f2937)!important;font-family:inherit!important;font-size:var(--ui-contact-label-size,13px)!important;font-weight:var(--ui-contact-label-weight,600)!important;line-height:1.35!important;text-align:start!important;float:none!important}
+.ui-contact :is(.ui-contact-field-country,.ui-contact-field-address)>legend>i{margin-inline-start:3px!important;color:var(--ui-contact-required-color,#dc2626)!important;font-style:normal!important;font-weight:800!important}
+.ui-contact .ui-contact-field-country>.ui-contact-enhanced-select,.ui-contact .ui-contact-field-address>.ui-custom-address-grid{margin-top:7px!important}
+.ui-contact .ui-custom-address-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;min-width:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.ui-contact .ui-custom-address-grid>.is-full{grid-column:1/-1!important}
+.ui-contact .ui-custom-address-grid>input,.ui-contact .ui-custom-address-grid>.ui-address-country{width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+.ui-contact .ui-contact-layout-two .ui-custom-address-grid{grid-template-columns:minmax(0,1fr)!important}
+.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-trigger,.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-option{min-width:0!important;height:auto!important;margin:0!important;letter-spacing:normal!important;text-transform:none!important;text-decoration:none!important;text-align:start!important;transform:none!important}
+.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-trigger::before,.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-trigger::after,.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-option::before,.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-option::after{content:none!important;display:none!important}
+.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-menu{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-search{display:block!important;width:100%!important;min-width:0!important;margin:0!important;padding:9px!important;border:0!important;border-bottom:1px solid var(--ui-contact-field-border,#d1d5db)!important;background:var(--ui-contact-field-bg,#fff)!important;box-sizing:border-box!important}
+.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-search>.dashicons{display:none!important}
+.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-search>input{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:38px!important;height:38px!important;margin:0!important;padding:7px 9px!important;border:1px solid var(--ui-contact-field-border,#d1d5db)!important;border-radius:8px!important;box-sizing:border-box!important}
+.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-options{max-height:250px!important;margin:0!important;padding:6px!important;border:0!important;background:transparent!important}
+.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-option[hidden]{display:none!important}
+.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-flag{display:inline-block!important;flex:0 0 auto!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;font-size:20px!important;font-weight:400!important;line-height:1!important;box-shadow:none!important}
+.ui-contact .ui-contact-field-file>.ui-upload-control{position:relative!important;display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:48px!important;margin:0!important;padding:7px 9px!important;border-width:var(--ui-field-border-top,1px) var(--ui-field-border-right,1px) var(--ui-field-border-bottom,1px) var(--ui-field-border-left,1px)!important;border-style:var(--ui-contact-field-border-style,solid)!important;border-color:var(--ui-contact-field-border,#d1d5db)!important;border-radius:var(--ui-field-radius-tl,9px) var(--ui-field-radius-tr,9px) var(--ui-field-radius-br,9px) var(--ui-field-radius-bl,9px)!important;background:var(--ui-contact-field-bg,#fff)!important;color:var(--ui-contact-field-text,#111827)!important;box-sizing:border-box!important;box-shadow:none!important}
+.ui-contact .ui-contact-field-file>.ui-upload-control:focus-within{border-color:var(--ui-contact-button-bg,#4f46e5)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 16%,transparent)!important}
+.ui-contact .ui-upload-control:not(.is-ready){padding:0!important;border:0!important;background:transparent!important}
+.ui-contact .ui-upload-control:not(.is-ready) :is(.ui-upload-button,.ui-upload-name){display:none!important}
+.ui-contact .ui-upload-control.is-ready>.ui-upload-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+.ui-contact .ui-upload-control>.ui-upload-button{appearance:none!important;position:static!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:34px!important;height:auto!important;margin:0!important;padding:7px 11px!important;border:1px solid color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 35%,var(--ui-contact-field-border,#d1d5db))!important;border-radius:8px!important;background:color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 8%,var(--ui-contact-field-bg,#fff))!important;color:var(--ui-contact-button-bg,#4f46e5)!important;font-family:inherit!important;font-size:13px!important;font-weight:650!important;line-height:1.1!important;letter-spacing:normal!important;text-transform:none!important;text-decoration:none!important;box-shadow:none!important;transform:none!important;cursor:pointer!important}
+.ui-contact .ui-upload-control>.ui-upload-button:hover,.ui-contact .ui-upload-control>.ui-upload-button:focus-visible{border-color:var(--ui-contact-button-bg,#4f46e5)!important;background:color-mix(in srgb,var(--ui-contact-button-bg,#4f46e5) 14%,var(--ui-contact-field-bg,#fff))!important}
+.ui-contact .ui-upload-control>.ui-upload-button:focus-visible{outline:2px solid var(--ui-contact-button-bg,#4f46e5)!important;outline-offset:2px!important}
+.ui-contact .ui-upload-control>.ui-upload-button:disabled{cursor:default!important}
+.ui-contact .ui-upload-control>.ui-upload-button::before,.ui-contact .ui-upload-control>.ui-upload-button::after{content:none!important;display:none!important}
+.ui-contact .ui-upload-control .ui-upload-icon{display:inline-block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:inherit!important;font-size:17px!important;font-weight:700!important;line-height:1!important}
+.ui-contact .ui-upload-control>.ui-upload-name{display:block!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:var(--ui-contact-muted,#64748b)!important;font-family:inherit!important;font-size:13px!important;font-weight:400!important;line-height:1.35!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.ui-contact .ui-upload-control.has-file>.ui-upload-name{color:var(--ui-contact-field-text,#111827)!important;font-weight:550!important}
+.ui-contact .ui-contact-field-file>.ui-custom-file-help{display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:var(--ui-contact-muted,#64748b)!important;font-family:inherit!important;font-size:12px!important;font-weight:400!important;line-height:1.45!important;text-align:start!important}
+.ui-contact .ui-contact-control-error{display:block!important;grid-column:1/-1!important;margin:7px 0 0!important;padding:0!important;border:0!important;background:transparent!important;color:var(--ui-contact-error-text,#991b1b)!important;font-family:inherit!important;font-size:var(--ui-contact-label-size,13px)!important;font-weight:400!important;line-height:1.45!important;text-align:start!important;overflow-wrap:anywhere!important}
+.ui-contact .ui-contact-control-error[hidden]{display:none!important}
+.ui-contact .ui-contact-enhanced-select.is-invalid>.ui-enhanced-select-trigger,.ui-contact .ui-contact-field-file>.ui-upload-control.is-invalid{border-color:var(--ui-contact-error-border,#dc2626)!important}
+@container (max-width:520px){.ui-contact .ui-custom-address-grid{grid-template-columns:minmax(0,1fr)!important}.ui-contact .ui-custom-address-grid>.is-full{grid-column:auto!important}.ui-contact .ui-contact-field-file>.ui-upload-control{align-items:flex-start!important;flex-direction:column!important}.ui-contact .ui-upload-control>.ui-upload-name{max-width:100%!important}}
+@media(max-width:520px){.ui-contact .ui-custom-address-grid{grid-template-columns:minmax(0,1fr)!important}.ui-contact .ui-custom-address-grid>.is-full{grid-column:auto!important}}
+@media(forced-colors:active){.ui-contact .ui-upload-control>.ui-upload-button{border-color:ButtonText!important;background:ButtonFace!important;color:ButtonText!important}.ui-contact .ui-contact-enhanced-select .ui-enhanced-select-option.is-selected{background:Highlight!important;color:HighlightText!important}}
+
+.ui-contact .ui-contact-field-table {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+.ui-contact .ui-contact-table-scroll {
+    position: relative;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--ui-contact-field-border, #d6daf0);
+    border-radius: var(--ui-contact-field-radius, 8px);
+}
+.ui-contact .ui-contact-table-scroll table {
+    width: 100%;
+    border: 0 !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    margin: 0;
+}
+.ui-contact .ui-contact-table-scroll th,
+.ui-contact .ui-contact-table-scroll td {
+    padding: 8px;
+    text-align: start;
+    vertical-align: middle;
+    border: 0 !important;
+    border-block-end: 1px solid var(--ui-contact-field-border, #d6daf0) !important;
+}
+.ui-contact .ui-contact-table-scroll th {
+    color: var(--ui-contact-label-color, #111827);
+    background: color-mix(in srgb, var(--ui-contact-button-bg, #4f46e5) 9%, var(--ui-contact-field-bg, white));
+    overflow-wrap: anywhere;
+}
+.ui-contact .ui-contact-table-scroll th > i {
+    color: var(--ui-contact-required-color, #dc2626);
+    margin-inline-start: .25em;
+}
+.ui-contact .ui-contact-table-scroll tbody tr:last-child :is(th,td) {
+    border-block-end: 0 !important;
+}
+.ui-contact .ui-contact-table-scroll th:not(:last-child) {
+    min-inline-size: 9rem;
+}
+.ui-contact .ui-contact-field-table:not([data-table-row-mode="fixed"]) .ui-contact-table-scroll :is(th,td):last-child {
+    width: 1%;
+}
+.ui-contact [data-table-row-mode="fixed"] .ui-contact-table-scroll thead th:not(:first-child) {
+    min-inline-size: 9rem;
+}
+.ui-contact [data-table-row-mode="fixed"] .ui-contact-table-scroll th:first-child {
+    min-inline-size: 6rem;
+    max-inline-size: 12rem;
+}
+.ui-contact [data-table-row-mode="fixed"] .ui-contact-table-scroll th[scope="row"] {
+    background: color-mix(in srgb, var(--ui-contact-button-bg, #4f46e5) 4%, var(--ui-contact-field-bg, white));
+}
+.ui-contact .ui-contact-table-action {
+    width: auto;
+    min-height: 36px;
+    padding: 4px 12px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    color: var(--ui-contact-button-bg, #4f46e5);
+    background: transparent;
+    font: inherit;
+    white-space: nowrap;
+}
+.ui-contact .ui-contact-table-action[data-ui-contact-table-remove] {
+    color: var(--ui-contact-error-text, #991b1b);
+}
+.ui-contact .ui-contact-field-table > .ui-contact-table-action {
+    align-self: flex-start;
+}
+.ui-contact .ui-contact-table-action:disabled {
+    opacity: .5;
+}
+.ui-contact .ui-contact-table-scroll:focus-visible,
+.ui-contact .ui-contact-table-action:focus-visible {
+    outline: 2px solid var(--ui-contact-button-bg, #4f46e5);
+    outline-offset: 2px;
+}
+.ui-contact .ui-contact-table-scroll .screen-reader-text {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.ui-contact .ui-contact-layout-item {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+.ui-contact .ui-contact-layout-separator > hr,
+.ui-contact .ui-contact-layout-html hr {
+    display: block !important;
+    width: 100%;
+    height: 1px;
+    margin: 0;
+    border: 0;
+    background: var(--ui-contact-field-border, #d6daf0);
+}
+.ui-contact :is(.ui-contact-layout-heading,.ui-contact-layout-html) {
+    color: var(--ui-contact-text, #1f2937);
+    font-family: inherit;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: start;
+}
+/* Both the builder preview and the public form use this rich-content typography. */
+.ui-contact :is(.ui-contact-layout-heading,.ui-contact-layout-html) :where(:not(br,hr)) {
+    color: inherit;
+    -webkit-text-fill-color: currentColor;
+    font: inherit;
+    letter-spacing: normal;
+    text-shadow: none;
+    text-transform: none;
+    margin: 0;
+    padding: 0;
+}
+.ui-contact :is(.ui-contact-layout-heading,.ui-contact-layout-html) :where(h1,h2,h3,h4,h5,h6) {
+    font-weight: 700;
+    line-height: 1.25;
+    margin-block: .5em;
+}
+.ui-contact :is(.ui-contact-layout-heading,.ui-contact-layout-html) h1 { font-size: 2em; }
+.ui-contact :is(.ui-contact-layout-heading,.ui-contact-layout-html) h2 { font-size: 1.5em; }
+.ui-contact :is(.ui-contact-layout-heading,.ui-contact-layout-html) h3 { font-size: 1.17em; }
+.ui-contact :is(.ui-contact-layout-heading,.ui-contact-layout-html) h4 { font-size: 1em; }
+.ui-contact :is(.ui-contact-layout-heading,.ui-contact-layout-html) h5 { font-size: .875em; }
+.ui-contact :is(.ui-contact-layout-heading,.ui-contact-layout-html) h6 { font-size: .75em; }
+.ui-contact .ui-contact-layout-heading > :where(h2,h3,h4,h5,h6) {
+    margin: 0;
+}
+.ui-contact .ui-contact-layout-html :where(p,blockquote,pre,ul,ol) {
+    margin-block: .75em;
+}
+.ui-contact .ui-contact-layout-html :where(ul,ol) {
+    padding-inline-start: 1.75em;
+}
+.ui-contact .ui-contact-layout-html ul { list-style: disc outside; }
+.ui-contact .ui-contact-layout-html ol { list-style: decimal outside; }
+.ui-contact .ui-contact-layout-html li { display: list-item; }
+.ui-contact .ui-contact-layout-html :where(b,strong) { font-weight: bolder; }
+.ui-contact .ui-contact-layout-html :where(em,i) { font-style: italic; }
+.ui-contact .ui-contact-layout-html :where(u,ins,a[href]) { text-decoration: underline; }
+.ui-contact .ui-contact-layout-html :where(s,del) { text-decoration: line-through; }
+.ui-contact .ui-contact-layout-html :where(small,sub,sup) { font-size: .8em; }
+.ui-contact .ui-contact-layout-html :where(pre,code) { font-family: monospace; }
+.ui-contact .ui-contact-layout-html pre { white-space: pre-wrap; }
+.ui-contact .ui-contact-layout-html blockquote {
+    border-inline-start: 2px solid var(--ui-contact-field-border, #d6daf0);
+    padding-inline-start: .85em;
+}
+.ui-contact .ui-contact-layout-html a[href] {
+    color: var(--ui-contact-link-anchor-color, var(--ui-contact-accent, #4f46e5));
+}
+.ui-contact .ui-contact-layout-html > :first-child {
+    margin-block-start: 0;
+}
+.ui-contact .ui-contact-layout-html > :last-child {
+    margin-block-end: 0;
+}

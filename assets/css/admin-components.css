@@ -1,0 +1,792 @@
+/* Shared admin component refinements. */
+/* Keep compact button glyphs independent of WordPress button line heights. */
+.sav-admin-wrap .button > .dashicons,
+.sav-admin-wrap .button-primary > .dashicons,
+.sav-admin-wrap .button-secondary > .dashicons{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  line-height:1!important;
+  vertical-align:middle;
+}
+
+/* v1.9.351 — restore provider-conditional Captcha fields and use the supplied Google reCAPTCHA mark. */
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack [data-sav-captcha-settings][hidden],
+.sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-captcha-credentials[hidden]{
+  display:none!important;
+}
+.sav-admin-wrap .sav-captcha-provider-field .sav-provider-icon-google{
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:inherit!important;
+  overflow:visible!important;
+}
+.sav-admin-wrap .sav-captcha-provider-field .sav-provider-icon-google img{
+  display:block!important;
+  width:23px!important;
+  height:23px!important;
+  max-width:23px!important;
+  max-height:23px!important;
+  object-fit:contain!important;
+}
+
+
+
+/* v1.9.352 — Security retention sizing, professional field-type icons, and reliable page recovery. */
+.sav-admin-wrap .sav-activity-retention-field .sav-admin-select,
+.sav-admin-wrap .sav-activity-retention-field .sav-admin-select-trigger,
+.sav-admin-wrap .sav-activity-retention-field select{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+.sav-admin-wrap .sav-field-type-select .sav-admin-select-trigger>span:first-child,
+.sav-admin-wrap .sav-field-type-option,
+.ui-registration-fields-builder .ui-custom-field-type-badge{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+}
+.sav-admin-wrap .sav-field-type-option{padding:8px 10px!important}
+.sav-field-type-icon{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 18px!important;
+  width:18px!important;
+  height:18px!important;
+  color:#4f46e5!important;
+}
+.sav-field-type-icon svg{display:block!important;width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.sav-field-type-icon svg .sav-field-type-dot{fill:currentColor!important;stroke:none!important}
+.sav-admin-wrap .sav-field-type-option:hover .sav-field-type-icon,
+.sav-admin-wrap .sav-field-type-option:focus-visible .sav-field-type-icon{color:#fff!important}
+.sav-admin-wrap .sav-field-type-option.is-selected:not(:hover):not(:focus-visible) .sav-field-type-icon{color:#4f46e5!important}
+.sav-admin-wrap .sav-field-type-select .sav-admin-select-trigger .sav-field-type-icon{color:#4f46e5!important}
+.sav-admin-wrap .sav-field-type-select .sav-field-type-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui-registration-fields-builder .ui-custom-field-type-badge{color:#4338ca!important;background:#eef2ff!important}
+.ui-registration-fields-builder .ui-custom-field-type-badge .sav-field-type-icon{width:15px!important;height:15px!important;flex-basis:15px!important;color:#4f46e5!important}
+.ui-registration-fields-builder .ui-custom-field-type-badge .sav-field-type-icon svg{width:15px!important;height:15px!important}
+
+/* v1.9.353 — compact field-type chooser and true fit-to-width Account preview. */
+/* v1.9.372 — Registration field Type popup keeps a fixed 350px width on every viewport. */
+.sav-admin-select-menu.sav-field-type-menu{
+  width:350px!important;
+  min-width:350px!important;
+  max-width:350px!important;
+  box-sizing:border-box!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:4px!important;
+  padding:6px!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+}
+.sav-admin-select-menu.sav-field-type-menu:not([hidden]){display:grid!important}
+.sav-admin-select-menu.sav-field-type-menu .sav-field-type-option{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-width:0!important;
+  min-height:40px!important;
+  padding:8px 9px!important;
+  border-radius:8px!important;
+  font-size:13px!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+}
+.sav-admin-select-menu.sav-field-type-menu .sav-field-type-text{
+  min-width:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+.sav-admin-select-menu.sav-field-type-menu .sav-field-type-icon{
+  flex:0 0 17px!important;
+  width:17px!important;
+  height:17px!important;
+}
+.sav-admin-select-menu.sav-field-type-menu .sav-field-type-icon svg{width:17px!important;height:17px!important}
+@media(max-width:520px){
+  .sav-admin-select-menu.sav-field-type-menu{grid-template-columns:1fr!important}
+}
+
+.sav-admin-wrap .sav-account-preview-stage{
+  padding:12px!important;
+  overflow:hidden!important;
+  background:#f8faff!important;
+  box-sizing:border-box!important;
+}
+.sav-admin-wrap .sav-account-preview-frame{
+  display:block;
+  margin-inline:auto!important;
+  transition:opacity .15s ease!important;
+}
+
+/* v1.9.355 — portaled field-type menu hover contrast and larger Account preview. */
+/* The custom select menu is moved under <body> while open, so these rules must
+   not depend on .sav-admin-wrap being an ancestor. */
+.sav-admin-select-menu.sav-field-type-menu .sav-field-type-option:hover .sav-field-type-icon,
+.sav-admin-select-menu.sav-field-type-menu .sav-field-type-option:focus-visible .sav-field-type-icon{
+  color:#fff!important;
+}
+.sav-admin-select-menu.sav-field-type-menu .sav-field-type-option:hover .sav-field-type-icon svg,
+.sav-admin-select-menu.sav-field-type-menu .sav-field-type-option:focus-visible .sav-field-type-icon svg{
+  color:#fff!important;
+  stroke:#fff!important;
+}
+.sav-admin-select-menu.sav-field-type-menu .sav-field-type-option:hover .sav-field-type-icon svg .sav-field-type-dot,
+.sav-admin-select-menu.sav-field-type-menu .sav-field-type-option:focus-visible .sav-field-type-icon svg .sav-field-type-dot{
+  fill:#fff!important;
+  stroke:none!important;
+}
+
+/* User Directory period + online-status tracking controls. */
+.sav-admin-wrap .sav-user-directory-controls{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:0;
+  flex-wrap:nowrap;
+  min-height:0;
+}
+.sav-admin-wrap .sav-directory-period-control{
+  flex:0 0 220px;
+  width:220px;
+  max-width:220px;
+  padding:0;
+  box-sizing:border-box;
+}
+.sav-admin-wrap .sav-directory-period-control>select,
+.sav-admin-wrap .sav-directory-period-control>.sav-admin-select{
+  width:100%!important;
+  max-width:100%!important;
+}
+.sav-admin-wrap .sav-directory-period-control>.sav-admin-select .sav-admin-select-trigger{
+  width:100%!important;
+}
+.sav-user-directory-tracking-setting{
+  flex:0 0 auto;
+  width:auto;
+  max-width:none;
+  min-width:0;
+  margin:0 0 0 50px;
+  padding:12px 0;
+}
+.sav-admin-wrap .sav-user-directory-tracking-setting .sav-online-tracking-field{
+  display:flex;
+  align-items:center;
+  flex-wrap:nowrap;
+  gap:12px;
+  width:auto;
+  max-width:none;
+  margin:0;
+}
+.sav-admin-wrap .sav-user-directory-tracking-setting .sav-online-tracking-field>span{
+  display:flex;
+  align-items:center;
+  flex:0 0 auto;
+  flex-wrap:nowrap;
+  gap:6px;
+  min-width:max-content;
+  margin:0;
+  white-space:nowrap;
+}
+.sav-admin-wrap .sav-user-directory-tracking-setting .sav-online-tracking-field select,
+.sav-admin-wrap .sav-user-directory-tracking-setting .sav-online-tracking-field>.sav-admin-select{
+  flex:0 0 450px!important;
+  width:450px!important;
+  max-width:450px!important;
+  min-width:450px!important;
+  margin:0!important;
+}
+.sav-admin-wrap .sav-user-directory-tracking-setting .sav-online-tracking-field>.sav-admin-select .sav-admin-select-trigger{
+  width:100%!important;
+}
+@media (max-width:782px){
+  .sav-admin-wrap .sav-user-directory-controls{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+  .sav-admin-wrap .sav-directory-period-control{
+    width:220px;
+    max-width:100%;
+  }
+  .sav-user-directory-tracking-setting{
+    width:100%;
+    max-width:100%;
+    margin-left:0;
+  }
+  .sav-admin-wrap .sav-user-directory-tracking-setting .sav-online-tracking-field{
+    display:grid;
+    grid-template-columns:1fr;
+    row-gap:8px;
+  }
+  .sav-admin-wrap .sav-user-directory-tracking-setting .sav-online-tracking-field select,
+  .sav-admin-wrap .sav-user-directory-tracking-setting .sav-online-tracking-field>.sav-admin-select{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+  }
+}
+
+/* v1.9.362 — universal admin setting controls.
+   Every editable HMDIA admin control now follows one shared scale. Front-end
+   forms and live previews stay intentionally independent because their sizes
+   are user-configurable design settings. */
+.sav-admin-wrap{
+  --sav-ui-control-height:36px;
+  --sav-ui-control-radius:8px;
+  --sav-ui-control-font-size:13px;
+  --sav-ui-control-label-size:13px;
+  --sav-ui-control-help-size:11px;
+  --sav-ui-control-padding-x:9px;
+  --sav-ui-multiselect-min-height:96px;
+  --sav-ui-toggle-width:40px;
+  --sav-ui-toggle-height:22px;
+  --sav-ui-toggle-knob-size:16px;
+  --sav-ui-toggle-knob-shift:18px;
+}
+
+/* Labels and helper copy use the same type scale in every Settings workspace. */
+.sav-admin-wrap .sav-field>span:first-child,
+.sav-admin-wrap .sav-editor-label,
+.sav-admin-wrap .sav-popup-pages-label-row strong,
+.sav-admin-wrap .ui-registration-fields-builder .ui-field>span:first-child,
+.sav-admin-wrap .ui-registration-fields-builder .ui-custom-field-options>span{
+  font-size:var(--sav-ui-control-label-size)!important;
+  font-weight:600!important;
+  line-height:1.3!important;
+}
+.sav-admin-wrap .sav-field small,
+.sav-admin-wrap .sav-settings-form .description,
+.sav-admin-wrap .ui-registration-fields-builder .ui-field small{
+  font-size:var(--sav-ui-control-help-size)!important;
+  font-weight:400!important;
+  line-height:1.45!important;
+}
+
+/* Text, email, URL, password, phone, date, search and numeric controls. */
+.sav-admin-wrap .sav-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="file"]):not([type="range"]):not([type="color"]),
+.sav-admin-wrap .sav-tools-file-field input,
+.sav-admin-wrap .sav-users-search input,
+.sav-admin-wrap .ui-registration-fields-builder .ui-custom-field-grid input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]){
+  height:var(--sav-ui-control-height)!important;
+  min-height:var(--sav-ui-control-height)!important;
+  padding:5px var(--sav-ui-control-padding-x)!important;
+  border-radius:var(--sav-ui-control-radius)!important;
+  font-size:var(--sav-ui-control-font-size)!important;
+  line-height:1.3!important;
+  box-sizing:border-box!important;
+}
+
+/* Native and custom single-select controls use the exact same rendered box. */
+.sav-admin-wrap .sav-field select:not([multiple]),
+.sav-admin-wrap .sav-dimension-control select,
+.sav-admin-wrap .sav-duration-control select,
+.sav-admin-wrap .ui-registration-fields-builder .ui-custom-field-grid select:not([multiple]),
+.sav-admin-wrap .sav-admin-select-trigger,
+.sav-admin-wrap .sav-auth-choice-trigger,
+.sav-admin-wrap .sav-country-select-trigger,
+.sav-admin-wrap .sav-page-select-trigger{
+  height:var(--sav-ui-control-height)!important;
+  min-height:var(--sav-ui-control-height)!important;
+  padding:0 var(--sav-ui-control-padding-x)!important;
+  border-radius:var(--sav-ui-control-radius)!important;
+  font-size:var(--sav-ui-control-font-size)!important;
+  line-height:34px!important;
+  box-sizing:border-box!important;
+}
+.sav-admin-wrap .sav-admin-select-trigger,
+.sav-admin-wrap .sav-auth-choice-trigger,
+.sav-admin-wrap .sav-country-select-trigger,
+.sav-admin-wrap .sav-page-select-trigger{
+  line-height:1.3!important;
+}
+.sav-admin-wrap .sav-captcha-provider-field .sav-provider-select,
+.sav-admin-wrap .sav-dimension-control,
+.sav-admin-wrap .sav-duration-control{
+  min-height:var(--sav-ui-control-height)!important;
+}
+
+/* Compound URL/slug fields are also part of the shared 36px control system. */
+.sav-admin-wrap .sav-url-slug-field{
+  height:var(--sav-ui-control-height)!important;
+  min-height:var(--sav-ui-control-height)!important;
+  border-radius:var(--sav-ui-control-radius)!important;
+  box-sizing:border-box!important;
+}
+.sav-admin-wrap .sav-url-slug-field input{
+  height:34px!important;
+  min-height:34px!important;
+  padding:0 6px!important;
+  border-radius:0!important;
+  font-size:var(--sav-ui-control-font-size)!important;
+  line-height:34px!important;
+}
+
+/* Multi-selects keep enough room for several choices, but share the same type,
+   radius and spacing language as every other setting field. */
+.sav-admin-wrap .sav-field select[multiple],
+.sav-admin-wrap .sav-settings-form select[multiple],
+.sav-admin-wrap .ui-registration-fields-builder select[multiple]{
+  height:auto!important;
+  min-height:var(--sav-ui-multiselect-min-height)!important;
+  padding:6px 8px!important;
+  border-radius:var(--sav-ui-control-radius)!important;
+  font-size:var(--sav-ui-control-font-size)!important;
+  line-height:1.4!important;
+  box-sizing:border-box!important;
+}
+
+/* All HMDIA admin color fields use a 36px swatch/value row and 13px HEX text. */
+.sav-admin-wrap .sav-hex-color-control{
+  grid-template-columns:var(--sav-ui-control-height) minmax(0,1fr)!important;
+  gap:7px!important;
+  min-height:var(--sav-ui-control-height)!important;
+}
+.sav-admin-wrap .sav-field .sav-hex-color-swatch,
+.sav-admin-wrap .sav-hex-color-swatch{
+  width:var(--sav-ui-control-height)!important;
+  min-width:var(--sav-ui-control-height)!important;
+  height:var(--sav-ui-control-height)!important;
+  min-height:var(--sav-ui-control-height)!important;
+  padding:3px!important;
+  border-radius:var(--sav-ui-control-radius)!important;
+  box-sizing:border-box!important;
+}
+.sav-admin-wrap .sav-field .sav-hex-color-value,
+.sav-admin-wrap .sav-hex-color-value,
+.sav-admin-wrap .sav-color-picker-hex input{
+  height:var(--sav-ui-control-height)!important;
+  min-height:var(--sav-ui-control-height)!important;
+  padding:5px var(--sav-ui-control-padding-x)!important;
+  border-radius:var(--sav-ui-control-radius)!important;
+  font-size:var(--sav-ui-control-font-size)!important;
+  line-height:1.3!important;
+  box-sizing:border-box!important;
+}
+.sav-admin-wrap .sav-color-picker-row{
+  grid-template-columns:var(--sav-ui-control-height) minmax(0,1fr)!important;
+  gap:9px!important;
+}
+.sav-admin-wrap .sav-color-picker-preview{
+  width:var(--sav-ui-control-height)!important;
+  height:var(--sav-ui-control-height)!important;
+}
+.sav-admin-wrap .sav-color-picker-hex{
+  grid-template-columns:44px minmax(0,1fr)!important;
+  gap:9px!important;
+}
+.sav-admin-wrap .sav-color-picker-hex>span{
+  font-size:12px!important;
+  font-weight:600!important;
+}
+.sav-admin-wrap input[type="color"]{
+  width:var(--sav-ui-control-height)!important;
+  min-width:var(--sav-ui-control-height)!important;
+  height:var(--sav-ui-control-height)!important;
+  min-height:var(--sav-ui-control-height)!important;
+  padding:3px!important;
+  border-radius:var(--sav-ui-control-radius)!important;
+  box-sizing:border-box!important;
+}
+
+/* One toggle geometry everywhere in the plugin admin, including the
+   Registration field builder and Authentication method lists. */
+.sav-admin-wrap .sav-switch{
+  width:var(--sav-ui-toggle-width)!important;
+  min-width:var(--sav-ui-toggle-width)!important;
+  height:var(--sav-ui-toggle-height)!important;
+  min-height:var(--sav-ui-toggle-height)!important;
+}
+.sav-admin-wrap .sav-switch i:before{
+  width:var(--sav-ui-toggle-knob-size)!important;
+  height:var(--sav-ui-toggle-knob-size)!important;
+  left:3px!important;
+  top:3px!important;
+}
+.sav-admin-wrap .sav-switch input:checked+i:before{
+  transform:translateX(var(--sav-ui-toggle-knob-shift))!important;
+}
+.sav-admin-wrap .sav-toggle-row strong,
+.sav-admin-wrap .ui-registration-fields-builder .ui-toggle-row strong{
+  font-size:var(--sav-ui-control-label-size)!important;
+  font-weight:600!important;
+}
+/* Field explanations live beside their labels, including read-only fields. */
+.sav-admin-wrap .sav-info-icon[role="button"]{box-sizing:border-box;vertical-align:middle;pointer-events:auto}
+.sav-admin-wrap .sav-info-icon:focus-visible{outline:2px solid #4f46e5;outline-offset:3px}
+.sav-admin-wrap .sav-option-label-line{gap:8px;max-width:100%}
+.sav-admin-wrap .sav-help-menu-option{display:flex;align-items:center;gap:8px}
+.sav-admin-wrap .sav-help-menu-option>.ui-add-field-menu-option{flex:1;min-width:0}
+.sav-admin-wrap .sav-help-menu-option>.sav-option-help{margin-right:8px}
+.sav-admin-wrap .ui-add-field-menu-option.sav-pro-preview-control:disabled{background:#f8fafc;color:#64748b;cursor:not-allowed;opacity:1}
+.sav-admin-wrap .ui-add-field-menu-option.sav-pro-preview-control:disabled>.dashicons{color:#64748b}
+@media(max-width:600px){
+  .sav-admin-wrap .ui-add-field-menu.sav-pro-preview-menu{left:0;right:auto;width:min(280px,calc(100vw - 48px))}
+}
+
+/* Compact License & Add-ons layout in both Free and Pro states. */
+.sav-admin-wrap .sav-license-addons-workspace,
+.sav-admin-wrap .sav-license-addons-workspace .sav-license-addons-section,
+.sav-admin-wrap .sav-license-addons-workspace .sav-addons-workspace{gap:16px!important;min-width:0}
+.sav-admin-wrap .sav-license-addons-panel{
+  --sav-panel-divider:#e1e6ee;
+  border:1px solid var(--sav-panel-divider);
+  border-radius:var(--sav-dashboard-section-radius);
+  background:#fff;
+}
+.sav-admin-wrap .sav-license-addons-workspace{
+  padding:var(--sav-settings-content-padding,25px);
+}
+.sav-admin-wrap .sav-license-intro-grid,
+.sav-admin-wrap .sav-license-addons-workspace .sav-license-grid,
+.sav-admin-wrap .sav-license-addons-workspace .sav-addons-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px!important;margin:0!important}
+.sav-admin-wrap .sav-license-addons-workspace .sav-card{box-sizing:border-box;min-width:0;min-height:0!important;margin:0!important;padding:20px!important;border:1px solid #dbe4ff!important;border-radius:14px!important;background:#fff!important;box-shadow:0 4px 14px rgba(15,23,42,.04)!important}
+.sav-admin-wrap .sav-license-intro-card{display:flex;flex-direction:column;gap:22px}
+.sav-admin-wrap .sav-license-intro-heading{display:flex;align-items:center;gap:14px;min-width:0}
+.sav-admin-wrap .sav-license-intro-heading>.sav-addon-icon{flex:0 0 48px;width:48px;height:48px}
+.sav-admin-wrap .sav-license-intro-copy{min-width:0}
+.sav-admin-wrap .sav-license-intro-copy h3{margin:0;color:#1f2937;font-size:18px;line-height:1.4}
+.sav-admin-wrap .sav-license-availability{display:inline-flex;margin-top:7px;padding:3px 9px;border:1px solid #e2e8f0;border-radius:999px;background:#f8fafc;color:#64748b;font-size:12px;font-weight:600;line-height:1.4}
+.sav-admin-wrap .sav-license-intro-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto}
+.sav-admin-wrap .sav-license-intro-actions .button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 16px;border-radius:9px;font-weight:650}
+.sav-admin-wrap .sav-license-intro-actions .button > .dashicons{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 17px;
+  width:17px;
+  height:17px;
+  font-size:17px;
+  line-height:1!important;
+  vertical-align:middle;
+}
+.sav-admin-wrap .sav-license-intro-actions .button > .dashicons::before{display:block;line-height:1!important}
+.sav-admin-wrap .sav-license-intro-actions .button-primary .dashicons{color:#fff!important}
+.sav-admin-wrap .sav-license-install-unavailable{color:#64748b;font-size:13px}
+.sav-admin-wrap .sav-license-addons-workspace .sav-license-ajax-status:empty{min-height:0;margin-top:0}
+.sav-admin-wrap .sav-license-addons-workspace .sav-addon-card-footer{margin-top:20px}
+@media(max-width:900px){
+  .sav-admin-wrap .sav-license-intro-grid,
+  .sav-admin-wrap .sav-license-addons-workspace .sav-license-grid,
+  .sav-admin-wrap .sav-license-addons-workspace .sav-addons-grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .sav-admin-wrap .sav-license-intro-actions .button{width:100%}
+}
+
+/* Primary navigation keeps help links and the version outside the independently scrolling tabs. */
+.sav-admin-wrap .sav-tabs{
+  flex-wrap:nowrap;
+  align-items:stretch;
+  min-width:0;
+  padding-block:8px;
+  padding-inline-start:8px;
+}
+.sav-admin-wrap .sav-tabs .sav-tabs-list{flex:1 1 0;min-width:0;overflow-x:auto}
+.sav-admin-wrap .hmdia-registration-header-meta{display:flex;flex:0 0 auto;align-items:center;gap:3px;margin-inline-start:auto;min-width:0}
+.sav-admin-wrap .hmdia-registration-header-documentation{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:36px;box-sizing:border-box;padding:8px 11px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:13px;font-weight:600;line-height:1.25;text-decoration:none;white-space:nowrap;transition:background .15s ease}
+.sav-admin-wrap .hmdia-registration-header-documentation:hover,.sav-admin-wrap .hmdia-registration-header-documentation:focus-visible{background:rgba(255,255,255,.12);color:#fff}
+.sav-admin-wrap .hmdia-registration-header-documentation:focus-visible{outline:2px solid #fff;outline-offset:-2px;box-shadow:none}
+.sav-admin-wrap .hmdia-registration-header-version{display:inline-flex;flex:0 0 auto;align-items:center;min-height:36px;padding:0 12px;color:rgba(255,255,255,.88);font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
+.sav-admin-wrap .sav-tabs-list :is(button,a):focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.sav-admin-wrap .hmdia-registration-analytics-link{margin:0 0 12px}
+@media(max-width:782px){.sav-admin-wrap .sav-tabs{position:relative;top:auto}.sav-admin-wrap .hmdia-registration-header-version{font-size:11px;padding-inline:8px}}
+@media(max-width:600px){.sav-admin-wrap .sav-tabs{flex-wrap:wrap;gap:3px}.sav-admin-wrap .sav-tabs .sav-tabs-list{flex-basis:100%}.sav-admin-wrap .hmdia-registration-header-meta{width:100%;flex-wrap:wrap;justify-content:flex-end}.sav-admin-wrap .hmdia-registration-header-documentation{font-size:12px;padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.sav-admin-wrap .hmdia-registration-header-documentation{transition:none}}
+
+/* Locked webhook preview shares the Tools control scale without loading Pro assets. */
+.sav-admin-wrap .sav-webhooks-preview .sav-webhooks-preview-body{padding:4px 25px 25px;min-width:0}
+.sav-admin-wrap .sav-webhooks-preview .sav-webhooks-preview-body>p{margin:10px 0;padding:0;color:#475569;font:400 13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.sav-admin-wrap .sav-webhooks-preview .sav-webhooks-preview-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:18px}
+.sav-admin-wrap .sav-webhooks-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sav-admin-wrap .sav-webhooks-preview > .sav-option-label-line {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.sav-admin-wrap .sav-webhooks-preview > .button {
+  margin-inline-start: 8px;
+}
+.sav-admin-wrap .sav-webhooks-preview .button:disabled{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:auto;min-height:34px;padding:5px 12px;border:1px solid #d9dee7!important;border-radius:8px;background:#f1f5f9!important;color:#64748b!important;font:600 12px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:none;text-shadow:none;cursor:not-allowed;opacity:1}
+.sav-admin-wrap .sav-webhooks-preview .button .dashicons{display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;width:16px;height:16px;margin:0;padding:0;font-size:16px;line-height:1!important;vertical-align:middle}
+@media(max-width:640px){.sav-admin-wrap .sav-webhooks-preview .sav-webhooks-preview-body{padding:4px 14px 18px}}
+
+/* Structured settings-transfer help remains readable inside the portalled popup. */
+.sav-info-popover[data-sav-info-sections] .sav-info-popover-section-title{display:block;margin:12px 0 5px;color:#111827;font-family:inherit;font-size:13px;font-weight:700;line-height:1.55;text-transform:none}
+.sav-info-popover[data-sav-info-sections] .sav-info-popover-list{display:block;margin:0 0 12px;padding:0;color:#475569;font-family:inherit;font-size:13px;font-weight:400;line-height:1.55;text-align:start}
+.sav-info-popover[data-sav-info-sections] .sav-info-popover-list-item{position:relative;display:block;margin:0 0 4px;padding-inline-start:14px;font:inherit;color:inherit;line-height:inherit}
+.sav-info-popover[data-sav-info-sections] .sav-info-popover-list-item:before{position:absolute;inset-inline-start:0;content:'\2022'}
+.sav-info-popover[data-sav-info-sections]:focus-visible{outline:1px solid #4f46e5;outline-offset:2px}
+
+@media(max-width:1200px){.sav-admin-wrap .sav-tabs{flex-wrap:wrap}.sav-admin-wrap .hmdia-registration-header-meta{flex-wrap:wrap;justify-content:flex-end;max-width:100%;gap:4px}}
+
+.sav-admin-wrap{
+  --sav-dashboard-section-radius:12px;
+}
+
+/* Dashboard panels, groups, and navigation surfaces use borders for separation. */
+.sav-admin-wrap .sav-tab :is(
+  .sav-card,
+  .sav-general-settings-panel,
+  .sav-tools-settings-panel,
+  .sav-settings-sidebar,
+  .sav-general-settings-nav,
+  .sav-form-designer-tabs,
+  .sav-form-settings-nav,
+  .sav-form-accordion,
+  .sav-form-settings-content,
+  .sav-form-live-preview,
+  .sav-account-settings-nav,
+  .sav-account-settings-panel,
+  .sav-account-preview-pane,
+  .sav-popup-preview-shell,
+  .sav-contact-settings-sidebar,
+  .sav-contact-settings-content,
+  .sav-design-template-navigation,
+  .sav-design-template-editor,
+  .sav-design-template-preview,
+  .sav-email-source-tabs,
+  .sav-email-vertical-tabs,
+  .sav-email-nav-card,
+  .sav-email-edit-pane,
+  .sav-email-live-preview,
+  .sav-email-editor .wp-editor-wrap,
+  .sav-user-directory-pro-gate,
+  .sav-auth-activity-pro-gate,
+  .sav-analytics-kpi,
+  .sav-analytics-chart-card,
+  .sav-addon-card,
+  .hmdia-general-feedback__card,
+  .hmdia-general-feedback__resource
+){
+  box-shadow:none!important;
+  border-radius:var(--sav-dashboard-section-radius)!important;
+}
+
+.sav-admin-wrap :is(.sav-tabs,.sav-tabs-list),
+.sav-admin-wrap .sav-tab :is(
+  .sav-general-settings-panel > h2,
+  .sav-tools-settings-panel > .sav-diagnostics-heading,
+  .sav-form-settings-pane-header,
+  .sav-form-settings-panel,
+  .sav-account-settings-panel > h2,
+  .sav-account-preview-shell,
+  .sav-popup-settings-head,
+  .sav-popup-preview-stage,
+  .sav-form-preview-shell,
+  .sav-form-live-preview .sav-form-preview-stage,
+  .sav-auth-inline-preview-stage,
+  .sav-design-template-accordion,
+  .sav-design-preview-stage [data-sav-design-live-preview-shell],
+  .sav-email-edit-pane > .sav-email-template-heading,
+  .sav-email-live-preview-body,
+  .sav-users-view-tabs,
+  .sav-activity-toolbar,
+  .sav-temp-access-heading,
+  .sav-password-code-subgroup,
+  .sav-diagnostic-card,
+  .sav-addons-heading,
+  .sav-addon-promo
+){
+  border-radius:var(--sav-dashboard-section-radius)!important;
+}
+
+/* Match the Tools title row: one line of text, 28px padding, and two 1px borders. */
+.sav-admin-wrap .sav-tools-settings-panel > .sav-diagnostics-heading,
+.sav-admin-wrap .sav-general-settings-panel > h2.sav-setup-panel-heading,
+.sav-admin-wrap .sav-license-addons-panel > h2{
+  flex-direction:row;
+  align-items:center;
+  gap:8px;
+  font-size:var(--sav-settings-panel-header-size);
+  line-height:1.25;
+  min-height:calc(1.25em + 30px)!important;
+  padding-block:0!important;
+}
+.sav-admin-wrap .sav-license-addons-panel > h2{
+  display:flex;
+  font-weight:700;
+  color:#111827;
+}
+.sav-admin-wrap .sav-tools-settings-panel > .sav-diagnostics-heading h2{
+  margin:0!important;
+}
+.sav-admin-wrap .sav-diagnostics-heading-actions{
+  width:auto;
+}
+
+.sav-admin-wrap .sav-email-border-controls {
+  display:grid;
+  grid-template-columns:minmax(0,7fr) minmax(0,3fr);
+  align-items:start;
+  gap:12px;
+}
+
+.sav-admin-wrap .sav-email-border-widths {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+
+.sav-admin-wrap .sav-email-border-controls .sav-field {
+  min-width:0;
+}
+
+.sav-admin-wrap .sav-email-logo-media:not([hidden]) {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
+  margin-block:10px 14px;
+}
+
+/* Horizontal section navigation uses a stronger active state than the settings rails. */
+.sav-admin-wrap :is(.sav-email-source-tabs,.sav-form-source-tabs,.sav-users-view-tabs)>:is(button,a).active {
+  background:#4f46e5!important;
+  border-color:#4f46e5!important;
+  color:#fff!important;
+  box-shadow:none!important;
+}
+.sav-admin-wrap :is(.sav-email-source-tabs,.sav-form-source-tabs,.sav-users-view-tabs)>:is(button,a).active>.dashicons {
+  color:inherit!important;
+}
+
+/* Panel headings span the card and use its border as the divider. */
+.sav-admin-wrap .sav-tab :is(
+  .sav-general-settings-panel>h2,
+  .sav-license-addons-panel>h2,
+  .sav-tools-settings-panel>.sav-diagnostics-heading,
+  .sav-form-settings-pane-header,
+  .sav-account-settings-panel>h2,
+  .sav-email-section[data-email-section-panel] .sav-email-edit-pane>.sav-email-template-heading,
+  .sav-email-edit-pane>.sav-email-template-heading,
+  .sav-popup-settings-head,
+  .sav-activity-toolbar,
+  .sav-temp-access-heading,
+  .sav-temp-access-list-heading,
+  .sav-design-template-editor-header,
+  .sav-form-preview-toolbar
+) {
+  border:0!important;
+  border-block-end:1px solid var(--sav-panel-divider,#dbe4ff)!important;
+  border-radius:var(--sav-dashboard-section-radius) var(--sav-dashboard-section-radius) 0 0!important;
+  background:#fff!important;
+  box-shadow:none!important;
+}
+.sav-admin-wrap .sav-tab :is(
+  .sav-general-settings-panel>h2,
+  .sav-license-addons-panel>h2,
+  .sav-tools-settings-panel>.sav-diagnostics-heading,
+  .sav-form-settings-pane-header,
+  .sav-email-section[data-email-section-panel] .sav-email-edit-pane>.sav-email-template-heading,
+  .sav-email-edit-pane>.sav-email-template-heading,
+  .sav-activity-toolbar
+) {
+  margin:0!important;
+}
+.sav-admin-wrap .sav-tab :is(
+  .sav-general-settings-panel>h2,
+  .sav-license-addons-panel>h2,
+  .sav-tools-settings-panel>.sav-diagnostics-heading,
+  .sav-form-settings-pane-header,
+  .sav-account-settings-panel>h2,
+  .sav-email-edit-pane>.sav-email-template-heading
+) {
+  padding-inline:var(--sav-settings-content-padding,25px)!important;
+}
+.sav-admin-wrap .sav-tab .sav-form-settings-pane-header {
+  top:0!important;
+}
+.sav-admin-wrap .sav-tab .sav-account-settings-panel>h2 {
+  margin:0 -25px 25px!important;
+}
+.sav-admin-wrap .sav-tab .sav-temp-access-list-heading {
+  border-radius:0!important;
+  border-block-start:1px solid var(--sav-panel-divider,#dbe4ff)!important;
+}
+.sav-admin-wrap :is(
+  .sav-general-settings-panel,
+  .sav-form-settings-content,
+  .sav-form-live-preview,
+  .sav-account-settings-panel,
+  .sav-email-edit-pane
+) {
+  --sav-panel-divider:#e1e6ee;
+}
+.sav-admin-wrap :is(.sav-form-settings-content,.sav-form-live-preview) {
+  scrollbar-gutter:auto!important;
+}
+
+.sav-admin-wrap .sav-page-setup-selected {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:3px 10px;
+  min-width:0;
+}
+.sav-admin-wrap .sav-page-setup-selected>a {
+  color:#4338ca;
+  font-size:12px;
+  line-height:1.4;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.sav-admin-wrap .sav-page-setup-picker {
+  width:min(100%,220px);
+}
+.sav-admin-wrap .sav-wordpress-auth-redirect-card > .sav-auth-redirect-toggle-row {
+  margin:0;
+  padding:0;
+}
+.sav-admin-wrap .sav-toggle-row.sav-toggle-half-width {
+  box-sizing:border-box;
+  inline-size:max(50%,min(100%,360px));
+}
+.sav-admin-wrap .sav-email-section[data-email-section-panel="canvas"] .sav-control-grid.sav-email-address-grid {
+  --sav-email-address-gap:10px;
+  column-gap:var(--sav-email-address-gap)!important;
+  grid-template-columns:repeat(auto-fill,minmax(max(min(100%,175px),calc((100% - var(--sav-email-address-gap)) / 2)),1fr))!important;
+}
+.sav-admin-wrap :is([data-sav-page-view],[data-sav-wordpress-auth-redirect],[data-sav-create-missing-pages],[data-sav-woo-popup-options],[data-sav-temp-admin-warning])[hidden] {
+  display:none!important;
+}
+
+.sav-admin-wrap .sav-trusted-proxy-settings>summary {
+  cursor:pointer;
+  color:#111827;
+  font-size:var(--sav-ui-subheading,14px);
+  font-weight:700;
+}
+.sav-admin-wrap .sav-trusted-proxy-settings[open]>.sav-trusted-proxy-fields {
+  display:grid;
+  gap:12px;
+  margin-block-start:14px;
+}
+@media (max-width:600px) {
+  .sav-admin-wrap .sav-email-border-controls {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+
+/* WordPress relocates shared admin notices to the marker before the dashboard. */
+body.toplevel_page_hmdia-registration-settings #wpbody-content > :is(.notice, .updated, .error, .update-nag):not(.hmdia-registration-admin-notice):not(.hmdia-pro-core-notice) {
+    display: none !important;
+}
+
+.sav-admin-wrap .sav-license-actions .sav-license-action[hidden] {
+    display: none !important;
+}

@@ -1,0 +1,276 @@
+body:has(.sav-form-submissions-page) {
+    background-color: #F3F5FA;
+}
+
+.sav-form-submissions-page{color:#1f2937;font-family:inherit;font-size:15px;line-height:1.45}
+.sav-submissions-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 18px;padding:19px 22px;border:1px solid #dbe4ff;border-radius:12px;background:#fff}
+.sav-submissions-heading>div{display:grid;gap:4px}.sav-submissions-kicker{color:#4f46e5;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}.sav-submissions-heading h1{margin:0;color:#111827;font-size:24px;font-weight:700;line-height:1.25}.sav-submissions-heading p{margin:0;color:#64748b;font-size:14px;line-height:1.45}.sav-submissions-heading form{margin:0}.sav-submissions-heading .button{display:inline-flex!important;align-items:center!important;gap:7px!important;min-height:38px!important;padding:0 13px!important;border-color:#dbe4ff!important;border-radius:9px!important;background:#fff!important;color:#4338ca!important;font-size:14px!important;font-weight:650!important}.sav-submissions-heading .dashicons{width:16px;height:16px;font-size:18px;line-height:16px}
+.sav-submission-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:18px}.sav-submission-metric{display:flex;align-items:center;gap:12px;min-height:84px;padding:14px 16px;border:1px solid #dbe4ff;border-radius:12px;background:#fff;box-sizing:border-box}.sav-submission-metric>.dashicons{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#eef2ff;color:#4f46e5;font-size:22px;line-height:38px}.sav-submission-metric.is-new>.dashicons{background:#fff7ed;color:#ea580c}.sav-submission-metric.is-read>.dashicons{background:#f0fdf4;color:#16a34a}.sav-submission-metric.is-spam>.dashicons{background:#fff1f2;color:#e11d48}.sav-submission-metric>div{display:grid;gap:2px}.sav-submission-metric strong{color:#111827;font-size:23px;font-weight:650;line-height:1.1}.sav-submission-metric span:last-child{color:#64748b;font-size:13px;font-weight:600}
+.sav-submissions-card{margin:0!important;padding:0!important;border:1px solid #dbe4ff!important;border-radius:12px!important;background:#fff!important;box-shadow:none;overflow:hidden!important}.sav-submission-filters{display:grid;grid-template-columns:minmax(0,3fr) minmax(150px,.7fr) minmax(150px,.7fr) auto;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid #eef2f7;background:#fbfcff}.sav-submission-filters select,.sav-submission-search input{width:100%!important;min-width:0!important;height:40px!important;min-height:40px!important;margin:0!important;border:1px solid #dbe4ff!important;border-radius:9px!important;background:#fff!important;color:#263244!important;font-size:14px!important;font-weight:500!important;box-shadow:none!important;box-sizing:border-box!important}.sav-submission-search{position:relative;display:block}.sav-submission-search .dashicons{position:absolute;left:12px;top:50%;z-index:2;width:17px;height:17px;color:#94a3b8;font-size:19px;line-height:17px;transform:translateY(-50%);pointer-events:none}.sav-submission-search input{padding:0 12px 0 38px!important}.sav-submission-filters select{padding:0 34px 0 12px!important}.sav-submission-filters .button{height:40px!important;min-height:40px!important;margin:0!important;padding:0 17px!important;border-radius:9px!important;font-size:14px!important;font-weight:650!important}
+.sav-submission-table-wrap{width:100%;overflow:auto}.sav-submission-table{width:100%;min-width:900px;border:0;border-collapse:collapse;background:#fff}.sav-submission-table th{padding:11px 13px;border-bottom:1px solid #e8edf4;background:#f8faff;color:#64748b;font-size:12px;font-weight:750;letter-spacing:.04em;text-align:left;text-transform:uppercase}.sav-submission-table td{padding:12px 13px;border-bottom:1px solid #eef2f7;color:#334155;font-size:14px;vertical-align:middle}.sav-submission-table tbody tr:last-child td{border-bottom:0}.sav-submission-table tbody tr:hover td{background:#fbfcff}.sav-submission-table tbody tr.is-new td{background:#fffcf7}.sav-submission-table tbody tr.is-new:hover td{background:#fff8ed}.sav-submission-title{display:flex;align-items:center;gap:7px;color:#111827;text-decoration:none}.sav-submission-title strong{max-width:360px;font-size:15px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sav-submission-title span{color:#94a3b8;font-size:12px;font-weight:600}.sav-submission-form-chip{display:inline-flex;align-items:center;min-height:25px;padding:0 8px;border-radius:999px;background:#eef2ff;color:#4338ca;font-size:12px;font-weight:700}.sav-submission-table-sender{display:grid;gap:2px}.sav-submission-table-sender strong{color:#1f2937;font-size:14px;font-weight:650}.sav-submission-table-sender span{color:#64748b;font-size:12px}.sav-submission-status{display:inline-flex;align-items:center;min-height:25px;padding:0 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:750}.sav-submission-status.is-new{background:#fff7ed;color:#c2410c}.sav-submission-status.is-read{background:#f0fdf4;color:#15803d}.sav-submission-status.is-spam,.sav-submission-status.is-trash{background:#fff1f2;color:#be123c}.sav-submission-table time{color:#64748b;font-size:13px}.sav-submission-view{min-height:32px!important;padding:0 11px!important;border-color:#dbe4ff!important;border-radius:8px!important;color:#4338ca!important;font-size:13px!important;font-weight:650!important;line-height:30px!important}.sav-submission-empty{text-align:center!important;padding:48px 20px!important}.sav-submission-empty>*{display:block;margin:0 auto 5px}.sav-submission-empty>.dashicons{width:34px;height:34px;color:#a5b4fc;font-size:36px;line-height:34px}.sav-submission-empty strong{color:#334155;font-size:16px;font-weight:650}.sav-submission-empty span:last-child{color:#64748b;font-size:13px}
+.sav-submission-drawer{position:fixed;inset:0;z-index:100100;display:flex;justify-content:flex-end}.sav-submission-drawer-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.54);backdrop-filter:blur(2px);opacity:1;transition:opacity .30s ease}.sav-submission-drawer-panel{position:relative;z-index:1;width:700px;max-width:calc(100vw - 40px);height:100vh;height:100dvh;display:flex;flex-direction:column;box-sizing:border-box;border:0;border-inline-start:2px solid #4f46e5;border-radius:0;background:#fff;box-shadow:-20px 0 60px rgba(15,23,42,.22);overflow:auto;transform:translate3d(0,0,0);transition:transform .38s cubic-bezier(.22,1,.36,1)}.sav-submission-drawer-panel>header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px 24px;border-bottom:1px solid #e8edf4}.sav-submission-drawer-panel>header>div{display:grid;gap:4px}.sav-submission-drawer-panel>header span{color:#4f46e5;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.sav-submission-drawer-panel>header h2{margin:0;color:#111827;font-size:21px;font-weight:650;line-height:1.35}.sav-submission-drawer-close{width:36px;height:36px;display:grid;place-items:center;flex:0 0 36px;border:1px solid #dbe4ff;border-radius:9px;background:#fff;color:#64748b;text-decoration:none}.sav-submission-drawer-close:hover{background:#f8faff;color:#4338ca}.sav-submission-drawer-close .dashicons{width:20px;height:20px;font-size:22px;line-height:20px}.sav-submission-drawer-meta{display:flex;align-items:center;gap:10px;padding:11px 24px;border-bottom:1px solid #eef2f7;color:#64748b;font-size:13px}.sav-submission-sender{display:flex;align-items:center;gap:11px;padding:17px 24px;border-bottom:1px solid #eef2f7}.sav-submission-avatar{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:10px;background:#eef2ff;color:#4338ca;font-size:17px;font-weight:750}.sav-submission-sender>div:last-child{display:grid;gap:2px}.sav-submission-sender strong{color:#1f2937;font-size:15px;font-weight:650}.sav-submission-sender a{color:#4f46e5;font-size:13px;text-decoration:none}.sav-submission-values{display:grid;align-content:start;flex:1 0 auto;margin:0;padding:18px 24px}.sav-submission-values>div{display:grid;grid-template-columns:minmax(130px,28%) minmax(0,1fr);gap:20px;padding:11px 0;border-bottom:1px solid #eef2f7}.sav-submission-values>div:last-child{border-bottom:0}.sav-submission-drawer-panel .sav-submission-values dt{color:#000;font-size:13px;font-weight:650;overflow-wrap:anywhere}.sav-submission-values dd{margin:0;color:#1f2937;font-size:14px;font-weight:500;line-height:1.6;overflow-wrap:anywhere}.sav-submission-delivery{display:flex;align-items:center;gap:16px;padding:13px 24px;border-top:1px solid #eef2f7;background:#fbfcff}.sav-submission-delivery span{display:flex;align-items:center;gap:6px;color:#64748b;font-size:12px;font-weight:650}.sav-submission-delivery i{width:7px;height:7px;border-radius:50%;background:#ef4444}.sav-submission-delivery .is-sent i{background:#22c55e}.sav-submission-drawer-panel>footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:15px 24px;border-top:1px solid #e8edf4;background:#fff}.sav-submission-inline-action{margin:0}.sav-submission-inline-action .button{min-height:36px!important;border-radius:8px!important;font-size:13px!important;font-weight:650!important}
+@media(max-width:1000px){.sav-submission-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sav-submission-filters{grid-template-columns:1fr 1fr}.sav-submission-search{grid-column:1/-1}.sav-submission-drawer-panel{width:700px;max-width:calc(100vw - 24px)}}
+@media(max-width:782px){.sav-submissions-heading{align-items:stretch;flex-direction:column}.sav-submissions-heading .button{width:100%;justify-content:center}.sav-submission-metrics{grid-template-columns:1fr 1fr;gap:9px}.sav-submission-metric{min-height:72px;padding:11px}.sav-submission-filters{grid-template-columns:1fr}.sav-submission-search{grid-column:auto}.sav-submission-drawer-panel{width:100vw;max-width:100vw;border:0}.sav-submission-values>div{grid-template-columns:1fr;gap:4px}.sav-submission-drawer-panel>footer,.sav-submission-delivery{align-items:stretch;flex-direction:column}.sav-submission-inline-action .button{width:100%}}
+
+/* Own the overlay geometry and interaction independently of admin/theme resets. */
+.sav-submission-drawer,.sav-submission-drawer *{box-sizing:border-box}
+.sav-submission-drawer{font-family:inherit;font-size:15px;line-height:1.45;overflow:hidden;overscroll-behavior:contain}
+.sav-submission-drawer.is-preparing .sav-submission-drawer-panel,.sav-submission-drawer.is-closing .sav-submission-drawer-panel{transform:translate3d(100%,0,0)}
+.sav-submission-drawer.is-preparing .sav-submission-drawer-backdrop,.sav-submission-drawer.is-closing .sav-submission-drawer-backdrop{opacity:0}
+.sav-submission-drawer-panel>header,.sav-submission-drawer-meta,.sav-submission-sender,.sav-submission-delivery,.sav-submission-drawer-panel>footer{flex-shrink:0}
+.sav-submission-drawer-panel h2,.sav-submission-sender strong,.sav-submission-sender a{overflow-wrap:anywhere}
+.sav-submission-drawer-panel>header>div,.sav-submission-sender>div:last-child{min-width:0}
+.sav-submission-drawer-close .dashicons{font-size:20px;line-height:20px;width:20px;height:20px;letter-spacing:normal}
+.sav-submission-drawer .sav-submission-status{font-size:12px}
+.sav-form-submissions-page .sav-submission-title:focus,.sav-form-submissions-page .sav-submission-view:focus,.sav-submission-drawer .sav-submission-drawer-close:focus{box-shadow:none}
+.sav-form-submissions-page .sav-submission-title:focus:not(:focus-visible),.sav-form-submissions-page .sav-submission-view:focus:not(:focus-visible),.sav-submission-drawer .sav-submission-drawer-close:focus:not(:focus-visible){outline:none}
+.sav-submission-drawer .sav-submission-drawer-close:focus{border-radius:9px}
+.sav-form-submissions-page .sav-submission-title:focus{border-radius:4px}
+.sav-submission-drawer .sav-submission-drawer-panel:focus{outline:none}
+.sav-submission-drawer-close:focus-visible,.sav-submission-drawer a:focus-visible,.sav-submission-title:focus-visible,.sav-submission-view:focus-visible{outline:2px solid #6366f1;outline-offset:3px}
+.sav-submission-drawer-message{padding:24px;color:#475569;font-size:14px;line-height:1.6}
+.sav-submission-drawer-message[role="alert"]{color:#b91c1c}
+.sav-submission-drawer-message a{display:inline-block;margin-top:12px;color:#4f46e5}
+.sav-submission-metric>.dashicons{font-size:20px}.sav-submissions-heading .dashicons{font-size:16px}.sav-submission-search .dashicons{font-size:17px}.sav-submission-empty>.dashicons{font-size:34px}
+.sav-form-submissions-page .sav-table-pagination{font-size:13px}.sav-form-submissions-page .sav-table-pagination a,.sav-form-submissions-page .sav-table-pagination span{font-size:13px!important}
+@media(prefers-reduced-motion:reduce){.sav-submission-drawer-panel,.sav-submission-drawer-backdrop{transition:none}}
+
+/* Main HMDIA reporting header and integrated filters. */
+.sav-form-submissions-page .sav-submissions-primary-header{min-height:54px;padding:8px;gap:10px;align-items:center;border:1px solid #4f46e5;border-radius:12px;background:#4f46e5;position:sticky;top:32px;z-index:20}
+.sav-form-submissions-page .sav-submissions-primary-header h1{display:flex;align-items:center;min-height:36px;margin:0;padding:8px 11px;color:#fff;font-size:13px;font-weight:var(--sav-ui-weight-medium,600);line-height:1;box-sizing:border-box}
+.sav-form-submissions-page .sav-submissions-primary-header .button{min-height:36px!important;padding:8px 11px!important;border:1px solid rgba(255,255,255,.24)!important;border-radius:8px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;font-size:13px!important;font-weight:600!important;line-height:1!important}
+.sav-form-submissions-page .sav-submissions-primary-header .button:hover{background:rgba(255,255,255,.20)!important}
+.sav-form-submissions-page .sav-submissions-primary-header .button > .dashicons{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 16px;
+  width:16px;
+  height:16px;
+  font-size:16px;
+  line-height:1!important;
+  vertical-align:middle;
+  color:#fff!important;
+}
+.sav-form-submissions-page .sav-submissions-primary-header .button > .dashicons::before{display:block;line-height:1!important}
+.sav-form-submissions-page .sav-submission-metric,.sav-form-submissions-page .sav-submission-metric:hover,.sav-form-submissions-page .sav-submission-metric:focus,.sav-form-submissions-page .sav-submission-metric:active,.sav-form-submissions-page .sav-submission-metric.is-active{border-radius:12px!important}.sav-form-submissions-page .sav-submission-metric{text-decoration:none;cursor:pointer;color:inherit}.sav-form-submissions-page .sav-submission-metric:hover{border-color:#a5b4fc;background:#f8faff}.sav-form-submissions-page .sav-submission-metric.is-active{border-color:#4f46e5}.sav-form-submissions-page .sav-submission-metric:focus-visible{outline:2px solid #6366f1;outline-offset:3px}
+.sav-form-submissions-page .sav-submission-filters{grid-template-columns:minmax(0,1fr) minmax(150px,200px) minmax(180px,auto);align-items:start}.sav-form-submissions-page .sav-submission-filters [hidden]{display:none!important}
+.sav-form-submissions-page .sav-submission-filters.has-form-filter select{min-width:0;max-width:100%}
+.sav-form-submissions-page .has-form-filter .sav-submission-select-trigger>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:981px){
+    .sav-form-submissions-page .sav-submission-filters.has-form-filter{
+        grid-template-columns:minmax(0,1fr) minmax(110px,155px) minmax(130px,210px) minmax(180px,auto);
+    }
+}
+@media(min-width:481px) and (max-width:980px){
+    .sav-form-submissions-page .sav-submission-filters.has-form-filter{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .sav-form-submissions-page .has-form-filter .sav-submission-search{grid-column:1/-1}
+}
+.sav-form-submissions-page .sav-submission-filters.is-enhanced>button[type=submit]{display:none!important}
+.sav-form-submissions-page .sav-submission-report-status{margin:0;padding:10px 16px;color:#475569;font-size:14px;line-height:1.5;background:#f8faff}.sav-form-submissions-page .sav-submission-report-status[role=alert]{color:#b91c1c;background:#fef2f2}.sav-form-submissions-page .sav-submission-report-status[hidden]{display:none}
+.sav-form-submissions-page.is-filtering .sav-submission-table-wrap{opacity:.55;transition:opacity .15s ease}.sav-form-submissions-page .sav-submission-search{min-width:0}
+.sav-submission-native-select{position:absolute!important;width:1px!important;height:1px!important;min-height:1px!important;margin:-1px!important;padding:0!important;border:0!important;overflow:hidden!important;clip-path:inset(50%)}
+.sav-submission-status-select{position:relative;min-width:0}.sav-submission-select-trigger,.sav-submission-date-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;margin:0;padding:6px 10px;border:1px solid #cfd6e1;border-radius:8px;background:#fff;color:#263244;font-family:inherit;font-size:14px;font-weight:500;line-height:1.3;text-align:start;cursor:pointer;box-sizing:border-box}
+.sav-submission-select-trigger .dashicons,.sav-submission-date-trigger .dashicons{flex:0 0 16px;width:16px;height:16px;font-size:16px;line-height:1}.sav-submission-select-trigger[aria-expanded=true],.sav-submission-select-trigger:focus-visible{border-color:#4f46e5;box-shadow:0 0 0 1px rgba(79,70,229,.14);outline:0}
+.sav-submission-select-menu{position:fixed;z-index:100010;padding:6px;overflow:auto;background:#fff;border:1px solid #dce2eb;border-radius:10px;box-shadow:0 16px 38px rgba(15,23,42,.20);font-family:inherit;box-sizing:border-box}.sav-submission-select-menu[hidden]{display:none}.sav-submission-select-menu button{display:block;width:100%;min-height:34px;margin:0;padding:7px 10px;border:0;border-radius:7px;background:#fff;color:#263244;font-family:inherit;font-size:14px;font-weight:500;line-height:1.4;text-align:start;cursor:pointer;box-sizing:border-box}.sav-submission-select-menu button[aria-selected=true]{background:#eef2ff;color:#4338ca;font-weight:700}.sav-submission-select-menu button:hover,.sav-submission-select-menu button:focus-visible{background:#4f46e5;color:#fff;outline:0}
+.sav-submission-date-trigger{color:#4f46e5;justify-content:initial;white-space:nowrap}.sav-submission-date-trigger>span:nth-child(2){flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.sav-submission-date-trigger[aria-expanded=true],.sav-submission-date-trigger:focus-visible{border-color:#4f46e5;background:#f5f6ff;outline:0;box-shadow:0 0 0 1px rgba(79,70,229,.14)}
+.sav-submission-date-popup{position:fixed;z-index:100020;box-sizing:border-box;overflow:auto;border:1px solid #dbe4ff;border-radius:18px;background:#fff;box-shadow:0 18px 50px rgba(15,23,42,.14);font-family:inherit;color:#111827;font-size:14px;line-height:1.4}.sav-submission-date-popup[hidden]{display:none}.sav-submission-date-popup *{box-sizing:border-box}
+.sav-submission-range-controls{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid #e1e6ee;background:#fbfcff}.sav-submission-range-controls input{width:0;flex:1 1 140px;min-width:0;height:42px;margin:0;padding:7px 10px;border:1px solid #cfd6e1;border-radius:9px;background:#fff;color:#263244;font-family:inherit;font-size:15px;line-height:1.3}.sav-submission-range-controls .button{height:42px;min-height:42px;margin:0;padding:6px 18px;border:1px solid #4f46e5;border-radius:9px;background:#fff;color:#4f46e5;font-family:inherit;font-size:14px;font-weight:500;line-height:1.3;cursor:pointer}.sav-submission-range-controls .button-primary{background:#4f46e5;color:#fff}.sav-submission-range-controls .button:hover{background:#eef2ff}.sav-submission-range-controls .button-primary:hover{background:#4338ca}
+.sav-submission-calendars{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:22px 18px}.sav-submission-month{min-width:0}.sav-submission-month h3{margin:0 32px 16px;color:#111827;font-size:17px;font-weight:750;line-height:1.5;text-align:center}.sav-submission-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:5px}.sav-submission-days>span{display:grid;place-items:center;min-height:34px;font-size:13px;font-weight:600;color:#64748b}.sav-submission-days>button{appearance:none;display:grid;place-items:center;width:100%;height:37px;margin:0;padding:0;border:0;border-radius:8px;background:#fff;color:#111827;font-family:inherit;font-size:14px;line-height:1;cursor:pointer}.sav-submission-days>button:disabled{color:#c2c8d5;cursor:default}.sav-submission-days>button.is-in-range{border-radius:0;background:#f0edff}.sav-submission-days>button.is-start,.sav-submission-days>button.is-end{position:relative;border-radius:12px;background:#4f46e5;color:#fff}.sav-submission-days>button.is-start:after,.sav-submission-days>button.is-end:after{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:#fff;content:''}.sav-submission-days>button:hover:not(:disabled),.sav-submission-days>button:focus-visible{outline:1px solid #6366f1;outline-offset:-2px;background:#eef2ff;color:#4338ca}.sav-submission-calendar-prev,.sav-submission-calendar-next{position:absolute;top:18px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #dbe4ff;border-radius:8px;background:#fff;color:#263244;cursor:pointer}.sav-submission-calendar-prev{left:18px}.sav-submission-calendar-next{right:18px}.sav-submission-calendar-prev .dashicons,.sav-submission-calendar-next .dashicons{width:16px;height:16px;font-size:16px;line-height:1}
+.sav-submission-date-presets{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,1fr);grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:16px;border-top:1px solid #e1e6ee;background:#fbfcff}.sav-submission-date-presets button{min-width:0;min-height:42px;padding:8px 6px;border:1px solid #dde3ee;border-radius:9px;background:#fff;color:#374151;font-family:inherit;font-size:13px;font-weight:650;line-height:1.3;cursor:pointer}.sav-submission-date-presets button.is-active,.sav-submission-date-presets button:hover{border-color:#4f46e5;background:#eef2ff;color:#4338ca}.sav-submission-range-error{padding:0 16px 12px;margin:0;color:#b91c1c;font-size:13px}.sav-submission-range-error[hidden]{display:none}
+.sav-form-submissions-page .sav-submission-chart{margin:0 0 18px;padding:18px 22px;border:1px solid #dbe4ff;border-radius:12px;background:#fff;min-width:0}.sav-submission-chart>header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.sav-submission-chart h2{margin:0;color:#111827;font-size:17px;font-weight:650;line-height:1.4}.sav-submission-chart>header>div{display:flex;gap:5px}.sav-submission-chart [data-sav-submission-chart-type]{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-bottom:2px solid transparent;background:#fff;color:#94a3b8;cursor:pointer}.sav-submission-chart [data-sav-submission-chart-type][aria-pressed=true]{border-bottom-color:#475569;color:#475569}.sav-submission-chart .dashicons{width:20px;height:20px;font-size:20px;line-height:1}.sav-submission-chart [data-sav-submission-chart]{min-height:180px;min-width:0}.sav-submission-chart svg{display:block;width:100%;height:auto;min-height:180px;max-height:300px}.sav-submission-chart-label{fill:#94a3b8;font-family:inherit;font-size:12px}.sav-submission-chart-empty{padding:54px 0;text-align:center;color:#64748b;font-size:14px}
+/* Off-canvas motion is identical to the Users View/Edit drawer. Focus waits for arrival. */
+.sav-submission-drawer{display:block;padding:0;z-index:100200}.sav-submission-drawer-panel{position:absolute;top:0;right:0;bottom:0;max-height:none;transform:translate3d(100%,0,0);will-change:transform}.sav-submission-drawer-backdrop{opacity:0;backdrop-filter:none}.sav-submission-drawer.is-open .sav-submission-drawer-panel{transform:translate3d(0,0,0)}.sav-submission-drawer.is-open .sav-submission-drawer-backdrop{opacity:1}
+@media(max-width:782px){.sav-form-submissions-page .sav-submissions-primary-header{position:relative;top:auto;flex-direction:row;align-items:center}.sav-form-submissions-page .sav-submissions-primary-header .button{width:auto;white-space:nowrap}.sav-form-submissions-page .sav-submission-filters{grid-template-columns:minmax(0,1fr) minmax(140px,auto)}.sav-submission-search{grid-column:1/-1}.sav-submission-date-popup{border-radius:13px}.sav-submission-calendars{gap:10px;padding:18px 10px}.sav-submission-month h3{font-size:14px;margin:0 22px 12px}.sav-submission-calendar-prev{left:10px}.sav-submission-calendar-next{right:10px}.sav-submission-range-controls{flex-wrap:wrap;gap:8px;padding:12px}.sav-submission-range-controls input{flex-basis:calc(50% - 20px);height:38px;font-size:13px}.sav-submission-range-controls .button{height:36px;min-height:36px}.sav-submission-days>button{height:32px;font-size:13px}.sav-submission-days>span{font-size:11px}.sav-submission-date-presets{padding:12px;gap:6px}.sav-submission-date-presets button{font-size:11px;min-height:40px}.sav-form-submissions-page .sav-submission-chart{padding:14px}.sav-submission-chart h2{font-size:15px}}
+@media(max-width:480px){.sav-form-submissions-page .sav-submission-filters{grid-template-columns:1fr}.sav-submission-calendars{grid-template-columns:1fr}.sav-submission-month:nth-of-type(2){display:none}.sav-submission-date-presets{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(8,1fr)}.sav-submission-range-controls input{flex-basis:calc(50% - 20px)}}
+@media(prefers-reduced-motion:reduce){.sav-submission-drawer-panel,.sav-submission-drawer-backdrop,.sav-form-submissions-page.is-filtering .sav-submission-table-wrap{transition:none}}
+
+.sav-form-submissions-page .sav-submissions-primary-header form{display:flex;align-items:center;line-height:1}.sav-form-submissions-page .sav-submissions-primary-header .button{height:36px!important;margin:0!important;box-sizing:border-box!important}
+.sav-submission-select-trigger,.sav-submission-select-menu button{font-size:13px}
+.sav-form-submissions-page .sav-submissions-primary-header{box-sizing:border-box}
+.sav-form-submissions-page .sav-submission-chart>header {
+  margin:-18px -22px 14px;
+  padding:14px 22px;
+  border-bottom:1px solid #dbe4ff;
+}
+@media(max-width:782px) {
+  .sav-form-submissions-page .sav-submission-chart>header {
+    margin:-14px -14px 14px;
+    padding:14px;
+  }
+}
+@media(min-width:783px){.sav-submission-drawer-panel{width:842px}}
+
+.sav-form-submissions-page.has-submission-row-links [data-sav-submission-row]{cursor:pointer}
+
+/* Compact calendar geometry retains native input and keyboard target sizing. */
+@media(min-width:783px){
+.sav-submission-date-popup{border-radius:14px;font-size:13px}
+.sav-submission-range-controls{gap:7.5px;padding:12px}
+.sav-submission-range-controls input[type=date]{flex-basis:105px;height:32px;min-height:32px;padding:5px 7.5px;border-radius:7px;font-size:13px}
+.sav-submission-range-controls .button{height:32px;min-height:32px;padding:4.5px 13.5px;border-radius:7px;font-size:13px}
+.sav-submission-calendars{gap:18px;padding:16.5px 13.5px}
+.sav-submission-month h3{margin:0 24px 12px;font-size:13px}
+.sav-submission-days{row-gap:3.75px}
+.sav-submission-days>span{min-height:25.5px;font-size:11px}
+.sav-submission-days>button{height:28px;border-radius:6px;font-size:12px}
+.sav-submission-days>button.is-start,.sav-submission-days>button.is-end{border-radius:9px}
+.sav-submission-days>button.is-in-range:not(.is-start):not(.is-end){border-radius:0}
+.sav-submission-calendar-prev,.sav-submission-calendar-next{top:13.5px;width:27px;height:27px;border-radius:6px}
+.sav-submission-calendar-prev{left:13.5px}.sav-submission-calendar-next{right:13.5px}
+.sav-submission-date-presets{gap:6.75px;padding:12px}
+.sav-submission-date-presets button{min-height:32px;padding:6px 4.5px;border-radius:7px;font-size:11px}
+.sav-submission-range-error{padding:0 12px 9px;font-size:12px}
+}
+
+.sav-form-submissions-page .sav-submission-chart-transcript {
+    position:absolute!important;
+    width:1px!important;
+    height:1px!important;
+    margin:-1px!important;
+    padding:0!important;
+    overflow:hidden!important;
+    clip:rect(0,0,0,0)!important;
+    clip-path:inset(50%)!important;
+    white-space:nowrap!important;
+}
+.sav-form-submissions-page .sav-submission-filter-actions {
+    display:flex;
+    align-items:start;
+    gap:8px;
+    min-width:0;
+}
+.sav-form-submissions-page [data-sav-submission-date] { flex:1 1 auto; min-width:0; }
+.sav-form-submissions-page .sav-submission-columns-trigger,
+.sav-submission-columns-popover button {
+    box-sizing:border-box;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    margin:0;
+    padding:0 10px;
+    min-height:40px;
+    border:1px solid #dbe4ff;
+    border-radius:8px;
+    background:#fff;
+    color:#4338ca;
+    font-family:inherit;
+    font-size:13px;
+    font-weight:600;
+    line-height:1.3;
+    cursor:pointer;
+}
+.sav-form-submissions-page .sav-submission-columns-trigger .dashicons,
+.sav-submission-columns-popover .dashicons { width:16px; height:16px; font-size:16px; line-height:1; }
+.sav-form-submissions-page .sav-submission-columns-trigger:hover,
+.sav-form-submissions-page .sav-submission-columns-trigger[aria-expanded="true"],
+.sav-submission-columns-popover button:hover { border-color:#818cf8; background:#eef2ff; }
+.sav-form-submissions-page .sav-submission-columns-trigger:focus-visible,
+.sav-submission-columns-popover button:focus-visible,
+.sav-submission-column-option .sav-switch input:focus-visible+i { outline:2px solid #6366f1; outline-offset:2px; }
+.sav-submission-columns-popover {
+    position:fixed;
+    z-index:100020;
+    box-sizing:border-box;
+    padding:12px;
+    overflow:auto;
+    overscroll-behavior:contain;
+    background:#fff;
+    color:#111827;
+    border:1px solid #dbe4ff;
+    border-radius:13px;
+    box-shadow:0 18px 50px rgba(15,23,42,.14);
+}
+.sav-submission-columns-popover[hidden],
+.sav-form-submissions-page .sav-submission-table [hidden],
+.sav-form-submissions-page .sav-submission-column-error[hidden] { display:none!important; }
+.sav-submission-columns-popover header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding-bottom:8px;
+    margin-bottom:8px;
+    border-bottom:1px solid #e7ebf0;
+}
+.sav-submission-columns-popover h2 { margin:0; color:#111827; font-size:14px; font-weight:650; line-height:1.3; }
+.sav-submission-columns-popover .sav-submission-columns-close { width:36px; min-height:36px; padding:0; color:#475569; }
+.sav-submission-columns-popover [data-hmdia-submission-column-switches] { display:grid; gap:5px; }
+.sav-submission-columns-popover .sav-submission-column-option {
+    box-sizing:border-box;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    min-height:38px;
+    padding:5px 8px;
+    border-radius:8px;
+    color:#374151;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+}
+.sav-submission-columns-popover .sav-submission-column-option:hover { background:#f8faff; }
+.sav-submission-columns-popover footer { margin-top:8px; padding-top:8px; border-top:1px solid #e7ebf0; }
+.sav-submission-columns-popover .sav-submission-columns-reset { min-height:36px; }
+.sav-form-submissions-page .sav-submission-column-error { margin:0; padding:10px 16px; color:#b91c1c; background:#fef2f2; }
+.sav-form-submissions-page .sav-submission-table { min-width:0; }
+.sav-form-submissions-page .sav-submission-table th,
+.sav-form-submissions-page .sav-submission-table td { overflow-wrap:anywhere; }
+.sav-form-submissions-page .sav-submission-table th:first-child { white-space:nowrap; }
+.sav-form-submissions-page .sav-submission-table td:first-child,
+.sav-form-submissions-page .sav-submission-table td:last-child { width:1%; white-space:nowrap; }
+.sav-form-submissions-page .sav-submission-table th[data-hmdia-submission-column="subject"],
+.sav-form-submissions-page .sav-submission-table th[data-hmdia-submission-column="message"] { min-width:120px; }
+.sav-form-submissions-page .sav-submission-cell-preview {
+    display:block;
+    max-width:34ch;
+    max-height:3em;
+    overflow:hidden;
+    line-height:1.5;
+    white-space:normal;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+}
+.sav-form-submissions-page .sav-submission-title { display:inline-flex; }
+@media(min-width:981px) {
+    .sav-form-submissions-page .sav-submission-filters { grid-template-columns:minmax(0,1fr) minmax(110px,155px) minmax(240px,auto); }
+    .sav-form-submissions-page .sav-submission-filters.has-form-filter { grid-template-columns:minmax(0,1fr) minmax(110px,155px) minmax(130px,210px) minmax(240px,auto); }
+}
+@media(max-width:480px) {
+    .sav-form-submissions-page .sav-submission-columns-trigger { padding-inline:8px; }
+}
+
+.sav-submission-drawer-panel .sav-submission-stacked-rows {
+    display:grid;
+    gap:12px;
+    min-width:0;
+}
+.sav-submission-drawer-panel .sav-submission-stacked-row {
+    min-width:0;
+    border:1px solid #dbe4ff;
+    border-radius:8px;
+    overflow:hidden;
+}
+.sav-submission-drawer-panel .sav-submission-stacked-heading {
+    margin:0;
+    padding:8px 11px;
+    background:#eef2ff;
+    color:#3730a3;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.35;
+}
+.sav-submission-drawer-panel .sav-submission-stacked-cells {
+    margin:0;
+    padding:8px 11px;
+    list-style:none;
+}
+.sav-submission-drawer-panel .sav-submission-stacked-cell {
+    margin:0;
+    overflow-wrap:anywhere;
+}

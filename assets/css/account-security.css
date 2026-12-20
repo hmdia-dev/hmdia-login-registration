@@ -1,0 +1,175 @@
+/* Customer-facing Account Security only. */
+.ui-profile-security.hmdia-account-security-view {
+  --hmdia-security-inset: clamp(12px, 2vw, 18px);
+  display: block;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ui-account-text, #111827);
+  font-size: var(--ui-account-field-font-size, 14px);
+}
+.hmdia-account-security-view > section + section {
+  margin-block-start: 24px;
+}
+.hmdia-account-security-view .hmdia-security-section-header {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin: 0;
+  padding: 16px var(--hmdia-security-inset) !important;
+  border: 1px solid color-mix(in srgb, var(--ui-account-primary, #4f46e5) 22%, var(--ui-account-border, #dbe4ff)) !important;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ui-account-primary, #4f46e5) 5%, var(--ui-account-card, #fff)) !important;
+}
+.hmdia-account-security-view .hmdia-security-section-header h3 {
+  margin: 0;
+  color: var(--ui-account-text, #111827);
+  font-size: 1.12em;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.hmdia-account-security-view .hmdia-security-section-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-start: auto;
+  font-weight: 600;
+}
+.ui-profile-security.hmdia-account-security-view .ui-security-card {
+  margin: 0 !important;
+  padding: 16px var(--hmdia-security-inset) !important;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+}
+.ui-profile-security.hmdia-account-security-view .ui-security-card ~ .ui-security-card {
+  border-block-start: 1px solid var(--ui-account-border, #dbe4ff) !important;
+}
+.hmdia-account-security-view .ui-security-card-head {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+.hmdia-account-security-view .ui-security-card-head > div:first-child {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.hmdia-account-security-view .ui-security-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.hmdia-account-security-view .ui-security-title-icon {
+  display: inline-flex;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--ui-account-primary, #4f46e5);
+}
+.hmdia-account-security-view .ui-security-title-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.hmdia-account-security-view .ui-security-card-head strong,
+.hmdia-account-security-view .ui-passkey-item strong {
+  color: var(--ui-account-text, #111827);
+  font-weight: 700;
+}
+.hmdia-account-security-view .hmdia-security-section-header p,
+.hmdia-account-security-view .ui-security-card-head p,
+.hmdia-account-security-view .ui-passkey-item small {
+  margin: 4px 0 0;
+  color: var(--ui-account-muted, #64748b);
+  line-height: 1.5;
+}
+.hmdia-account-security-view .ui-security-card-tools {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 0 1 auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  margin-inline-start: auto;
+}
+.hmdia-account-security-view .ui-security-card-tools .ui-account-button {
+  margin: 0;
+}
+.hmdia-account-security-view .ui-security-status {
+  display: inline-block;
+  align-self: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: var(--ui-account-muted, #64748b);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hmdia-account-security-view .ui-security-status.is-on {
+  background: #ecfdf5;
+  color: #047857;
+}
+.ui-profile-security.hmdia-account-security-view .ui-passkey-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ui-profile-security.hmdia-account-security-view .ui-passkey-item + .ui-passkey-item {
+  border-block-start: 1px solid var(--ui-account-border, #dbe4ff) !important;
+}
+.hmdia-account-security-view .ui-passkey-item > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ui-profile-security.hmdia-account-security-view .button.ui-account-button.hmdia-security-remove {
+  flex: 0 0 auto;
+  align-self: center;
+  width: auto !important;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #b91c1c !important;
+  box-shadow: none !important;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ui-profile-security.hmdia-account-security-view .hmdia-security-remove:hover {
+  text-decoration: underline;
+}
+.ui-profile-security.hmdia-account-security-view .hmdia-security-remove:focus-visible {
+  outline: 2px solid var(--ui-account-primary, #4f46e5);
+  outline-offset: 2px;
+}
+.hmdia-account-security-view [hidden],
+.ui-account-shell.ui-account-hide-passkeys .hmdia-security-signin-methods {
+  display: none !important;
+}
+@media (max-width: 600px) {
+  .ui-profile-security.hmdia-account-security-view .hmdia-security-section-header {
+    flex-direction: row;
+    align-items: center;
+  }
+}

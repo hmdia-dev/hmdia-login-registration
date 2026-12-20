@@ -1,0 +1,58 @@
+/*
+ * Shared HMDIA icon feedback: scale in place to 1.08 over .2s.
+ * Identical in Core, Pro and add-ons to keep mixed screens consistent.
+ * Independent scale preserves positioning and functional state transforms.
+ */
+@layer hmdia-icon-motion {
+  .hfc-upload-remove > span,
+  .hmdia-support-ticket-arrow {
+    display:inline-block;
+  }
+
+  :is(.sav-admin-wrap, .sav-wizard-shell, .sav-pro-license-onboarding, .ui-wrap, .ui-account-shell, .ui-profile-security, .ui-native-2fa-challenge, .ui-native-passkey-login-wrap, .sav-pro-session-warning-dialog, .hfc-manager, .hfc-form-wrap, .hfc-admin-wrap, .hmdia-support-portal, .hmdia-support-admin, .hmdia-vsl-wrap, .hmdia-vsl-drawer) :where(.dashicons, .sav-account-lucide, .ui-account-lucide, .ui-eye-open, .ui-eye-off, .ui-account-eye-open, .ui-account-eye-off, .ui-passkey-icon, .ui-icon, .ui-upload-icon, .ui-enhanced-select-chevron, .sav-preview-expand-icon > svg, .ui-security-title-icon > svg, .sav-pro-session-warning-icon > svg, .sav-pro-license-onboarding-close > span, button > svg[aria-hidden="true"], a > svg[aria-hidden="true"], .sav-field-type-icon > svg, .hfc-add-button-icon, .hfc-upload-icon, .hfc-upload-remove > span, .hmdia-support-ticket-arrow, .hfc-phone-country > i, .hfc-enhanced-select-trigger > i) {
+    rotate:y 0deg!important;
+    translate:0 0!important;
+    scale:1!important;
+    transform-origin:center!important;
+    transition:scale .2s ease, transform .2s ease!important;
+  }
+
+  :is(.sav-admin-wrap, .sav-wizard-shell, .sav-pro-license-onboarding, .ui-wrap, .ui-account-shell, .ui-profile-security, .ui-native-2fa-challenge, .ui-native-passkey-login-wrap, .sav-pro-session-warning-dialog, .hfc-manager, .hfc-form-wrap, .hfc-admin-wrap, .hmdia-support-portal, .hmdia-support-admin, .hmdia-vsl-wrap, .hmdia-vsl-drawer) :where(.dashicons, .sav-account-lucide, .ui-account-lucide, .ui-eye-open, .ui-eye-off, .ui-account-eye-open, .ui-account-eye-off, .ui-passkey-icon, .ui-icon, .ui-upload-icon, .ui-enhanced-select-chevron, .sav-preview-expand-icon > svg, .ui-security-title-icon > svg, .sav-pro-session-warning-icon > svg, .sav-pro-license-onboarding-close > span, button > svg[aria-hidden="true"], a > svg[aria-hidden="true"], .sav-field-type-icon > svg, .hfc-add-button-icon, .hfc-upload-icon, .hfc-upload-remove > span, .hmdia-support-ticket-arrow, .hfc-phone-country > i, .hfc-enhanced-select-trigger > i):where(:hover),
+  :is(.sav-admin-wrap, .sav-wizard-shell, .sav-pro-license-onboarding, .ui-wrap, .ui-account-shell, .ui-profile-security, .ui-native-2fa-challenge, .ui-native-passkey-login-wrap, .sav-pro-session-warning-dialog, .hfc-manager, .hfc-form-wrap, .hfc-admin-wrap, .hmdia-support-portal, .hmdia-support-admin, .hmdia-vsl-wrap, .hmdia-vsl-drawer) :where(button, a, [role="button"], label, summary):where(:hover, :focus-visible) :where(.dashicons, .sav-account-lucide, .ui-account-lucide, .ui-eye-open, .ui-eye-off, .ui-account-eye-open, .ui-account-eye-off, .ui-passkey-icon, .ui-icon, .ui-upload-icon, .ui-enhanced-select-chevron, .sav-preview-expand-icon > svg, .ui-security-title-icon > svg, .sav-pro-session-warning-icon > svg, .sav-pro-license-onboarding-close > span, button > svg[aria-hidden="true"], a > svg[aria-hidden="true"], .sav-field-type-icon > svg, .hfc-add-button-icon, .hfc-upload-icon, .hfc-upload-remove > span, .hmdia-support-ticket-arrow, .hfc-phone-country > i, .hfc-enhanced-select-trigger > i),
+  :is(.sav-admin-wrap, .sav-wizard-shell, .sav-pro-license-onboarding, .ui-wrap, .ui-account-shell, .ui-profile-security, .ui-native-2fa-challenge, .ui-native-passkey-login-wrap, .sav-pro-session-warning-dialog, .hfc-manager, .hfc-form-wrap, .hfc-admin-wrap, .hmdia-support-portal, .hmdia-support-admin, .hmdia-vsl-wrap, .hmdia-vsl-drawer) :where(.sav-users-search, .sav-admin-select-search, .sav-email-recipient-heading, .ui-security-title, .ui-head, .sav-diagnostic-card, .sav-page-setup-status, .hmdia-vsl-drawer-summary):where(:hover, :focus-within) :where(.dashicons, .ui-security-title-icon > svg, .ui-icon) {
+    scale:1.08!important;
+  }
+
+  /* Heading icons stay upright; disclosure arrows retain state transforms. */
+  .sav-admin-wrap details > summary > .dashicons,
+  .sav-admin-wrap :is(.sav-form-source-tabs, .sav-form-accordion-nav, .sav-account-settings-nav, .sav-popup-settings-sidebar, .sav-contact-settings-sidebar, .sav-design-template-list, .sav-design-template-preview, .sav-email-source-tabs, .sav-email-design-tabs, .sav-email-recipient-navigation) button > .dashicons {
+    transform:none!important;
+  }
+
+  /* Functional dropdown/disclosure indicators keep their existing motion. */
+  :is(.sav-admin-wrap, .sav-wizard-shell, .sav-pro-license-onboarding, .ui-wrap, .ui-account-shell, .ui-profile-security, .ui-native-2fa-challenge, .ui-native-passkey-login-wrap, .sav-pro-session-warning-dialog, .hfc-manager, .hfc-form-wrap, .hfc-admin-wrap, .hmdia-support-portal, .hmdia-support-admin, .hmdia-vsl-wrap, .hmdia-vsl-drawer) :is(.sav-admin-select-trigger .dashicons, .ui-enhanced-select-chevron, .sav-account-icon-chevron, .hfc-select-trigger .dashicons, .hfc-phone-country > i, .hfc-enhanced-select-trigger > i) {
+    scale:1!important;
+    transition:transform .2s ease!important;
+  }
+
+  /* Loading spins and disabled controls must not receive hover feedback. */
+  :is(.sav-admin-wrap, .sav-wizard-shell, .sav-pro-license-onboarding, .ui-wrap, .ui-account-shell, .ui-profile-security, .ui-native-2fa-challenge, .ui-native-passkey-login-wrap, .sav-pro-session-warning-dialog, .hfc-manager, .hfc-form-wrap, .hfc-admin-wrap, .hmdia-support-portal, .hmdia-support-admin, .hmdia-vsl-wrap, .hmdia-vsl-drawer) :is(:disabled, [aria-disabled="true"], [aria-busy="true"], .is-loading) :where(.dashicons, .sav-account-lucide, .ui-account-lucide, .ui-eye-open, .ui-eye-off, .ui-account-eye-open, .ui-account-eye-off, .ui-passkey-icon, .ui-icon, .ui-upload-icon, .ui-enhanced-select-chevron, .sav-preview-expand-icon > svg, .ui-security-title-icon > svg, .sav-pro-session-warning-icon > svg, .sav-pro-license-onboarding-close > span, button > svg[aria-hidden="true"], a > svg[aria-hidden="true"], .sav-field-type-icon > svg, .hfc-add-button-icon, .hfc-upload-icon, .hfc-upload-remove > span, .hmdia-support-ticket-arrow, .hfc-phone-country > i, .hfc-enhanced-select-trigger > i),
+  :is(.sav-admin-wrap, .sav-wizard-shell, .sav-pro-license-onboarding, .ui-wrap, .ui-account-shell, .ui-profile-security, .ui-native-2fa-challenge, .ui-native-passkey-login-wrap, .sav-pro-session-warning-dialog, .hfc-manager, .hfc-form-wrap, .hfc-admin-wrap, .hmdia-support-portal, .hmdia-support-admin, .hmdia-vsl-wrap, .hmdia-vsl-drawer) :where(.dashicons, .sav-account-lucide, .ui-account-lucide, .ui-eye-open, .ui-eye-off, .ui-account-eye-open, .ui-account-eye-off, .ui-passkey-icon, .ui-icon, .ui-upload-icon, .ui-enhanced-select-chevron, .sav-preview-expand-icon > svg, .ui-security-title-icon > svg, .sav-pro-session-warning-icon > svg, .sav-pro-license-onboarding-close > span, button > svg[aria-hidden="true"], a > svg[aria-hidden="true"], .sav-field-type-icon > svg, .hfc-add-button-icon, .hfc-upload-icon, .hfc-upload-remove > span, .hmdia-support-ticket-arrow, .hfc-phone-country > i, .hfc-enhanced-select-trigger > i):is(:disabled, [aria-disabled="true"], [aria-busy="true"], .is-loading, .spinner, .hfc-spin, .hfc-scanning-spin) {
+    rotate:y 0deg!important;
+    translate:0 0!important;
+    scale:1!important;
+    transition:none!important;
+  }
+
+  @media (prefers-reduced-motion:reduce) {
+    :is(.sav-admin-wrap, .sav-wizard-shell, .sav-pro-license-onboarding, .ui-wrap, .ui-account-shell, .ui-profile-security, .ui-native-2fa-challenge, .ui-native-passkey-login-wrap, .sav-pro-session-warning-dialog, .hfc-manager, .hfc-form-wrap, .hfc-admin-wrap, .hmdia-support-portal, .hmdia-support-admin, .hmdia-vsl-wrap, .hmdia-vsl-drawer) :where(.dashicons, .sav-account-lucide, .ui-account-lucide, .ui-eye-open, .ui-eye-off, .ui-account-eye-open, .ui-account-eye-off, .ui-passkey-icon, .ui-icon, .ui-upload-icon, .ui-enhanced-select-chevron, .sav-preview-expand-icon > svg, .ui-security-title-icon > svg, .sav-pro-session-warning-icon > svg, .sav-pro-license-onboarding-close > span, button > svg[aria-hidden="true"], a > svg[aria-hidden="true"], .sav-field-type-icon > svg, .hfc-add-button-icon, .hfc-upload-icon, .hfc-upload-remove > span, .hmdia-support-ticket-arrow, .hfc-phone-country > i, .hfc-enhanced-select-trigger > i) {
+      rotate:y 0deg!important;
+      translate:0 0!important;
+      scale:1!important;
+      transition:none!important;
+    }
+    :is(.sav-admin-wrap, .sav-wizard-shell, .sav-pro-license-onboarding, .ui-wrap, .ui-account-shell, .ui-profile-security, .ui-native-2fa-challenge, .ui-native-passkey-login-wrap, .sav-pro-session-warning-dialog, .hfc-manager, .hfc-form-wrap, .hfc-admin-wrap, .hmdia-support-portal, .hmdia-support-admin, .hmdia-vsl-wrap, .hmdia-vsl-drawer) :is(.sav-admin-select-trigger .dashicons, .ui-enhanced-select-chevron, .sav-account-icon-chevron, .hfc-select-trigger .dashicons, .hfc-phone-country > i, .hfc-enhanced-select-trigger > i) {
+      transition:none!important;
+    }
+  }
+}

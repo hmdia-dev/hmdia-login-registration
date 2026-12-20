@@ -1,0 +1,21 @@
+/* Combined authentication navigation; the configured forms retain their own designs. */
+@layer hmdia-form-state, hmdia-form-important, hmdia-form-normal, hmdia-form-foundation;
+@layer hmdia-form-state {
+.hmdia-auth-tabs .ui-account-prompt,.hmdia-auth-tabs .hmdia-auth-tabs__panel[hidden],.hmdia-auth-tabs .hmdia-auth-tabs__navigation[hidden]{display:none!important}
+}
+@layer hmdia-form-important {
+.hmdia-auth-tabs{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:28px auto!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;box-sizing:border-box!important;color:var(--ui-text,#111827)!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif!important}
+.hmdia-auth-tabs .hmdia-auth-tabs__navigation{display:flex!important;align-items:stretch!important;justify-content:center!important;gap:4px!important;width:max-content!important;max-width:min(100%,var(--ui-max,460px))!important;min-height:52px!important;margin:0 auto 15px!important;padding:5px!important;border:1px solid var(--ui-border,#dbe4ff)!important;border-radius:999px!important;background:var(--ui-bg,#fff)!important;box-shadow:none!important;box-sizing:border-box!important}
+.hmdia-auth-tabs .hmdia-auth-tabs__tab{display:inline-flex!important;flex:0 1 auto!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-width:0!important;min-height:44px!important;width:auto!important;height:auto!important;margin:0!important;padding:12px 24px!important;-webkit-appearance:none!important;appearance:none!important;border:1px solid transparent!important;border-radius:999px!important;background:transparent!important;background-image:none!important;color:var(--ui-text,#111827)!important;box-shadow:none!important;font-family:inherit!important;font-size:15px!important;font-weight:600!important;line-height:1.3!important;letter-spacing:normal!important;text-transform:none!important;text-decoration:none!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;cursor:pointer!important;box-sizing:border-box!important}
+.hmdia-auth-tabs .hmdia-auth-tabs__tab:hover{background:color-mix(in srgb,var(--ui-primary,#4f46e5) 8%,var(--ui-bg,#fff))!important;color:var(--ui-text,#111827)!important}
+.hmdia-auth-tabs .hmdia-auth-tabs__tab[aria-selected="true"]{background:var(--ui-button-bg,var(--ui-primary,#4f46e5))!important;color:var(--ui-button-text,#fff)!important}
+.hmdia-auth-tabs .hmdia-auth-tabs__tab:focus-visible{outline:2px solid var(--ui-primary,#4f46e5)!important;outline-offset:2px!important}
+.hmdia-auth-tabs .hmdia-auth-tabs__tab span{display:block!important;margin:0!important;padding:0!important;color:inherit!important;font:inherit!important;line-height:inherit!important}
+.hmdia-auth-tabs .hmdia-auth-tabs__panel{display:block!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;box-sizing:border-box!important}
+.hmdia-auth-tabs .hmdia-auth-tabs__panel>.ui-wrap{margin-top:0!important;margin-bottom:0!important}
+.hmdia-auth-tabs:not([data-hmdia-auth-ready]) .hmdia-auth-tabs__panel+.hmdia-auth-tabs__panel{margin-top:24px!important}
+.ui-woo-popup .hmdia-auth-tabs{margin:0 auto!important}
+@media(max-width:700px){.ui-woo-popup[data-hmdia-popup-form-mode="tabs"][data-ui-popup-locked="0"] .ui-woo-popup-body{margin-top:48px!important;max-height:calc(100vh - 72px)!important}}
+@media(max-width:480px){.hmdia-auth-tabs .hmdia-auth-tabs__tab{font-size:14px!important}.hmdia-auth-tabs .hmdia-auth-tabs__navigation{margin-bottom:15px!important}}
+@media(forced-colors:active){.hmdia-auth-tabs .hmdia-auth-tabs__tab[aria-selected="true"]{outline:2px solid Highlight!important;outline-offset:-3px!important}}
+}

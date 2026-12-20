@@ -1,0 +1,46 @@
+<wpml-config>
+  <admin-texts>
+    <key name="hmdia_registration_settings">
+      <key name="auth_login_tab_label" />
+      <key name="auth_registration_tab_label" />
+      <key name="woo_popup_button_label" />
+      <key name="protected_page_message" />
+      <key name="reg_title" />
+      <key name="reg_subtitle" />
+      <key name="reg_button" />
+      <key name="reg_placeholder_username" />
+      <key name="reg_placeholder_first_name" />
+      <key name="reg_placeholder_last_name" />
+      <key name="reg_placeholder_phone" />
+      <key name="reg_placeholder_email" />
+      <key name="reg_placeholder_password" />
+      <key name="reg_placeholder_password_confirm" />
+      <key name="reg_login_prompt_text" />
+      <key name="reg_login_prompt_link_text" />
+      <key name="reg_terms_text" />
+      <key name="reg_terms_link_text" />
+      <key name="login_title" />
+      <key name="login_subtitle" />
+      <key name="login_button" />
+      <key name="login_placeholder_email" />
+      <key name="login_placeholder_username" />
+      <key name="login_placeholder_username_email" />
+      <key name="login_placeholder_phone" />
+      <key name="login_placeholder_password" />
+      <key name="login_register_prompt_text" />
+      <key name="login_register_prompt_link_text" />
+      <key name="login_lost_password_text" />
+      <key name="login_alternate_methods_label" />
+      <key name="account_title" />
+      <key name="account_subtitle" />
+      <key name="account_profile_label" />
+      <key name="account_password_label" />
+      <key name="account_security_label" />
+      <key name="account_sessions_label" />
+      <key name="account_logout_label" />
+      <key name="account_update_profile_label" />
+      <key name="account_change_password_label" />
+      <key name="account_add_passkey_label" />
+    </key>
+  </admin-texts>
+</wpml-config>

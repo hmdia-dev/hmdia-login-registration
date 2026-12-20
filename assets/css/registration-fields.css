@@ -1,0 +1,484 @@
+/* v1.9.122 — registration custom fields + international phone field. */
+.ui-phone-field{position:relative;min-width:0}
+.ui-phone-control{position:relative;display:flex;min-width:0;width:100%}
+.ui-phone-country{appearance:none;display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:104px;max-width:132px;padding:0 11px;border-style:solid!important;border-color:var(--ui-field-border)!important;border-width:var(--ui-field-border-top) 0 var(--ui-field-border-bottom) var(--ui-field-border-left)!important;border-radius:var(--ui-field-radius-tl) 0 0 var(--ui-field-radius-bl)!important;background:var(--ui-field-bg)!important;color:var(--ui-field-text)!important;font-size:var(--ui-field-size)!important;font-weight:650;line-height:1;cursor:pointer;box-shadow:none!important;outline:none!important}
+.ui-phone-country:focus-visible{position:relative;z-index:2;box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-primary) 16%,transparent)!important}
+.ui-phone-country b{font-size:21px;line-height:1;font-weight:400}
+.ui-phone-country>span{white-space:nowrap}
+.ui-phone-country i{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:auto;opacity:.65}
+.ui-wrap:not(.ui-contact) .ui-field-front.ui-phone-field .ui-phone-control>input[data-ui-phone-local]{min-width:0;border-left-width:var(--ui-field-border-left)!important;border-radius:0 var(--ui-field-radius-tr) var(--ui-field-radius-br) 0!important}
+.ui-wrap:not(.ui-contact):dir(rtl) .ui-phone-country{border-width:var(--ui-field-border-top) var(--ui-field-border-right) var(--ui-field-border-bottom) 0!important;border-radius:0 var(--ui-field-radius-tr) var(--ui-field-radius-br) 0!important}
+.ui-wrap:not(.ui-contact):dir(rtl) .ui-field-front.ui-phone-field .ui-phone-control>input[data-ui-phone-local]{border-radius:var(--ui-field-radius-tl) 0 0 var(--ui-field-radius-bl)!important}
+.ui-phone-menu{position:absolute;z-index:80;top:calc(100% + 7px);left:0;width:min(390px,100%);max-height:320px;overflow:hidden;border:1px solid var(--ui-border,#dbe4ff);border-radius:12px;background:#fff;color:#111827;box-shadow:0 18px 45px rgba(15,23,42,.16)}
+.ui-phone-menu[hidden]{display:none!important}
+.ui-phone-search-wrap{display:flex;align-items:center;gap:8px;padding:9px;border-bottom:1px solid #dbe4ff;background:#fff}
+.ui-phone-search-wrap .dashicons{width:18px;height:18px;font-size:18px;color:#64748b}
+.ui-phone-search{min-height:38px!important;height:38px!important;padding:7px 9px!important;border:1px solid #d8dee8!important;border-radius:8px!important;background:#fff!important;color:#111827!important;font-size:14px!important;box-shadow:none!important}
+.ui-phone-search:focus{border-color:var(--ui-primary)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--ui-primary) 12%,transparent)!important}
+.ui-phone-options{max-height:264px;overflow:auto;padding:5px}
+.ui-phone-option{appearance:none;width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 10px;border:0!important;border-radius:8px;background:#fff!important;color:#111827!important;text-align:left;font:inherit!important;font-size:14px!important;line-height:1.25;cursor:pointer;box-shadow:none!important}
+.ui-phone-option:hover,.ui-phone-option:focus-visible{background:#f3f5ff!important;outline:none}
+.ui-phone-option.is-selected{background:#eef0ff!important;color:#3730a3!important;font-weight:650!important}
+.ui-phone-option-flag{font-size:20px;line-height:1}.ui-phone-option-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ui-phone-option-dial{color:#64748b;font-variant-numeric:tabular-nums}
+
+/* New controls inherit the Forms designer field values exactly like the core inputs. */
+.ui-field-front select,.ui-field-front textarea{width:100%;border-style:solid!important;border-color:var(--ui-field-border)!important;border-width:var(--ui-field-border-top) var(--ui-field-border-right) var(--ui-field-border-bottom) var(--ui-field-border-left)!important;border-radius:var(--ui-field-radius-tl) var(--ui-field-radius-tr) var(--ui-field-radius-br) var(--ui-field-radius-bl)!important;background:var(--ui-field-bg)!important;color:var(--ui-field-text)!important;font-size:var(--ui-field-size)!important;padding:var(--ui-field-padding-top) var(--ui-field-padding-right) var(--ui-field-padding-bottom) var(--ui-field-padding-left)!important;outline:none!important;box-shadow:none!important;transition:border .15s,box-shadow .15s;font-family:inherit!important}
+.ui-field-front select{min-height:48px}.ui-field-front textarea{min-height:96px;resize:vertical;line-height:1.45}
+.ui-field-front select:focus,.ui-field-front textarea:focus{border-color:var(--ui-primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-primary) 16%,transparent)!important}
+.ui-field-front textarea::placeholder{color:color-mix(in srgb,var(--ui-field-text) 52%,transparent)!important}
+.ui-custom-checkbox-field{display:flex;align-items:flex-start;gap:9px;margin:var(--ui-field-margin-top) var(--ui-field-margin-right) var(--ui-field-margin-bottom) var(--ui-field-margin-left);color:var(--ui-label-color,var(--ui-text));font-size:var(--ui-label-size,13px);font-weight:var(--ui-label-weight,650);line-height:1.4;cursor:pointer}
+.ui-custom-checkbox-field input{position:absolute;opacity:0;pointer-events:none}
+.ui-custom-choice-box{width:18px;height:18px;flex:0 0 18px;display:grid;place-items:center;margin-top:1px;border:1px solid var(--ui-field-border);border-radius:5px;background:var(--ui-field-bg);color:transparent;font-size:13px;line-height:1;transition:.15s}
+.ui-custom-checkbox-field input:focus-visible+.ui-custom-choice-box{box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-primary) 16%,transparent)}
+.ui-custom-checkbox-field input:checked+.ui-custom-choice-box{border-color:var(--ui-primary);background:var(--ui-primary);color:#fff}
+.ui-custom-radio-field{display:grid;gap:8px;min-width:0;margin:var(--ui-field-margin-top) var(--ui-field-margin-right) var(--ui-field-margin-bottom) var(--ui-field-margin-left);padding:0;border:0}
+.ui-custom-radio-field legend{padding:0;margin:0 0 1px;color:var(--ui-label-color,var(--ui-text));font-size:var(--ui-label-size,13px);font-weight:var(--ui-label-weight,650);line-height:1.3}
+.ui-custom-radio-field.ui-label-hidden legend{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
+.ui-custom-radio-options{display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px 12px;border-style:solid;border-color:var(--ui-field-border);border-width:var(--ui-field-border-top) var(--ui-field-border-right) var(--ui-field-border-bottom) var(--ui-field-border-left);border-radius:var(--ui-field-radius-tl) var(--ui-field-radius-tr) var(--ui-field-radius-br) var(--ui-field-radius-bl);background:var(--ui-field-bg)}
+.ui-custom-radio-options label{display:inline-flex;align-items:center;gap:7px;color:var(--ui-field-text);font-size:var(--ui-field-size);font-weight:500;cursor:pointer}
+.ui-custom-radio-options input{width:16px!important;height:16px!important;min-height:0!important;margin:0!important;padding:0!important;accent-color:var(--ui-primary);box-shadow:none!important}
+
+@media(max-width:420px){.ui-phone-country{min-width:92px;padding:0 8px}.ui-phone-country b{font-size:19px}.ui-phone-country>span{font-size:13px}.ui-phone-menu{width:calc(100vw - 64px);max-width:360px}}
+
+
+/* v1.9.124 — multi-select field styling. */
+.ui-field-front select[multiple]{min-height:112px!important;height:auto!important;padding:6px!important;line-height:1.35!important;overflow:auto}.ui-field-front select[multiple] option{padding:7px 9px;border-radius:6px}.ui-field-front select[multiple] option:checked{background:#eef2ff;color:#3730a3;font-weight:650}
+
+/* v1.9.373 — optional 2-column Registration layout rows. */
+.ui-registration-field-columns{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  align-items:start;
+  min-width:0;
+}
+.ui-registration-field-columns>*{min-width:0}
+.ui-wrap :is(form[data-ui-form="register"],form[data-ui-form="contact"],[data-ui-contact-preview-form]){
+  container: hmdia-form-fields / inline-size;
+}
+@media (max-width: 767px) {
+  .ui-wrap :is(.ui-registration-field-columns,.ui-contact-layout-two){grid-template-columns:minmax(0,1fr)}
+}
+@container hmdia-form-fields (width < 380px) {
+  .ui-wrap :is(.ui-registration-field-columns,.ui-contact-layout-two){grid-template-columns:minmax(0,1fr)}
+}
+
+.ui-wrap .ui-inline-field-error{
+  display:block;
+  color:var(--ui-contact-error-text,var(--ui-error-text,#991b1b));
+  font-size:13px;
+  font-weight:600;
+  line-height:1.4;
+  margin-top:4px;
+}
+/* form-priority:runtime */.ui-wrap :is(.ui-field-front,.ui-contact-field) :is(input,select,textarea,.ui-enhanced-select-trigger,[data-ui-file-trigger])[aria-invalid="true"]:not([data-ui-required-error]),
+.ui-wrap .ui-contact-checkbox input[aria-invalid="true"]:not([data-ui-required-error]) + i,
+.ui-wrap .ui-phone-control:has([data-ui-phone-local][aria-invalid="true"]:not([data-ui-required-error])) > :is([data-ui-phone-country],[data-ui-phone-local]){
+  --ui-field-border:var(--ui-contact-error-text,var(--ui-error-text,#991b1b));
+  --ui-contact-field-border:var(--ui-field-border);
+  border-color:var(--ui-field-border)!important;
+}
+.ui-wrap .ui-contact-radio-options:has(input[aria-invalid="true"]:not([data-ui-required-error])) input[type="radio"]{
+  outline:1px solid var(--ui-contact-error-text,var(--ui-error-text,#991b1b));
+}
+.ui-wrap .ui-terms-row > .ui-inline-field-error{grid-column:1/-1}/* form-priority:end */
+/* form-priority:only .ui-wrap :is(.ui-field-front,.ui-contact-field) input[aria-invalid="true"]{border-color:var(--ui-contact-error-text,var(--ui-error-text,#991b1b))!important} */
+
+.ui-wrap form:is([data-ui-form="register"],[data-ui-form="contact"]){
+  --ui-inline-error-color:#C62828;
+  --ui-required-border-base:var(--ui-field-border,#d1d5db);
+}
+.ui-contact form[data-ui-form="contact"]{
+  --ui-required-border-base:var(--ui-contact-field-border,#d1d5db);
+}
+@layer hmdia-form-state {
+  .ui-phone-field-formatted .ui-phone-country{
+    min-width:0!important;
+    padding-inline:8px!important;
+  }
+  .ui-phone-field-formatted .ui-phone-country > [data-ui-phone-dial]{
+    display:none!important;
+  }
+  .ui-phone-field-formatted .ui-phone-country > i{
+    margin-inline-start:0!important;
+  }
+  .ui-phone-field-formatted:dir(ltr) .ui-phone-control > [data-ui-phone-local]{
+    border-left-width:0!important;
+  }
+  .ui-phone-field-formatted:dir(rtl) .ui-phone-control > [data-ui-phone-local]{
+    border-right-width:0!important;
+  }
+  .ui-phone-field-formatted .ui-phone-control:has(> [data-ui-phone-local]:focus:not([aria-invalid="true"])) > :is([data-ui-phone-country],[data-ui-phone-local]){
+    border-color:var(--ui-contact-button-bg,var(--ui-primary,#4f46e5))!important;
+  }
+  .ui-wrap form:is([data-ui-form="register"],[data-ui-form="contact"]) :is(.ui-inline-field-error,.ui-contact-control-error,.ui-contact-multi-error,.ui-date-error){
+    color:var(--ui-inline-error-color)!important;
+    margin-top:0!important;
+  }
+  .ui-wrap form:is([data-ui-form="register"],[data-ui-form="contact"]) :is(.ui-inline-field-error,.ui-contact-control-error,.ui-contact-multi-error,.ui-date-error):not([hidden]){
+    position:relative!important;
+    padding-inline-start:1.45em!important;
+  }
+  .ui-wrap form:is([data-ui-form="register"],[data-ui-form="contact"]) :is(.ui-inline-field-error,.ui-contact-control-error,.ui-contact-multi-error,.ui-date-error):not([hidden])::before{
+    content:"";
+    position:absolute;
+    inset-inline-start:0;
+    inset-block-start:.2em;
+    width:1em;
+    height:1em;
+    background-color:var(--ui-inline-error-color);
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M10.7 2.8a1.5 1.5 0 0 1 2.6 0l10 17.5a1.5 1.5 0 0 1-1.3 2.2H2a1.5 1.5 0 0 1-1.3-2.2l10-17.5ZM10.8 8.4h2.4v6.5h-2.4V8.4Zm1.2 11a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6Z'/%3E%3C/svg%3E") center/contain no-repeat;
+  }
+  .ui-wrap form:is([data-ui-form="register"],[data-ui-form="contact"]) :is(
+    [data-ui-required-error]:invalid:not([aria-hidden="true"],[type="checkbox"],[type="radio"],.ui-date-native),
+    .ui-terms-control input[aria-invalid="true"] + .ui-terms-box,
+    .ui-contact-checkbox input[data-ui-required-error]:invalid + i,
+    [data-ui-checkbox-group]:has([data-ui-required-error]:invalid) .ui-contact-checkbox i,
+    .ui-phone-control:has(> [data-ui-phone-local][data-ui-required-error]:invalid) > :is([data-ui-phone-country],[data-contact-phone-country-native]),
+    .ui-upload-control.is-ready:has(> [data-ui-file-input][data-ui-required-error]:invalid),
+    .ui-date-native[data-ui-required-error]:invalid + .ui-date-control .ui-date-trigger,
+    .ui-enhanced-select:has(> select[data-ui-required-error]:invalid) > .ui-enhanced-select-trigger,
+    .ui-choice-scope:has(> select[data-ui-required-error]:invalid) .ui-contact-multi-trigger
+  ){
+    border-color:var(--ui-required-border-base)!important;
+  }
+}
+
+/* v1.9.374 — structured Address and secure File Upload fields. */
+.ui-custom-address-field{display:grid;gap:8px;min-width:0;margin:var(--ui-field-margin-top) var(--ui-field-margin-right) var(--ui-field-margin-bottom) var(--ui-field-margin-left);padding:0;border:0}
+.ui-custom-address-field legend{padding:0;margin:0 0 1px;color:var(--ui-label-color,var(--ui-text));font-size:var(--ui-label-size,13px);font-weight:var(--ui-label-weight,650);line-height:1.3}
+.ui-custom-address-field.ui-label-hidden legend{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
+.ui-custom-address-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}.ui-custom-address-grid .is-full{grid-column:1/-1}
+.ui-custom-address-grid input,.ui-custom-address-grid select{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+.ui-custom-file-help{display:block;margin-top:5px;color:color-mix(in srgb,var(--ui-field-text) 65%,transparent);font-size:11px;font-weight:500;line-height:1.35}
+.ui-custom-field-front input[type="file"]{height:auto!important;min-height:48px!important;padding:8px!important;line-height:1.4!important}
+@media(max-width:520px){.ui-custom-address-grid{grid-template-columns:minmax(0,1fr)}.ui-custom-address-grid .is-full{grid-column:auto}}
+.ui-registration-field-columns .ui-custom-address-grid{grid-template-columns:minmax(0,1fr)}.ui-registration-field-columns .ui-custom-address-grid .is-full{grid-column:auto}
+
+/* v1.9.376 — professional select, country, multi-select, radio and file controls. */
+.ui-enhanced-select{position:relative;width:100%;min-width:0;color:var(--ui-field-text);font-size:var(--ui-field-size)}
+.ui-enhanced-select:not(.is-ready) .ui-enhanced-select-trigger,.ui-enhanced-select:not(.is-ready) .ui-enhanced-select-menu{display:none!important}
+.ui-enhanced-select.is-ready .ui-enhanced-select-native{position:absolute!important;left:0!important;bottom:0!important;width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;pointer-events:none!important}
+.ui-enhanced-select-trigger{appearance:none;width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:var(--ui-field-padding-top) var(--ui-field-padding-right) var(--ui-field-padding-bottom) var(--ui-field-padding-left)!important;border-style:solid!important;border-color:var(--ui-field-border)!important;border-width:var(--ui-field-border-top) var(--ui-field-border-right) var(--ui-field-border-bottom) var(--ui-field-border-left)!important;border-radius:var(--ui-field-radius-tl) var(--ui-field-radius-tr) var(--ui-field-radius-br) var(--ui-field-radius-bl)!important;background:var(--ui-field-bg)!important;color:var(--ui-field-text)!important;font:inherit!important;font-size:var(--ui-field-size)!important;line-height:1.25;text-align:left;cursor:pointer;box-shadow:none!important;outline:none!important;transition:border-color .15s,box-shadow .15s,background .15s}
+.ui-enhanced-select-trigger:hover{border-color:color-mix(in srgb,var(--ui-primary) 55%,var(--ui-field-border))!important}
+.ui-enhanced-select-trigger:focus-visible,.ui-enhanced-select.is-open .ui-enhanced-select-trigger{border-color:var(--ui-primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-primary) 16%,transparent)!important}
+.ui-enhanced-select-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ui-enhanced-select-value.is-placeholder{color:color-mix(in srgb,var(--ui-field-text) 65%,transparent)}
+.ui-enhanced-select-chevron{width:8px;height:8px;flex:0 0 8px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7;transition:transform .15s}.ui-enhanced-select.is-open .ui-enhanced-select-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+.ui-enhanced-select-menu{position:absolute;z-index:95;top:calc(100% + 7px);left:0;width:100%;min-width:220px;max-height:320px;overflow:hidden;border:1px solid color-mix(in srgb,var(--ui-field-border) 88%,var(--ui-primary));border-radius:12px;background:var(--ui-field-bg);color:var(--ui-field-text);box-shadow:0 18px 45px rgba(15,23,42,.18)}
+.ui-enhanced-select-menu[hidden]{display:none!important}.ui-enhanced-select-options{max-height:300px;overflow:auto;padding:6px;overscroll-behavior:contain}.ui-enhanced-select.is-country .ui-enhanced-select-options{max-height:250px}
+.ui-enhanced-select-search{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid color-mix(in srgb,var(--ui-field-border) 80%,transparent);background:var(--ui-field-bg)}
+.ui-enhanced-select-search .dashicons{width:18px;height:18px;font-size:18px;color:color-mix(in srgb,var(--ui-field-text) 55%,transparent)}
+.ui-enhanced-select-search input{width:100%!important;min-height:38px!important;height:38px!important;margin:0!important;padding:7px 9px!important;border:1px solid var(--ui-field-border)!important;border-radius:8px!important;background:var(--ui-field-bg)!important;color:var(--ui-field-text)!important;font-size:14px!important;box-shadow:none!important;outline:none!important}
+.ui-enhanced-select-search input:focus{border-color:var(--ui-primary)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--ui-primary) 12%,transparent)!important}
+.ui-enhanced-select-option{appearance:none;width:100%;display:flex;align-items:center;gap:9px;padding:9px 10px;border:0!important;border-radius:8px;background:transparent!important;color:var(--ui-field-text)!important;text-align:left;font:inherit!important;font-size:14px!important;line-height:1.3;cursor:pointer;box-shadow:none!important;outline:none!important}
+.ui-enhanced-select-option:hover,.ui-enhanced-select-option:focus-visible{background:color-mix(in srgb,var(--ui-primary) 8%,var(--ui-field-bg))!important}.ui-enhanced-select-option.is-selected{background:color-mix(in srgb,var(--ui-primary) 12%,var(--ui-field-bg))!important;color:var(--ui-primary)!important;font-weight:650!important}
+.ui-enhanced-select-check{width:18px;height:18px;flex:0 0 18px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--ui-field-border) 80%,var(--ui-field-text));border-radius:5px;color:transparent;font-size:12px;line-height:1}.ui-enhanced-select-option.is-selected .ui-enhanced-select-check{border-color:var(--ui-primary);background:var(--ui-primary);color:#fff}.ui-enhanced-select-flag{font-size:20px;line-height:1}.ui-enhanced-select-option-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui-custom-radio-options{padding:2px 0!important;border:0!important;border-radius:0!important;background:transparent!important}
+.ui-upload-control{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:7px 9px;border-style:solid;border-color:var(--ui-field-border);border-width:var(--ui-field-border-top) var(--ui-field-border-right) var(--ui-field-border-bottom) var(--ui-field-border-left);border-radius:var(--ui-field-radius-tl) var(--ui-field-radius-tr) var(--ui-field-radius-br) var(--ui-field-radius-bl);background:var(--ui-field-bg);color:var(--ui-field-text);transition:border-color .15s,box-shadow .15s}
+.ui-upload-control:focus-within{border-color:var(--ui-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-primary) 16%,transparent)}
+.ui-upload-control:not(.is-ready) .ui-upload-button,.ui-upload-control:not(.is-ready) .ui-upload-name{display:none!important}.ui-upload-control:not(.is-ready){padding:0;border:0;background:transparent}.ui-upload-control:not(.is-ready) .ui-upload-native{position:static!important;width:100%!important;height:auto!important;min-height:48px!important;opacity:1!important;clip:auto!important;white-space:normal!important;padding:8px!important;border-style:solid!important;border-color:var(--ui-field-border)!important;border-width:var(--ui-field-border-top) var(--ui-field-border-right) var(--ui-field-border-bottom) var(--ui-field-border-left)!important}
+.ui-upload-control.is-ready .ui-upload-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;opacity:0!important;margin:0!important;padding:0!important;border:0!important}
+.ui-upload-button{appearance:none;flex:0 0 auto;min-height:34px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:7px 11px!important;border:1px solid color-mix(in srgb,var(--ui-primary) 35%,var(--ui-field-border))!important;border-radius:8px!important;background:color-mix(in srgb,var(--ui-primary) 8%,var(--ui-field-bg))!important;color:var(--ui-primary)!important;font:inherit!important;font-size:13px!important;font-weight:650!important;line-height:1.1;cursor:pointer;box-shadow:none!important;transition:background .15s,border-color .15s}
+.ui-upload-button:hover{background:color-mix(in srgb,var(--ui-primary) 14%,var(--ui-field-bg))!important;border-color:var(--ui-primary)!important}.ui-upload-button:focus-visible{outline:2px solid var(--ui-primary)!important;outline-offset:2px}.ui-upload-icon{font-size:17px;font-weight:700;line-height:1}.ui-upload-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:color-mix(in srgb,var(--ui-field-text) 62%,transparent);font-size:13px}.ui-upload-control.has-file .ui-upload-name{color:var(--ui-field-text);font-weight:550}
+.ui-custom-file-help{margin-top:6px!important}
+.ui-address-country{min-width:0}.ui-address-country .ui-enhanced-select{height:100%}.ui-address-country .ui-enhanced-select-trigger{height:100%;min-height:48px}
+@media(max-width:520px){.ui-enhanced-select-menu{min-width:100%}.ui-upload-control{align-items:flex-start;flex-direction:column}.ui-upload-name{max-width:100%}}
+
+/* v1.9.377 — cleaner radios and reliable full-width country/phone search. */
+.ui-custom-radio-options{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  gap:10px 20px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.ui-custom-radio-options label{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:9px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--ui-field-text)!important;
+  font-size:var(--ui-field-size)!important;
+  font-weight:500!important;
+  line-height:1.35!important;
+  cursor:pointer!important;
+}
+.ui-custom-radio-options input[type="radio"]{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  display:grid!important;
+  place-content:center!important;
+  width:18px!important;
+  height:18px!important;
+  min-width:18px!important;
+  min-height:18px!important;
+  flex:0 0 18px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1.5px solid color-mix(in srgb,var(--ui-field-border) 75%,var(--ui-field-text))!important;
+  border-radius:50%!important;
+  background:var(--ui-field-bg)!important;
+  box-shadow:none!important;
+  outline:none!important;
+  cursor:pointer!important;
+  transition:border-color .15s,box-shadow .15s,background .15s!important;
+}
+.ui-custom-radio-options input[type="radio"]::before{
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--ui-primary);
+  transform:scale(0);
+  transition:transform .12s ease-in-out;
+}
+.ui-custom-radio-options input[type="radio"]:checked{
+  border-color:var(--ui-primary)!important;
+}
+.ui-custom-radio-options input[type="radio"]:checked::before{
+  transform:scale(1);
+}
+.ui-custom-radio-options input[type="radio"]:focus-visible{
+  border-color:var(--ui-primary)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-primary) 16%,transparent)!important;
+}
+
+/* Search bars should consume the full dropdown width. Hide decorative icons so
+   the actual input never becomes narrower than the menu content area. */
+.ui-enhanced-select-search,
+.ui-phone-search-wrap{
+  display:block!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding:9px!important;
+}
+.ui-enhanced-select-search .dashicons,
+.ui-phone-search-wrap .dashicons{
+  display:none!important;
+}
+.ui-enhanced-select-search input,
+.ui-phone-search{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+}
+.ui-enhanced-select-option[hidden],
+.ui-phone-option[hidden]{
+  display:none!important;
+}
+.ui-custom-radio-options input[type="radio"]:checked{
+  background:radial-gradient(circle,var(--ui-primary) 0 4px,var(--ui-field-bg) 4.5px)!important;
+}
+
+/* Custom registration choices share the assigned template's choice controls. */
+.ui-wrap:not(.ui-contact) .ui-custom-checkbox-field,
+.ui-wrap:not(.ui-contact) .ui-custom-radio-field{
+  margin:var(--ui-choice-margin-top,0px) var(--ui-choice-margin-right,0px) var(--ui-choice-margin-bottom,0px) var(--ui-choice-margin-left,0px)!important;
+}
+.ui-wrap:not(.ui-contact) .ui-custom-checkbox-field,
+.ui-wrap:not(.ui-contact) .ui-custom-checkbox-field>span:not(.ui-custom-choice-box),
+.ui-wrap:not(.ui-contact) .ui-custom-radio-options label,
+.ui-wrap:not(.ui-contact) .ui-custom-radio-options label>span{
+  color:var(--ui-choice-text-color,#000000)!important;
+  font-size:var(--ui-choice-text-size,14px)!important;
+}
+.ui-wrap:not(.ui-contact) .ui-custom-choice-box{
+  flex-basis:var(--ui-choice-box-size,15px)!important;
+  width:var(--ui-choice-box-size,15px)!important;
+  height:var(--ui-choice-box-size,15px)!important;
+  min-width:var(--ui-choice-box-size,15px)!important;
+  min-height:var(--ui-choice-box-size,15px)!important;
+  border-width:var(--ui-choice-box-border-width,1px)!important;
+  border-color:var(--ui-choice-box-border,#b7bfc9)!important;
+  border-radius:var(--ui-choice-box-radius,3px)!important;
+  background:var(--ui-choice-box-bg,#ffffff)!important;
+  font-size:calc(var(--ui-choice-box-size,15px) * .75)!important;
+  color:transparent!important;
+}
+.ui-wrap:not(.ui-contact) .ui-custom-checkbox-field input:checked+.ui-custom-choice-box{
+  border-color:var(--ui-choice-box-checked,var(--ui-primary,#4f46e5))!important;
+  background:var(--ui-choice-box-checked,var(--ui-primary,#4f46e5))!important;
+  color:var(--ui-choice-check,#ffffff)!important;
+}
+.ui-wrap:not(.ui-contact) .ui-custom-radio-options input[type="radio"]{
+  width:var(--ui-choice-box-size,15px)!important;
+  height:var(--ui-choice-box-size,15px)!important;
+  min-width:var(--ui-choice-box-size,15px)!important;
+  min-height:var(--ui-choice-box-size,15px)!important;
+  flex-basis:var(--ui-choice-box-size,15px)!important;
+  border-width:var(--ui-choice-box-border-width,1px)!important;
+  border-color:var(--ui-choice-box-border,#b7bfc9)!important;
+  background:var(--ui-choice-box-bg,#ffffff)!important;
+}
+.ui-wrap:not(.ui-contact) .ui-custom-radio-options input[type="radio"]::before{
+  width:calc(var(--ui-choice-box-size,15px) * .45);
+  height:calc(var(--ui-choice-box-size,15px) * .45);
+  background:var(--ui-choice-check,#ffffff);
+}
+.ui-wrap:not(.ui-contact) .ui-custom-radio-options input[type="radio"]:checked{
+  border-color:var(--ui-choice-box-checked,var(--ui-primary,#4f46e5))!important;
+  background:radial-gradient(circle,var(--ui-choice-check,#ffffff) 0 calc(var(--ui-choice-box-size,15px) * .22),var(--ui-choice-box-checked,var(--ui-primary,#4f46e5)) calc(var(--ui-choice-box-size,15px) * .22 + .5px))!important;
+}
+
+/* Registration choice fields reuse the Contact control surface with their own
+   assigned template values. Keep this adapter on the field, not the form. */
+.ui-field-front.ui-choice-scope{
+  --ui-contact-field-bg:var(--ui-field-bg,#fff);
+  --ui-contact-field-text:var(--ui-field-text,#111827);
+  --ui-contact-field-size:var(--ui-field-size,15px);
+  --ui-contact-field-weight:var(--ui-field-weight,400);
+  --ui-contact-field-border:var(--ui-field-border,#d1d5db);
+  --ui-contact-field-border-style:var(--ui-field-border-style,solid);
+  --ui-contact-field-border-width:var(--ui-field-border-top,1px);
+  --ui-contact-field-border-top:var(--ui-field-border-top,1px);
+  --ui-contact-field-border-right:var(--ui-field-border-right,1px);
+  --ui-contact-field-border-bottom:var(--ui-field-border-bottom,1px);
+  --ui-contact-field-border-left:var(--ui-field-border-left,1px);
+  --ui-contact-field-radius:var(--ui-field-radius-tl,9px);
+  --ui-contact-field-radius-top-left:var(--ui-field-radius-tl,9px);
+  --ui-contact-field-radius-top-right:var(--ui-field-radius-tr,9px);
+  --ui-contact-field-radius-bottom-right:var(--ui-field-radius-br,9px);
+  --ui-contact-field-radius-bottom-left:var(--ui-field-radius-bl,9px);
+  --ui-contact-field-padding-top:var(--ui-field-padding-top,10px);
+  --ui-contact-field-padding-right:var(--ui-field-padding-right,12px);
+  --ui-contact-field-padding-bottom:var(--ui-field-padding-bottom,10px);
+  --ui-contact-field-padding-left:var(--ui-field-padding-left,12px);
+  --ui-contact-field-margin-top:var(--ui-field-margin-top,0);
+  --ui-contact-field-margin-right:var(--ui-field-margin-right,0);
+  --ui-contact-field-margin-bottom:var(--ui-field-margin-bottom,0);
+  --ui-contact-field-margin-left:var(--ui-field-margin-left,0);
+  --ui-contact-label-color:var(--ui-label-color,#1f2937);
+  --ui-contact-label-size:var(--ui-label-size,13px);
+  --ui-contact-label-weight:var(--ui-label-weight,600);
+  --ui-contact-label-margin-top:var(--ui-label-margin-top,0);
+  --ui-contact-label-margin-right:var(--ui-label-margin-right,0);
+  --ui-contact-label-margin-bottom:var(--ui-label-margin-bottom,0);
+  --ui-contact-label-margin-left:var(--ui-label-margin-left,0);
+  --ui-contact-required-color:var(--ui-required-marker-color,#dc2626);
+  --ui-contact-button-bg:var(--ui-primary,#4f46e5);
+  --ui-contact-muted:var(--ui-muted,#64748b);
+  --ui-contact-error-text:var(--ui-error-text,#991b1b);
+  --ui-contact-error-border:var(--ui-error-border,#dc2626);
+  --ui-contact-choice-text-color:var(--ui-choice-text-color,var(--ui-field-text,#111827));
+  --ui-contact-choice-text-size:var(--ui-choice-text-size,var(--ui-field-size,15px));
+  --ui-contact-choice-link-color:var(--ui-choice-link-color,var(--ui-primary,#4f46e5));
+  --ui-contact-choice-box-size:var(--ui-choice-box-size,18px);
+  --ui-contact-choice-box-bg:var(--ui-choice-box-bg,#fff);
+  --ui-contact-choice-box-border-width:var(--ui-choice-box-border-width,1px);
+  --ui-contact-choice-box-border:var(--ui-choice-box-border,var(--ui-field-border,#d1d5db));
+  --ui-contact-choice-box-radius:var(--ui-choice-box-radius,5px);
+  --ui-contact-choice-box-checked:var(--ui-choice-box-checked,var(--ui-primary,#4f46e5));
+  --ui-contact-choice-check:var(--ui-choice-check,#fff);
+  --ui-contact-choice-margin-top:var(--ui-choice-margin-top,0);
+  --ui-contact-choice-margin-right:var(--ui-choice-margin-right,0);
+  --ui-contact-choice-margin-bottom:var(--ui-choice-margin-bottom,0);
+  --ui-contact-choice-margin-left:var(--ui-choice-margin-left,0);
+  position:relative!important;
+  display:block!important;
+  min-width:0!important;
+  margin:var(--ui-field-margin-top,0) var(--ui-field-margin-right,0) var(--ui-field-margin-bottom,0) var(--ui-field-margin-left,0)!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.ui-field-front.ui-choice-scope>span:first-child,
+.ui-field-front.ui-choice-scope>legend{
+  display:block!important;
+  width:100%!important;
+  margin:var(--ui-label-margin-top,0) var(--ui-label-margin-right,0) var(--ui-label-margin-bottom,0) var(--ui-label-margin-left,0)!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--ui-label-color,#1f2937)!important;
+  font-family:inherit!important;
+  font-size:var(--ui-label-size,13px)!important;
+  font-weight:var(--ui-label-weight,600)!important;
+  line-height:1.35!important;
+  text-align:start!important;
+  float:none!important;
+}
+.ui-field-front.ui-choice-scope>span:first-child>i,
+.ui-field-front.ui-choice-scope>legend>i{
+  margin-inline-start:3px!important;
+  color:var(--ui-required-marker-color,#dc2626)!important;
+  font-style:normal!important;
+  font-weight:800!important;
+}
+.ui-field-front.ui-choice-scope.ui-label-hidden>span:first-child,
+.ui-field-front.ui-choice-scope.ui-label-hidden>legend{
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  margin:-1px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;
+  clip-path:inset(50%)!important;
+  white-space:nowrap!important;
+}
+.ui-field-front.ui-choice-scope>.ui-contact-radio-options{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:8px!important;
+  min-width:0!important;
+  margin:7px 0 0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.ui-field-front.ui-choice-scope[data-ui-options-layout="horizontal"]>.ui-contact-radio-options{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:flex-start!important;
+  gap:8px 20px!important;
+}
+.ui-registration-checkbox-field.ui-choice-scope>.ui-contact-checkbox{
+  display:flex!important;
+  width:100%!important;
+  margin-top:7px!important;
+}
+.ui-registration-checkbox-field.ui-choice-scope[data-ui-options-layout="horizontal"]>.ui-contact-checkbox{
+  display:inline-flex!important;
+  width:auto!important;
+}
+.ui-field-front.ui-choice-scope>.ui-contact-checkbox-options{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:8px!important;
+  min-width:0!important;
+  margin:7px 0 0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.ui-field-front.ui-choice-scope[data-ui-options-layout="horizontal"]>.ui-contact-checkbox-options{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:flex-start!important;
+  gap:8px 20px!important;
+}
+.hmdia-reg-visual-block {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--hmdia-reg-block-size);
+  margin: 0;
+}
+
+.hmdia-reg-visual-separator {
+  background-color: var(--hmdia-reg-block-color, var(--ui-field-border, #dbe4ff));
+}

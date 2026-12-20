@@ -1,0 +1,8 @@
+Phone numbering plans derived from Google libphonenumber v9.0.44.
+Copyright (C) 2009 The Libphonenumber Authors.
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+Source: https://github.com/google/libphonenumber/blob/v9.0.44/resources/PhoneNumberMetadata.xml
+The plugin's tools/build-phone-metadata.py extracts regional calling codes,
+national number limits, prefixes, validation patterns, display formats and example numbers
+into regions.json. The form plugin uses this data locally when displaying or validating phone numbers.

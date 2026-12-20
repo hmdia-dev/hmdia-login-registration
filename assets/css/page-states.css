@@ -1,0 +1,26 @@
+/* Only loaded on WordPress > Pages. Leave native titles and other states alone. */
+.sav-page-state {
+  display: inline-block;
+}
+.sav-page-state-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 4px;
+  vertical-align: -3px;
+  scale: 1;
+  transform-origin: center;
+  transition: scale .2s ease;
+}
+.wp-list-table tr:hover .sav-page-state-icon,
+.wp-list-table tr:focus-within .sav-page-state-icon {
+  scale: 1.08;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wp-list-table .sav-page-state-icon,
+  .wp-list-table tr:hover .sav-page-state-icon,
+  .wp-list-table tr:focus-within .sav-page-state-icon {
+    scale: 1;
+    transition: none;
+  }
+}
