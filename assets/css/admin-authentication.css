@@ -61,19 +61,117 @@
   background:transparent!important;
   box-shadow:none!important;
 }
-.sav-admin-wrap .sav-password-code-settings-card .sav-code-delivery-settings-group>.sav-otp-settings>h3{
-  margin:0 0 20px!important;
+/* Reuse the authentication disclosure controls in Setup and email design. */
+.sav-admin-wrap .sav-settings-fold{
+  min-width:0;
+  padding:16px 20px;
+  background:#fff;
+  border:1px solid #dbe4ff;
+  border-radius:12px;
+  box-sizing:border-box;
 }
-.sav-admin-wrap .sav-verification-limits-head{
-  display:flex;
-  flex-wrap:wrap;
+.sav-admin-wrap .sav-role-fold{padding-block:20px}
+.sav-admin-wrap .sav-email-edit-pane>.sav-email-component-fold{margin-top:20px}
+.sav-admin-wrap .sav-email-edit-pane>.sav-email-component-fold+.sav-email-component-fold{margin-top:12px}
+.sav-admin-wrap .sav-email-component-fold .sav-email-box-pair{margin-top:14px}
+.sav-admin-wrap .sav-email-component-fold [data-sav-color-summary]::before{
+  content:"";
+  display:inline-block;
+  width:16px;
+  height:16px;
+  margin-inline-end:7px;
+  vertical-align:middle;
+  border-radius:5px;
+  border:1px solid #dbe4ff;
+  background:var(--sav-component-color);
+}
+@media(max-width:600px){
+  .sav-admin-wrap .sav-settings-fold{padding:14px}
+}
+/* The section title is the toggle. Keep the adjacent help button independently focusable. */
+.sav-admin-wrap .sav-settings-fold>h3.sav-auth-fold-heading,
+.sav-admin-wrap .sav-password-code-settings-card .sav-password-code-subgroup>h3.sav-auth-fold-heading{
+  position:relative;
+  display:grid!important;
+  grid-template-columns:auto auto minmax(0,1fr) auto;
+  grid-template-areas:"title help summary arrow";
   align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  margin-bottom:20px;
-}
-.sav-admin-wrap .sav-verification-limits-head>h3{
+  column-gap:8px;
+  width:100%;
+  min-height:26px;
   margin:0!important;
+}
+.sav-admin-wrap .sav-auth-fold-heading>.sav-auth-fold-trigger{
+  grid-area:title;
+  position:static;
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+  font:inherit;
+  color:inherit;
+  text-align:start;
+  cursor:pointer;
+}
+.sav-admin-wrap .sav-auth-fold-trigger::after{
+  content:"";
+  position:absolute;
+  inset:-6px 0;
+  z-index:1;
+  border-radius:5px;
+}
+.sav-admin-wrap .sav-auth-fold-trigger:focus-visible::after{
+  outline:2px solid #4f46e5;
+  outline-offset:3px;
+}
+.sav-admin-wrap .sav-auth-fold-heading>.sav-option-help{
+  grid-area:help;
+  justify-self:start;
+  position:relative;
+  z-index:2;
+  margin:0;
+}
+.sav-admin-wrap .sav-auth-fold-heading>.sav-auth-fold-summary{
+  grid-area:summary;
+  min-width:0;
+  text-align:end;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+  color:#475569;
+}
+.sav-admin-wrap .sav-auth-fold-heading>.dashicons-arrow-down-alt2{
+  grid-area:arrow;
+  color:#4f46e5;
+  pointer-events:none;
+}
+.sav-admin-wrap .sav-auth-fold-trigger[aria-expanded="true"]~.dashicons-arrow-down-alt2{
+  transform:rotate(180deg);
+}
+.sav-admin-wrap .sav-auth-fold-body{margin-top:20px}
+.sav-admin-wrap .sav-auth-fold-body[hidden],
+.sav-admin-wrap .sav-auth-fold-summary[hidden]{display:none!important}
+.sav-admin-wrap .sav-auth-fold-actions{display:flex;justify-content:flex-end;margin-top:16px}
+.sav-admin-wrap .sav-admin-bar-card .sav-dashboard-restriction-description{
+  margin:0 0 16px;
+  color:#475569;
+  font-size:13px;
+  line-height:1.5;
+}
+@media(max-width:782px){
+  .sav-admin-wrap .sav-settings-fold>h3.sav-auth-fold-heading,
+  .sav-admin-wrap .sav-password-code-settings-card .sav-password-code-subgroup>h3.sav-auth-fold-heading{
+    grid-template-columns:auto 1fr auto;
+    grid-template-areas:"title help arrow" "summary summary summary";
+  }
+  .sav-admin-wrap .sav-auth-fold-heading>.sav-auth-fold-summary{
+    margin-top:6px;
+    text-align:start;
+    font-size:12px;
+  }
 }
 .sav-admin-wrap [data-sav-verification-limits] .sav-grid{
   align-items:end;

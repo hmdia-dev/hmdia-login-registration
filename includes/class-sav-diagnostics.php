@@ -99,6 +99,141 @@ final class HMDIA_Registration_Diagnostics {
         return wp_hash( $host . ':' . $port . $path . '?' . ( $login['query'] ?? '' ) );
     }
 
+    /**
+     * Detect known provider policies or enrollment only on the settings screen.
+     * These signals are advisory. They never determine whether login is allowed.
+     */
+    public static function external_2fa() {
+        static $results = array();
+        $empty = array( 'key' => '', 'names' => '' );
+        if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
+            return $empty;
+        }
+        $site = get_current_blog_id();
+        if ( isset( $results[ $site ] ) ) {
+            return $results[ $site ];
+        }
+        $providers = array(
+            'Wordfence'        => 'wordfence_2fa',
+            'Kadence Security' => 'kadence_2fa',
+            'Sucuri'           => 'sucuri_2fa',
+            'AIOS'             => 'aios_2fa',
+        );
+        $active = array();
+        foreach ( $providers as $label => $method ) {
+            try {
+                $state = self::$method();
+                if ( $state ) {
+                    $active[ $label ] = $state;
+                }
+            } catch ( Throwable $error ) {
+                // A changed provider API must not prevent administrators accessing settings.
+                continue;
+            }
+        }
+        $results[ $site ] = $active ? array(
+            'key'   => wp_hash( $site . '|' . wp_json_encode( $active ) ),
+            'names' => implode( ', ', array_keys( $active ) ),
+        ) : $empty;
+        return $results[ $site ];
+    }
+
+    private static function wordfence_2fa() {
+        if ( ! is_callable( array( 'WordfenceLS\Controller_Settings', 'shared' ) ) || ! is_callable( array( 'WordfenceLS\Controller_Users', 'shared' ) ) ) {
+            return false;
+        }
+        $settings = \WordfenceLS\Controller_Settings::shared();
+        if ( ! $settings->is_2fa_enabled() ) {
+            return false;
+        }
+        // Wordfence retains stored enrollments even when roles are disabled.
+        $eligible = array();
+        $required = array();
+        foreach ( wp_roles()->roles as $role => $details ) {
+            if ( ! empty( $details['capabilities']['wf2fa_activate_2fa_self'] ) ) {
+                $eligible[] = $role;
+            }
+            $since = $settings->get_required_2fa_role_activation_time( $role );
+            if ( false !== $since ) {
+                $required[ $role ] = $since;
+            }
+        }
+        $enrolled = $eligible && \WordfenceLS\Controller_Users::shared()->any_2fa_active();
+        return ( $required || $enrolled ) ? array( $eligible, $required, $enrolled ) : false;
+    }
+
+    /**
+     * Some providers only expose per-account checks. Confirm a bounded sample
+     * of enrollment flags through their own methods, without listing accounts.
+     */
+    private static function enrollment_candidates( $key, $value = '' ) {
+        $args = array(
+            'fields'      => 'ID',
+            'number'      => 5,
+            'orderby'     => 'none',
+            'count_total' => false,
+            'meta_key'    => $key,
+        );
+        if ( '' !== $value ) {
+            $args['meta_value'] = $value;
+        }
+        return array_unique( array_merge( array( get_current_user_id() ), get_users( $args ) ) );
+    }
+
+    private static function kadence_2fa() {
+        if ( ! is_callable( array( 'ITSEC_Modules', 'is_active' ) ) || ! ITSEC_Modules::is_active( 'two-factor' )
+            || ! is_callable( array( 'ITSEC_Two_Factor', 'get_instance' ) ) ) {
+            return false;
+        }
+        $provider = ITSEC_Two_Factor::get_instance();
+        foreach ( self::enrollment_candidates( '_two_factor_enabled_providers' ) as $id ) {
+            if ( true === $provider->is_user_using_two_factor( $id ) ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static function aios_2fa() {
+        $provider = $GLOBALS['simba_two_factor_authentication'] ?? null;
+        if ( ! ( $provider instanceof AIO_WP_Security_Simba_Two_Factor_Authentication_Plugin ) || empty( $provider->is_tfa_integrated ) ) {
+            return false;
+        }
+        foreach ( self::enrollment_candidates( 'tfa_enable_tfa', '1' ) as $id ) {
+            if ( $provider->is_activated_for_user( $id ) && ( $provider->is_activated_by_user( $id ) || $provider->is_required_for_user( $id ) ) ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static function sucuri_2fa() {
+        if ( ! class_exists( 'SucuriScanTwoFactor' ) || ! is_callable( array( 'SucuriScanOption', 'getAllOptions' ) ) ) {
+            return false;
+        }
+        // Avoid getOption(), which can migrate and delete legacy options during a read.
+        $options = SucuriScanOption::getAllOptions();
+        $mode = $options['sucuriscan_twofactor_mode'] ?? get_option( 'sucuriscan_twofactor_mode' );
+        if ( 'all_users' === $mode ) {
+            return $mode;
+        }
+        if ( 'selected_users' !== $mode ) {
+            return false;
+        }
+        $users = $options['sucuriscan_twofactor_users'] ?? get_option( 'sucuriscan_twofactor_users' );
+        if ( ! is_array( $users ) ) {
+            return false;
+        }
+        $selected = array();
+        foreach ( $users as $id ) {
+            if ( is_numeric( $id ) && (int) $id > 0 ) {
+                $selected[ (int) $id ] = true;
+            }
+        }
+        // Only a fingerprint of the policy participates in dismissal.
+        return $selected && count( $selected ) <= 25000 ? wp_hash( wp_json_encode( array_keys( $selected ) ) ) : false;
+    }
+
     public static function checks() {
         $checks = array();
         $checks[] = array(
@@ -149,6 +284,17 @@ final class HMDIA_Registration_Diagnostics {
                 : __( 'No external login URL change detected.', 'hmdia-login-registration' ),
             'help'    => __( 'Compares the login address WordPress generates with its default address. HMDIA redirects are excluded. Server redirects and changes that apply only to visitors may be missed.', 'hmdia-login-registration' ),
         );
+        $external = self::external_2fa();
+        if ( $external['key'] ) {
+            $checks[] = array(
+                'key'     => 'external_2fa',
+                'label'   => __( 'Third-party two-factor authentication', 'hmdia-login-registration' ),
+                'status'  => 'warning',
+                /* translators: %s: security plugin names. */
+                'message' => sprintf( __( 'Review the two-factor settings in %s. Test the HMDIA login form with an affected account in a separate browser while keeping your administrator session open.', 'hmdia-login-registration' ), $external['names'] ),
+                'help'    => __( 'Some security plugins show their verification prompt only on supported login pages. This check detects known settings and a sample of enrolled accounts. It cannot confirm every sign-in requirement.', 'hmdia-login-registration' ),
+            );
+        }
         $checks[] = self::spam_protection_check();
         $checks[] = self::sms_connection_check();
         $mail_failed = (bool) get_transient( self::MAIL_FAILURE_TRANSIENT );

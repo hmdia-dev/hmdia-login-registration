@@ -1508,9 +1508,11 @@
           : 'Some HMDIA pages still need attention.';
       }
       if (authRedirectCard) {
-        authRedirectCard.hidden = hasMissingPages;
+        var toggle = authRedirectCard.querySelector('[data-sav-auth-redirect-toggle]');
+        var showLoginSwitch = loginReady || !!(toggle && toggle.defaultChecked);
+        authRedirectCard.hidden = !showLoginSwitch;
         authRedirectCard.querySelectorAll('input').forEach(function (input) {
-          input.disabled = hasMissingPages;
+          input.disabled = !showLoginSwitch;
         });
       }
       if (createMissingPagesButton) createMissingPagesButton.hidden = !hasMissingPages;
@@ -2081,6 +2083,58 @@
     var registrationVerificationWrap = document.querySelector('[data-sav-registration-verification-wrap]');
     var codeDeliverySettings = document.querySelector('[data-sav-code-delivery-settings]');
     var emailOtpSettings = document.querySelector('[data-sav-email-otp-settings]');
+    // Keep collapsed controls in the form so unsaved values and limits are still submitted.
+    document.querySelectorAll('.sav-auth-fold-trigger').forEach(function (button) {
+      var body = document.getElementById(button.getAttribute('aria-controls'));
+      var summary = button.parentNode.querySelector('.sav-auth-fold-summary');
+      if (!body || !summary) return;
+      var preset = body.querySelector('select[name="sav[password_policy_preset]"]');
+      var fields = body.querySelectorAll('input[type="number"]');
+      var format = summary.getAttribute('data-format') || '';
+      var roleRegistration = body.querySelector('[name="sav[registration_role_redirects_enabled]"]');
+      var roleLogin = body.querySelector('[name="sav[login_role_redirects_enabled]"]');
+      var background = summary.hasAttribute('data-sav-color-summary') && body.querySelector('[data-sav-color-value]');
+
+      function updateSummary() {
+        if (roleRegistration && roleLogin) {
+          var status = roleRegistration.checked
+            ? (roleLogin.checked ? 'both-on' : 'registration-only')
+            : (roleLogin.checked ? 'login-only' : 'both-off');
+          summary.textContent = summary.getAttribute('data-' + status);
+          return;
+        }
+        if (background) {
+          var color = savNormalizeHex(background.value);
+          summary.textContent = color || '—';
+          summary.style.setProperty('--sav-component-color', color || 'transparent');
+          return;
+        }
+        if (preset) {
+          var selected = preset.options[preset.selectedIndex];
+          summary.textContent = selected ? selected.textContent.trim() : '';
+          return;
+        }
+        summary.textContent = format.replace(/%(\d+)\$s/g, function (token, index) {
+          var field = fields[Number(index) - 1];
+          return field && field.value !== '' ? field.value : '—';
+        });
+      }
+
+      function expand(open) {
+        if (!open) updateSummary();
+        button.setAttribute('aria-expanded', open ? 'true' : 'false');
+        summary.hidden = open;
+        body.hidden = !open;
+      }
+
+      button.addEventListener('click', function () { expand(body.hidden); });
+      body.addEventListener('invalid', function () { expand(true); }, true);
+      body.addEventListener('input', updateSummary);
+      body.addEventListener('change', updateSummary);
+      if (button.form) button.form.addEventListener('reset', function () { setTimeout(updateSummary, 0); });
+      expand(false);
+    });
+
     var restoreLimits = document.querySelector('[data-sav-restore-verification-limits]');
     if (restoreLimits) {
       restoreLimits.addEventListener('click', function () {
@@ -3794,7 +3848,7 @@
             previewButtonText = customPasswordlessButton || 'Send Email OTP';
             passwordlessNote = prefix === 'reg'
               ? 'No password needed. We’ll send an Email OTP to verify your email and create your account.'
-              : 'No password needed. We’ll email you a one-time code to sign in.';
+              : 'No password needed. We’ll send you an Email OTP to sign in.';
           }
         }
         setPreviewText('[data-preview-button]', previewButtonText);
@@ -6384,19 +6438,13 @@
       });
     }
 
-    function savEmailPreviewShadow(data) {
-      if (!data.has('sav[email_preview_shadow]')) return 'none';
-      function value(name, min, max, fallback) {
-        var raw = data.get('sav[email_preview_shadow_' + name + ']');
-        var parsed = raw ? Number(raw) : fallback;
-        return Number.isFinite(parsed) ? Math.min(max, Math.max(min, Math.round(parsed))) : fallback;
-      }
-      var color = savNormalizeHex(data.get('sav[email_preview_shadow_color]')) || '#0f172a';
-      var x = value('x', -80, 80, 0);
-      var y = value('y', -80, 80, 12);
-      var blur = value('blur', 0, 100, 24);
-      var opacity = value('opacity', 0, 100, 10);
-      return 'drop-shadow(' + x + 'px ' + y + 'px ' + blur + 'px color-mix(in srgb,' + color + ' ' + opacity + '%,transparent))';
+    // Only the design panel's preview iframe gets the selection outline.
+    function savEmailPreviewSelection(panel) {
+      if (panel.getAttribute('data-email-source-panel') !== 'design') return '';
+      var section = panel.getAttribute('data-email-section-panel');
+      if (['logo', 'content', 'footer'].indexOf(section) < 0) return '';
+      return '.sav-email .sav-email-card.sav-' + section + '-card{' +
+        'outline:2px solid #5846ed!important;outline-offset:-2px;}';
     }
 
     function savRenderEmailPreview(panel) {
@@ -6437,7 +6485,8 @@
           if (subject) subject.textContent = result.data.subject ? 'Subject: ' + result.data.subject : '';
           var canvasStyle = '<style>' +
             'body{display:flow-root;box-sizing:border-box;padding:var(--hmdia-preview-inset,25px)!important;background:transparent!important}' +
-            '.sav-email{padding:0!important;background:transparent!important;overflow-wrap:anywhere;filter:' + savEmailPreviewShadow(data) + '}' +
+            '.sav-email{padding:0!important;background:transparent!important;overflow-wrap:anywhere}' +
+            savEmailPreviewSelection(panel) +
             '</style>';
           var previewDocument = (result.data.html || '').replace(/<\/head>/i, canvasStyle + '</head>');
           if (previewDocument) savSetStaticPreviewDocument(frame, previewDocument);
@@ -10567,3 +10616,75 @@
 
 })();
 
+
+// Confirm only an off-to-on click. Keep the real setting off until approval.
+(function () {
+  'use strict';
+  document.querySelectorAll('[data-sav-redirect-confirm]').forEach(function (panel) {
+    var card = panel.previousElementSibling;
+    var toggle = card.querySelector('[data-sav-auth-redirect-toggle], [data-wizard-redirect-toggle]');
+    if (!toggle) return;
+    var wizard = panel.closest('[data-sav-setup-wizard]');
+    var next = wizard && wizard.querySelector('[data-wizard-next]');
+    var cancel = panel.querySelector('[data-sav-redirect-cancel]');
+    var enable = panel.querySelector('[data-sav-redirect-enable]');
+    toggle.setAttribute('aria-controls', panel.id);
+    toggle.setAttribute('aria-expanded', 'false');
+
+    function closeWarning() {
+      if (panel.hidden) return;
+      panel.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      if (next) next.disabled = false;
+    }
+
+    toggle.addEventListener('click', function (event) {
+      // A native checkbox already reflects the proposed state during click.
+      if (!toggle.checked) return;
+      event.preventDefault();
+      panel.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      if (next) next.disabled = true;
+      cancel.focus();
+    });
+    cancel.addEventListener('click', function () {
+      closeWarning();
+      toggle.focus();
+    });
+    enable.addEventListener('click', function () {
+      if (panel.hidden || toggle.matches(':disabled')) return;
+      closeWarning();
+      toggle.checked = true;
+      toggle.dispatchEvent(new Event('input', { bubbles: true }));
+      toggle.dispatchEvent(new Event('change', { bubbles: true }));
+      toggle.focus();
+    });
+    panel.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        cancel.click();
+      }
+    });
+    if (wizard) {
+      wizard.addEventListener('click', function (event) {
+        if (panel.hidden) return;
+        var step = event.target.closest('[data-wizard-progress]');
+        if (step && Number(step.getAttribute('data-wizard-progress')) > 2) {
+          event.preventDefault();
+          event.stopPropagation();
+          cancel.focus();
+        } else if (event.target.closest('[data-wizard-back]') || (step && step.getAttribute('data-wizard-progress') === '1')) {
+          closeWarning();
+        }
+      }, true);
+      wizard.addEventListener('submit', function (event) {
+        if (panel.hidden) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        cancel.focus();
+      }, true);
+    }
+    if (toggle.form) toggle.form.addEventListener('reset', closeWarning);
+  });
+}());

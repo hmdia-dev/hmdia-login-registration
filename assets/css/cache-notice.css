@@ -12,6 +12,9 @@
   filter: drop-shadow(0 8px 14px rgba(15, 23, 42, .12));
   text-align: start;
 }
+.hmdia-registration-notices:has([data-hmdia-2fa-notice]:not([hidden])) {
+  grid-auto-rows: max-content;
+}
 .hmdia-registration-notices[hidden],
 .hmdia-registration-notices [hidden] {
   display: none !important;
@@ -34,7 +37,8 @@
   font: 400 13px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
   overflow-wrap: anywhere;
 }
-.hmdia-registration-cache-notice[data-hmdia-login-notice] {
+.hmdia-registration-cache-notice[data-hmdia-login-notice],
+.hmdia-registration-cache-notice[data-hmdia-2fa-notice] {
   --notice-accent: #bf0502;
   background: #fdf1f1;
 }
@@ -96,7 +100,8 @@
   opacity: .55;
   cursor: wait;
 }
-.hmdia-registration-cache-notice [data-hmdia-login-notice-guidance] {
+.hmdia-registration-cache-notice [data-hmdia-login-notice-guidance],
+.hmdia-registration-cache-notice [data-hmdia-2fa-notice-guidance] {
   align-self: flex-end;
   margin-top: auto;
   padding: 10px 0 0;
@@ -107,7 +112,8 @@
   font-weight: 700;
   text-decoration: none;
 }
-.hmdia-registration-cache-notice [data-hmdia-login-notice-guidance]:hover {
+.hmdia-registration-cache-notice [data-hmdia-login-notice-guidance]:hover,
+.hmdia-registration-cache-notice [data-hmdia-2fa-notice-guidance]:hover {
   text-decoration: underline;
 }
 .hmdia-registration-cache-notice :focus-visible {

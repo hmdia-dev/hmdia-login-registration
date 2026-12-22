@@ -918,7 +918,7 @@ final class HMDIA_Registration_Security {
             <summary><?php esc_html_e( 'Trusted proxies', 'hmdia-login-registration' ); ?></summary>
             <div class="sav-trusted-proxy-fields">
                 <label class="sav-field sav-proxy-mode-field">
-                    <span class="sav-option-label-line"><span><?php esc_html_e( 'Proxy mode', 'hmdia-login-registration' ); ?></span><?php HMDIA_Registration_Settings::render_info_help( 'trusted_proxy_mode', __( 'Proxy mode', 'hmdia-login-registration' ), array( __( 'Identify visitor IP addresses for authentication limits and Traffic & IP Security.', 'hmdia-login-registration' ), __( 'Use Cloudflare only when it connects directly to WordPress. For an additional hosting proxy, choose Custom trusted proxies.', 'hmdia-login-registration' ) ) ); ?></span>
+                    <span class="sav-option-label-line"><span><?php esc_html_e( 'Proxy mode', 'hmdia-login-registration' ); ?></span><?php HMDIA_Registration_Settings::render_info_help( 'trusted_proxy_mode', __( 'Proxy mode', 'hmdia-login-registration' ), array( __( 'Select how visitor IP addresses are detected. Use Cloudflare only when it connects directly to WordPress.', 'hmdia-login-registration' ) ) ); ?></span>
                     <select name="sav[trusted_proxy_mode]" data-sav-proxy-mode aria-controls="sav-trusted-proxy-ranges">
                         <option value="none" <?php selected( $config['mode'], 'none' ); ?>><?php esc_html_e( 'Direct connection', 'hmdia-login-registration' ); ?></option>
                         <option value="cloudflare" <?php selected( $config['mode'], 'cloudflare' ); ?>>Cloudflare</option>

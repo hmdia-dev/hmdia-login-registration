@@ -4829,7 +4829,8 @@ body:is(.toplevel_page_hmdia-registration-settings,.hmdia-registration-workspace
 /* v1.9.164 — permanent compact admin typography and control system.
    Front-end form, Account and email previews remain intentionally scoped to
    their own user-configurable design variables. */
-.sav-admin-wrap{
+.sav-admin-wrap,
+.sav-setup-wizard .sav-redirect-confirm{
   --sav-ui-font:inherit;
   --sav-ui-text-xs:10px;
   --sav-ui-text-help:11px;
@@ -4999,7 +5000,8 @@ body:is(.toplevel_page_hmdia-registration-settings,.hmdia-registration-workspace
   line-height:32px!important;
 }
 .sav-admin-wrap .button.button-primary,
-.sav-admin-wrap button.button-primary{
+.sav-admin-wrap button.button-primary,
+.sav-setup-wizard .sav-redirect-actions .button-primary{
   border-color:#4f46e5!important;
   background:#4f46e5!important;
   color:#fff!important;
@@ -5008,7 +5010,9 @@ body:is(.toplevel_page_hmdia-registration-settings,.hmdia-registration-workspace
 .sav-admin-wrap .button.button-primary:hover,
 .sav-admin-wrap .button.button-primary:focus,
 .sav-admin-wrap button.button-primary:hover,
-.sav-admin-wrap button.button-primary:focus{border-color:#4338ca!important;background:#4338ca!important;color:#fff!important}
+.sav-admin-wrap button.button-primary:focus,
+.sav-setup-wizard .sav-redirect-actions .button-primary:hover,
+.sav-setup-wizard .sav-redirect-actions .button-primary:focus{border-color:#4338ca!important;background:#4338ca!important;color:#fff!important}
 .sav-admin-wrap .sav-settings-form input[type="checkbox"],
 .sav-admin-wrap .sav-settings-form input[type="radio"]{accent-color:#4f46e5}
 .sav-admin-wrap .sav-settings-form input:focus,
@@ -12473,13 +12477,15 @@ html.sav-design-confirm-open{overflow:hidden!important}
 .sav-admin-wrap .sav-directory-filters{
   grid-template-columns:minmax(0,3fr) minmax(0,1fr)!important;
 }
-.sav-admin-wrap .sav-role-redirects-card{
-  display:grid!important;
-  gap:24px!important;
+.sav-admin-wrap .sav-role-redirects-card .sav-role-fold .sav-auth-fold-body:not([hidden]){
+  display:grid;
+  gap:20px;
 }
-.sav-admin-wrap .sav-role-redirects-card>.sav-role-redirect-settings+.sav-role-redirect-settings{
-  padding-top:24px!important;
-  border-top:1px solid #e7ebf0!important;
+.sav-admin-wrap .sav-role-redirects-card .sav-role-fold .sav-role-redirect-settings,
+.sav-admin-wrap .sav-role-redirects-card .sav-role-fold .sav-role-redirect-settings>.sav-toggle-row{
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
 }
 @media(max-width:980px){
   .sav-admin-wrap .sav-directory-filters{grid-template-columns:1fr!important}
@@ -14049,3 +14055,6 @@ html:has(.sav-admin-wrap .hmdia-preview-drawer:modal) {
   font-size: 12px;
   line-height: 1.4;
 }
+
+.sav-admin-wrap .sav-export-details summary,.sav-admin-wrap .sav-uninstall-pages-option summary{cursor:pointer;color:#4f46e5}
+.sav-admin-wrap .sav-export-details ul{list-style:disc;padding-inline-start:1.25em}

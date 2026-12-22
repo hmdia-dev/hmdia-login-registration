@@ -232,6 +232,62 @@ body.sav-wizard-active .sav-setup-wizard{position:absolute;top:0;left:0;right:0;
 }
 .sav-wizard-redirect-card{min-width:0;margin:14px 0 0}
 .sav-wizard-create-pages[hidden],.sav-wizard-redirect-card[hidden]{display:none!important}
+/* Keep the wizard confirmation compact without changing General > Setup. */
+.sav-setup-wizard .sav-redirect-confirm{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:7px 16px;
+  margin-top:12px;
+  padding:12px 14px;
+}
+.sav-setup-wizard .sav-redirect-confirm .sav-redirect-title{
+  font-size:14px;
+  font-weight:700;
+  line-height:1.4;
+}
+.sav-setup-wizard .sav-redirect-confirm > div > p{
+  margin:0;
+  font-size:13px;
+  line-height:1.4;
+}
+.sav-setup-wizard .sav-redirect-confirm > div > p + p{margin-top:7px}
+.sav-setup-wizard .sav-redirect-confirm .sav-redirect-actions{
+  align-items:center;
+  gap:8px;
+  margin-top:0;
+  min-width:0;
+}
+.sav-setup-wizard .sav-redirect-actions .button{
+  min-height:32px;
+  max-width:100%;
+  padding:6px 10px;
+  border-radius:8px;
+  font-size:var(--sav-ui-text-sm);
+  font-weight:var(--sav-ui-weight-medium);
+  line-height:1.4;
+  text-align:center;
+}
+@media(min-width:783px){
+  .sav-setup-wizard .sav-redirect-confirm{
+    position:relative;
+    grid-template-columns:minmax(0,1fr) fit-content(40%);
+    padding-inline-start:50px;
+  }
+  .sav-setup-wizard .sav-redirect-confirm .dashicons-warning{
+    position:absolute;
+    inset-inline-start:14px;
+    top:50%;
+    transform:translateY(-50%);
+    width:22px;
+    height:22px;
+    font-size:22px;
+  }
+  .sav-setup-wizard .sav-redirect-confirm .sav-redirect-actions{
+    grid-column:2;
+    grid-row:1 / span 2;
+    align-self:center;
+  }
+}
 .sav-wizard-setting-icon,.sav-wizard-field-icon{
   display:flex;
   align-items:center;

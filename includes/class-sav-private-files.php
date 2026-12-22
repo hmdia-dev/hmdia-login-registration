@@ -321,7 +321,8 @@ final class HMDIA_Registration_Private_Files {
         if ( ! $has_upload_field && ! $ids && ! $private_ids ) { return; }
         ?>
         <div class="sav-general-block sav-diagnostics-section sav-private-documents-settings">
-            <h3 class="sav-option-label-line"><span><?php esc_html_e( 'Private registration documents', 'hmdia-login-registration' ); ?></span><?php HMDIA_Registration_Settings::render_info_help( 'private_registration_documents', __( 'Private registration documents', 'hmdia-login-registration' ), array( __( 'New registration uploads are encrypted. Only the document owner or an administrator can download them after signing in.', 'hmdia-login-registration' ), __( 'Keep your WordPress security salts with your backups. Existing encrypted documents need the original salts to remain readable.', 'hmdia-login-registration' ) ) ); ?></h3>
+            <h3 class="sav-option-label-line"><span><?php esc_html_e( 'Private registration documents', 'hmdia-login-registration' ); ?></span><?php HMDIA_Registration_Settings::render_info_help( 'private_registration_documents', __( 'Private registration documents', 'hmdia-login-registration' ), array( __( 'Only document owners and administrators can download encrypted files. Back up your original WordPress security salts to preserve access.', 'hmdia-login-registration' ) ) ); ?></h3>
+                <p class="sav-section-help"><?php esc_html_e( 'Keep your original WordPress security salts with your backups. Encrypted files need them to remain readable.', 'hmdia-login-registration' ); ?></p>
             
             
             <?php if ( $ids ) : ?>

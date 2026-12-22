@@ -247,14 +247,10 @@ trait HMDIA_Registration_Settings_Pages {
         return ! in_array( false, array_column( self::admin_auth_page_status( $settings ), 'ready' ), true );
     }
 
-    /** The redirect control refers to all four assigned HMDIA pages. */
-    private static function admin_auth_redirect_pages_ready( $pages ) {
-        foreach ( $pages as $page ) {
-            if ( empty( $page['published'] ) || ! empty( $page['password_protected'] ) || empty( $page['has_shortcode'] ) ) {
-                return false;
-            }
-        }
-        return true;
+    /** The other account pages do not control the login switch. */
+    private static function admin_login_page_ready( $pages ) {
+        return ! empty( $pages['login']['published'] ) && empty( $pages['login']['password_protected'] )
+            && ! empty( $pages['login']['has_shortcode'] );
     }
 
     private static function admin_auth_page_view_url( $page_id ) {

@@ -4,7 +4,7 @@ Tags: user registration, passkeys, magic link, otp, passwordless
 Requires at least: 6.4
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 2.3.8
+Stable tag: 2.3.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,31 +72,19 @@ All Pro plans include the following add-ons:
 
 Add-ons are installed as separate plugins. The free plugin works independently without them. [Explore Pro and add-ons](https://hmdia.com/wp-login-registration/?utm_source=hmdia_login_registration&utm_medium=plugin&utm_campaign=login_registration&utm_content=product_page).
 
-= Video Tutorials =
-
-Explore HMDIA Login & Registration with these step-by-step video guides:
-
-* [Plugin Overview: Custom Forms & Sign-In Options](https://www.youtube.com/watch?v=s42ikKZQ6iQ)
-* [Quick Setup Guide](https://www.youtube.com/watch?v=8xfNMxiDwuo)
-* [Set Up Passkeys, Passwordless Login, 2FA & Google Sign-In](https://www.youtube.com/watch?v=Q-b1F1j8JLM)
-* [Customize Registration, Login, Popup & Contact Forms](https://www.youtube.com/watch?v=d6yj-hlX8oo)
-* [Customize Registration & Login Emails](https://www.youtube.com/watch?v=bhUnSM77kTU)
-
-[View all video tutorials](https://hmdia.com/wp-login-registration/video-tutorials/)
-
 == Installation ==
 
 1. Install and activate HMDIA Login & Registration in WordPress.
 2. Use the optional Setup Wizard or configure pages and forms in the plugin settings.
 3. If purchased, install and activate the separate Pro add-on after Core.
 
-For setup guidance, see our [Documentation](https://hmdia.com/docs/getting-started/) and [Video Tutorials](https://hmdia.com/wp-login-registration/video-tutorials/).
+For setup guidance, see our [Documentation](https://hmdia.com/docs/getting-started/).
 
 == Frequently Asked Questions ==
 
 = What does HMDIA Login & Registration replace? =
 
-It provides customizable frontend login, registration, password reset and account pages while continuing to use WordPress user accounts and authentication. You can optionally redirect the default WordPress login page to your custom login page.
+It provides customizable frontend login, registration, password reset and account pages while continuing to use WordPress user accounts and authentication. You can optionally redirect the default WordPress login page to your custom login page. WordPress registration opens your HMDIA registration page automatically when it is ready. The standard WordPress password recovery page stays available.
 
 = Can I customize the forms and emails? =
 
@@ -109,6 +97,12 @@ No. The free plugin works independently and includes custom forms, registration 
 = Can existing WordPress users sign in? =
 
 Yes. Existing WordPress users can sign in using their current account credentials. Their accounts remain stored and managed in WordPress.
+
+= Can I use another plugin for two-factor authentication (2FA)? =
+
+Some security plugins require a second step that the HMDIA login form cannot display. This can affect Wordfence, Kadence Security, Sucuri and All-In-One Security (AIOS). HMDIA warns administrators when it detects a possible conflict.
+
+Before redirecting WordPress sign-in to HMDIA, stay signed in as an administrator and test an account that requires 2FA in a separate browser. If the prompt is missing, leave the redirect off and use the WordPress sign-in page to complete verification. Keep 2FA enabled.
 
 = Do I need to enable “Anyone can register” in WordPress? =
 
@@ -176,6 +170,13 @@ When an SMS code is requested, the plugin sends the recipient's phone number, co
 10. Traffic analytics.
 
 == Changelog ==
+
+= 2.3.9 =
+
+* Fixed login retry delays and improved lockout messages.
+* Improved WordPress login and registration redirects.
+* Simplified authentication and access control settings.
+* Improved email customization and design controls.
 
 = 2.3.8 =
 

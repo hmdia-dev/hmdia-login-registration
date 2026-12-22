@@ -808,6 +808,32 @@ class HMDIA_Registration_Mailer {
         return $color;
     }
 
+    /** One inline shadow around the visible email sections, shared by delivery and the designer. */
+    private static function email_stack_style( $get, $width, $first, $last ) {
+        $color   = HMDIA_Registration_Security::sanitize_design_color( $get( 'email_preview_shadow_color' ) ) ?: '#0f172a';
+        $hex     = HMDIA_Registration_Security::design_color_with_opacity( $color, 1 );
+        $opacity = min( 100, max( 0, (int) $get( 'email_preview_shadow_opacity' ) ) ) / 100;
+        $shadow  = sprintf(
+            '%dpx %dpx %dpx rgba(%d,%d,%d,%.4F)',
+            min( 80, max( -80, (int) $get( 'email_preview_shadow_x' ) ) ),
+            min( 80, max( -80, (int) $get( 'email_preview_shadow_y' ) ) ),
+            min( 100, max( 0, (int) $get( 'email_preview_shadow_blur' ) ) ),
+            hexdec( substr( $hex, 1, 2 ) ),
+            hexdec( substr( $hex, 3, 2 ) ),
+            hexdec( substr( $hex, 5, 2 ) ),
+            $opacity * hexdec( substr( $hex, 7, 2 ) ) / 255
+        );
+        return sprintf(
+            'width:100%%;max-width:%dpx;margin:0 auto;border-radius:%dpx %dpx %dpx %dpx;box-shadow:%s;',
+            $width,
+            $first['radius_top_left'],
+            $first['radius_top_right'],
+            $last['radius_bottom_right'],
+            $last['radius_bottom_left'],
+            $shadow
+        );
+    }
+
     private static function wrap( $subject, $body, $vars, $overrides = array() ) {
         $get = static function ( $key ) use ( $overrides ) {
             return array_key_exists( $key, $overrides ) ? $overrides[ $key ] : HMDIA_Registration_Settings::get( $key );
@@ -858,6 +884,20 @@ class HMDIA_Registration_Mailer {
         $content_card['width'] = $card_width;
         $footer_card['width'] = $card_width;
 
+        $stack_style = '';
+        if ( $get( 'email_preview_shadow' ) ) {
+            $stack_style = self::email_stack_style(
+                $get,
+                $card_width,
+                $logo_enabled ? $logo_card : $content_card,
+                $footer_enabled ? $footer_card : $content_card
+            );
+            // Avoid stacking legacy per-section effects under the shared shadow.
+            $logo_card['shadow']    = false;
+            $content_card['shadow'] = false;
+            $footer_card['shadow']  = false;
+        }
+
         $logo_content = $logo
             ? '<img src="' . esc_url( $logo ) . '" alt="" style="display:inline-block;width:' . esc_attr( $logo_width ) . 'px;max-width:100%;height:auto;border:0">'
             : '<strong style="font-size:20px;line-height:1.3">' . esc_html( $vars['site_name'] ) . '</strong>';
@@ -882,9 +922,11 @@ class HMDIA_Registration_Mailer {
 
         return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="' . esc_attr( $page_style ) . '">' .
             '<div class="sav-email" style="' . esc_attr( $container_style ) . '">' .
+                ( $stack_style ? '<div class="sav-email-stack" style="' . esc_attr( $stack_style ) . '">' : '' ) .
                 $logo_html .
                 '<div class="sav-email-card sav-content-card" style="' . esc_attr( $content_style ) . '">' . $body_html . '</div>' .
                 $footer_html .
+                ( $stack_style ? '</div>' : '' ) .
             '</div></body></html>';
     }
 

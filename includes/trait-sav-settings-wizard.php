@@ -158,8 +158,9 @@ trait HMDIA_Registration_Settings_Wizard {
         return $rows;
     }
 
-    private function setup_wizard_redirect_pages_ready( $rows ) {
-        return ! in_array( false, array_column( $rows, 'ready' ), true );
+    private function setup_wizard_login_redirect_available( $rows, $settings ) {
+        // An enabled redirect must remain possible to turn off if its page goes missing.
+        return ! empty( $rows['login']['ready'] ) || ! empty( $settings['redirect_wordpress_auth_to_hmdia'] );
     }
 
     private function setup_wizard_page_payload( $rows ) {
@@ -253,7 +254,7 @@ trait HMDIA_Registration_Settings_Wizard {
                     'message'      => $errors[ $result['error_code'] ] ?? __( 'HMDIA pages are ready.', 'hmdia-login-registration' ),
                     'pages'        => $this->setup_wizard_page_payload( $rows ),
                     'pagesReady'   => self::admin_auth_pages_ready( $settings ),
-                    'redirectReady'=> $this->setup_wizard_redirect_pages_ready( $rows ),
+                    'redirectReady'=> $this->setup_wizard_login_redirect_available( $rows, $settings ),
                     'loginDestination' => self::wordpress_login_redirect_destination_status( $settings ),
                     'created'      => isset( $result['created'] ) ? absint( $result['created'] ) : 0,
                     'existing'     => isset( $result['existing'] ) ? absint( $result['existing'] ) : 0,
@@ -321,11 +322,11 @@ trait HMDIA_Registration_Settings_Wizard {
         $out     = self::connect_auth_page_urls( $current );
 
         if ( array_key_exists( 'redirect_wordpress_auth_to_hmdia', $input )
-            && $this->setup_wizard_redirect_pages_ready( $this->setup_wizard_page_rows( $out ) ) ) {
+            && $this->setup_wizard_login_redirect_available( $this->setup_wizard_page_rows( $out ), $out ) ) {
             $redirect_enabled = ! empty( $input['redirect_wordpress_auth_to_hmdia'] );
             if ( $redirect_enabled && empty( $current['redirect_wordpress_auth_to_hmdia'] ) && '' === self::wordpress_login_redirect_url( $out ) ) {
                 $this->setup_wizard_error(
-                    __( 'The saved login destination is unavailable. Restore the destination or leave WordPress redirects off.', 'hmdia-login-registration' ),
+                    __( 'The saved login destination is unavailable. Restore it or leave the WordPress login redirect off.', 'hmdia-login-registration' ),
                     'login_destination_required'
                 );
             }
@@ -458,7 +459,7 @@ trait HMDIA_Registration_Settings_Wizard {
         $settings            = self::connect_auth_page_urls( self::get_saved() );
         $rows                = $this->setup_wizard_page_rows( $settings );
         $pages_ready         = self::admin_auth_pages_ready( $settings );
-        $redirect_ready      = $this->setup_wizard_redirect_pages_ready( $rows );
+        $redirect_ready      = $this->setup_wizard_login_redirect_available( $rows, $settings );
         $login_redirect_status  = self::wordpress_login_redirect_destination_status( $settings );
         $login_redirect_enabled = ! empty( $settings['redirect_wordpress_auth_to_hmdia'] );
         $stored_settings = (array) get_option( 'hmdia_registration_settings', array() );
@@ -483,7 +484,7 @@ trait HMDIA_Registration_Settings_Wizard {
         $start_step = max( 1, min( 6, $start_step ) );
         $error_code = isset( $_GET['wizard_error'] ) ? sanitize_key( wp_unslash( $_GET['wizard_error'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $error_messages = array(
-            'login_destination_required' => __( 'The saved login destination is unavailable. Restore the destination or leave WordPress redirects off.', 'hmdia-login-registration' ),
+            'login_destination_required' => __( 'The saved login destination is unavailable. Restore it or leave the WordPress login redirect off.', 'hmdia-login-registration' ),
             'email_invalid'             => __( 'Enter a valid email address or leave the field blank.', 'hmdia-login-registration' ),
             'captcha_keys'        => __( 'Both CAPTCHA keys are required for the selected provider.', 'hmdia-login-registration' ),
             'finish_step_required'=> __( 'Finish Setup is available only on the final review step.', 'hmdia-login-registration' ),
@@ -587,15 +588,16 @@ trait HMDIA_Registration_Settings_Wizard {
                         <fieldset class="sav-wizard-setting-card sav-wizard-toggle-card sav-wizard-redirect-card" data-wizard-redirect-card <?php echo $redirect_ready ? '' : 'disabled hidden'; ?>>
                             <div class="sav-wizard-setting-icon"><span class="dashicons dashicons-randomize" aria-hidden="true"></span></div>
                             <div class="sav-wizard-setting-copy">
-                                <strong class="sav-option-label-line"><span><?php esc_html_e( 'Redirect WordPress login, registration, and password recovery', 'hmdia-login-registration' ); ?></span><?php $this->info_help( 'auth_redirect' ); ?></strong>
+                                <strong class="sav-option-label-line"><span><?php esc_html_e( 'Redirect default WordPress login page', 'hmdia-login-registration' ); ?></span><?php $this->info_help( 'auth_redirect' ); ?></strong>
                                 <small data-wizard-login-destination-warning <?php echo ! empty( $login_redirect_status['ready'] ) && empty( $login_redirect_status['has_login_shortcode'] ) ? '' : 'hidden'; ?>><?php esc_html_e( 'No HMDIA login form was detected at the saved destination. Check that it provides a sign-in form or link.', 'hmdia-login-registration' ); ?></small>
                             </div>
                             <label class="sav-wizard-switch">
                                 <input type="hidden" name="wizard[redirect_wordpress_auth_to_hmdia]" value="0">
-                                <input type="checkbox" name="wizard[redirect_wordpress_auth_to_hmdia]" value="1" data-wizard-redirect-toggle aria-label="<?php esc_attr_e( 'Redirect WordPress login, registration, and password recovery', 'hmdia-login-registration' ); ?>" <?php checked( $login_redirect_enabled ); ?>>
+                                <input type="checkbox" name="wizard[redirect_wordpress_auth_to_hmdia]" value="1" data-wizard-redirect-toggle aria-label="<?php esc_attr_e( 'Redirect default WordPress login page', 'hmdia-login-registration' ); ?>" <?php checked( $login_redirect_enabled ); ?>>
                                 <span aria-hidden="true"></span>
                             </label>
                         </fieldset>
+                        <?php $this->render_login_redirect_warning( 'wizard' ); ?>
                     </section>
 
                     <section class="sav-wizard-panel" data-wizard-panel="3" hidden>
@@ -759,7 +761,7 @@ trait HMDIA_Registration_Settings_Wizard {
 
                         <div class="sav-wizard-summary">
                             <div><span><?php esc_html_e( 'Pages', 'hmdia-login-registration' ); ?></span><strong class="<?php echo $pages_ready ? '' : 'is-off'; ?>" data-wizard-summary-pages><?php echo $pages_ready ? esc_html__( 'Ready', 'hmdia-login-registration' ) : esc_html__( 'Needs attention', 'hmdia-login-registration' ); ?></strong></div>
-                            <div><span><?php esc_html_e( 'WordPress redirects', 'hmdia-login-registration' ); ?></span><strong class="<?php echo $login_redirect_enabled ? '' : 'is-off'; ?>" data-wizard-summary-redirect><?php echo $login_redirect_enabled ? esc_html__( 'On', 'hmdia-login-registration' ) : esc_html__( 'Off', 'hmdia-login-registration' ); ?></strong></div>
+                            <div><span><?php esc_html_e( 'WordPress login redirect', 'hmdia-login-registration' ); ?></span><strong class="<?php echo $login_redirect_enabled ? '' : 'is-off'; ?>" data-wizard-summary-redirect><?php echo $login_redirect_enabled ? esc_html__( 'On', 'hmdia-login-registration' ) : esc_html__( 'Off', 'hmdia-login-registration' ); ?></strong></div>
                             <div><span><?php esc_html_e( 'New user role', 'hmdia-login-registration' ); ?></span><strong data-wizard-summary-role><?php echo esc_html( isset( $roles[ $settings['registration_role'] ] ) ? $roles[ $settings['registration_role'] ] : $settings['registration_role'] ); ?></strong></div>
                             <div><span><?php esc_html_e( 'New user verification', 'hmdia-login-registration' ); ?></span><?php if ( $verification_locked ) : ?><strong><?php esc_html_e( 'Current settings', 'hmdia-login-registration' ); ?></strong><?php else : ?><strong class="<?php echo 'none' === $verification ? 'is-off' : ''; ?>" data-wizard-summary-verification><?php echo esc_html( 'email_otp' === $verification ? __( 'Email OTP', 'hmdia-login-registration' ) : ( 'magic_link' === $verification ? __( 'Magic link', 'hmdia-login-registration' ) : __( 'None', 'hmdia-login-registration' ) ) ); ?></strong><?php endif; ?></div>
                             <div><span><?php esc_html_e( 'Spam protection', 'hmdia-login-registration' ); ?></span><strong class="<?php echo 'none' === $provider && empty( $settings['honeypot_enabled'] ) ? 'is-off' : ''; ?>" data-wizard-summary-captcha><?php echo esc_html( 'turnstile' === $provider ? __( 'Cloudflare Turnstile', 'hmdia-login-registration' ) : ( 'recaptcha_v3' === $provider ? __( 'Google reCAPTCHA v3', 'hmdia-login-registration' ) : ( ! empty( $settings['honeypot_enabled'] ) ? __( 'Built-in honeypot', 'hmdia-login-registration' ) : __( 'Off', 'hmdia-login-registration' ) ) ) ); ?></strong></div>
@@ -773,6 +775,26 @@ trait HMDIA_Registration_Settings_Wizard {
                         <button type="submit" class="button button-primary sav-wizard-finish" data-wizard-finish hidden><span data-wizard-finish-label><?php esc_html_e( 'Finish Setup', 'hmdia-login-registration' ); ?></span><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span></button>
                     </footer>
                 </form>
+            </div>
+        </div>
+        <?php
+    }
+
+    private function render_login_redirect_warning( $context ) {
+        $id = 'sav-login-redirect-' . $context;
+        ?>
+        <div class="sav-redirect-confirm" id="<?php echo esc_attr( $id ); ?>" data-sav-redirect-confirm hidden role="group" aria-labelledby="<?php echo esc_attr( $id . '-title' ); ?>" aria-describedby="<?php echo esc_attr( $id . '-text' ); ?>">
+            <strong class="sav-redirect-title" id="<?php echo esc_attr( $id . '-title' ); ?>">
+                <span class="dashicons dashicons-warning" aria-hidden="true"></span>
+                <?php esc_html_e( 'Enable login redirect?', 'hmdia-login-registration' ); ?>
+            </strong>
+            <div id="<?php echo esc_attr( $id . '-text' ); ?>">
+                <p><?php esc_html_e( 'If another plugin provides two-factor authentication (2FA), enabling this redirect may prevent access to your WordPress dashboard.', 'hmdia-login-registration' ); ?></p>
+                <p><strong><?php esc_html_e( 'Disable 2FA in other plugins before enabling this redirect.', 'hmdia-login-registration' ); ?></strong></p>
+            </div>
+            <div class="sav-redirect-actions">
+                <button type="button" class="button" data-sav-redirect-cancel><?php esc_html_e( 'Cancel', 'hmdia-login-registration' ); ?></button>
+                <button type="button" class="button button-primary" data-sav-redirect-enable><?php esc_html_e( 'Enable redirect', 'hmdia-login-registration' ); ?></button>
             </div>
         </div>
         <?php

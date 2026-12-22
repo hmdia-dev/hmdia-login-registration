@@ -10,7 +10,7 @@
     stack.setAttribute('data-ready', '1');
     document.body.insertBefore(stack, document.body.firstChild);
 
-    var guidance = stack.querySelector('[data-hmdia-login-notice-guidance]');
+    var guidance = stack.querySelectorAll('[data-hmdia-login-notice-guidance], [data-hmdia-2fa-notice-guidance]');
     var panel = owner.querySelector('[data-tools-settings-panel="diagnostics"]');
     var viewingGuidance = false;
     var frame = null;
@@ -73,7 +73,9 @@
     function bindNotice(notice) {
       var closeButton = notice.querySelector('button');
       var error = notice.querySelector('[data-hmdia-cache-notice-error]');
-      var isLogin = notice.hasAttribute('data-hmdia-login-notice');
+      var action = 'hmdia_registration_dismiss_cache_notice';
+      if (notice.hasAttribute('data-hmdia-login-notice')) action = 'hmdia_registration_dismiss_login_notice';
+      if (notice.hasAttribute('data-hmdia-2fa-notice')) action = 'hmdia_registration_dismiss_2fa_notice';
 
       async function dismiss() {
         if (closeButton.disabled || notice.hidden) return;
@@ -82,7 +84,7 @@
         notice.setAttribute('aria-busy', 'true');
         error.hidden = true;
         var body = new FormData();
-        body.append('action', isLogin ? 'hmdia_registration_dismiss_login_notice' : 'hmdia_registration_dismiss_cache_notice');
+        body.append('action', action);
         body.append('nonce', notice.getAttribute('data-nonce'));
         var controller = new AbortController();
         var timer = window.setTimeout(function () { controller.abort(); }, 15000);
@@ -121,7 +123,7 @@
     }
     stack.querySelectorAll('aside').forEach(bindNotice);
 
-    if (guidance) guidance.addEventListener('click', function (event) {
+    function openGuidance(event) {
       var tools = navigation.querySelector('[data-tab="tools"]');
       var diagnostics = owner.querySelector('[data-tools-settings-tab="diagnostics"]');
       if (!tools || !diagnostics || !panel || tools.disabled || diagnostics.disabled) return;
@@ -132,11 +134,13 @@
       viewingGuidance = true;
       stack.hidden = true;
       try { window.history.replaceState(null, '', '#tools-diagnostics'); } catch (ignore) {}
-      var heading = panel.querySelector('[data-hmdia-check="login_url"]') || panel.querySelector('h2, h3') || diagnostics;
+      var check = event.currentTarget.hasAttribute('data-hmdia-2fa-notice-guidance') ? 'external_2fa' : 'login_url';
+      var heading = panel.querySelector('[data-hmdia-check="' + check + '"]') || panel.querySelector('h2, h3') || diagnostics;
       if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
       heading.focus();
       heading.scrollIntoView({ block: 'center' });
-    });
+    }
+    guidance.forEach(function (link) { link.addEventListener('click', openGuidance); });
 
     window.addEventListener('resize', schedule);
     window.addEventListener('scroll', schedule, true);

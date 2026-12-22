@@ -259,11 +259,16 @@ final class HMDIA_Registration_Plugin {
     }
 
 
-    private function hmdia_auth_redirects_enabled() {
-        if ( function_exists( 'hmdia_registration_emergency_recovery_mode' ) && hmdia_registration_emergency_recovery_mode() ) {
-            return false;
-        }
-        return class_exists( 'HMDIA_Registration_Settings' ) && HMDIA_Registration_Settings::get( 'redirect_wordpress_auth_to_hmdia' );
+    private function native_routing_available() {
+        return class_exists( 'HMDIA_Registration_Settings' )
+            && ! ( function_exists( 'hmdia_registration_emergency_recovery_mode' ) && hmdia_registration_emergency_recovery_mode() );
+    }
+
+    private function native_login_target() {
+        // Keep the stored switch and destination for sites upgrading from the combined setting.
+        return HMDIA_Registration_Settings::get( 'redirect_wordpress_auth_to_hmdia' )
+            ? HMDIA_Registration_Settings::wordpress_login_redirect_url()
+            : '';
     }
 
     private function safe_requested_redirect() {
@@ -283,12 +288,8 @@ final class HMDIA_Registration_Plugin {
         return class_exists( 'HMDIA_Registration_Settings' ) && HMDIA_Registration_Settings::is_wordpress_admin_destination( $redirect );
     }
 
-    private function wordpress_public_form_redirect_url( $type ) {
-        if ( 'password_reset' === $type && HMDIA_Registration_Settings::get( 'passwordless_enabled' ) ) {
-            return '';
-        }
-
-        $page_id = absint( HMDIA_Registration_Settings::get( $type . '_page_id' ) );
+    private function native_registration_target() {
+        $page_id = absint( HMDIA_Registration_Settings::get( 'registration_page_id' ) );
         $page = $page_id ? get_post( $page_id ) : null;
         if ( ! ( $page instanceof WP_Post ) || 'page' !== $page->post_type || 'publish' !== $page->post_status
             || '' !== $page->post_password || ! is_post_publicly_viewable( $page )
@@ -296,26 +297,45 @@ final class HMDIA_Registration_Plugin {
             return '';
         }
 
-        $shortcode = 'registration' === $type ? 'hmdia_registration_register' : 'hmdia_registration_reset_password';
-        if ( ! HMDIA_Registration_Auth_Pages::has_shortcode( $page, $shortcode ) ) {
+        if ( ! HMDIA_Registration_Auth_Pages::has_shortcode( $page, 'hmdia_registration_register' ) ) {
             return '';
         }
 
         $target = get_permalink( $page );
-        $login_path = wp_parse_url( site_url( 'wp-login.php', 'login' ), PHP_URL_PATH );
-        return $target && $login_path !== wp_parse_url( $target, PHP_URL_PATH ) ? $target : '';
+        if ( ! $target ) {
+            return '';
+        }
+
+        $login = site_url( 'wp-login.php', 'login' );
+        if ( untrailingslashit( (string) wp_parse_url( $login, PHP_URL_PATH ) ) !== untrailingslashit( (string) wp_parse_url( $target, PHP_URL_PATH ) ) ) {
+            return $target;
+        }
+
+        // Plain permalinks can share the site root with a query-based login URL.
+        // Only allow a distinct, assigned page. Keep the loop guard for ambiguous routes.
+        wp_parse_str( (string) wp_parse_url( $login, PHP_URL_QUERY ), $login_args );
+        wp_parse_str( (string) wp_parse_url( $target, PHP_URL_QUERY ), $page_args );
+        if ( empty( $login_args ) || ( $page_args['page_id'] ?? '' ) !== (string) $page_id ) {
+            return '';
+        }
+        foreach ( $login_args as $key => $value ) {
+            if ( array_key_exists( $key, $page_args ) && ( 'page_id' !== $key || ! is_numeric( $value ) || absint( $value ) === $page_id ) ) {
+                return '';
+            }
+        }
+        return $target;
     }
 
     /** Read the destinations for ordinary WordPress login-screen visits. */
     public function admin_native_auth_redirect_urls() {
-        if ( ! $this->hmdia_auth_redirects_enabled() ) {
+        if ( ! $this->native_routing_available() ) {
             return array();
         }
 
         return array(
-            'login'          => esc_url_raw( wp_validate_redirect( HMDIA_Registration_Settings::wordpress_login_redirect_url(), '' ) ),
-            'registration'   => esc_url_raw( wp_validate_redirect( $this->wordpress_public_form_redirect_url( 'registration' ), '' ) ),
-            'password_reset' => esc_url_raw( wp_validate_redirect( $this->wordpress_public_form_redirect_url( 'password_reset' ), '' ) ),
+            'login'          => esc_url_raw( wp_validate_redirect( $this->native_login_target(), '' ) ),
+            'registration'   => esc_url_raw( wp_validate_redirect( $this->native_registration_target(), '' ) ),
+            'password_reset' => '',
         );
     }
 
@@ -324,7 +344,7 @@ final class HMDIA_Registration_Plugin {
      * submissions, reset links, recovery and interim authentication.
      */
     public function redirect_native_authentication() {
-        if ( ! $this->hmdia_auth_redirects_enabled() ) {
+        if ( ! $this->native_routing_available() ) {
             return;
         }
 
@@ -347,12 +367,8 @@ final class HMDIA_Registration_Plugin {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only native login routing; action is allowlisted, redirect URL is validated, and no account or settings are changed here.
         $action = isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login';
         $action = $action ? $action : 'login';
-        $form_types = array(
-            'register'         => 'registration',
-            'lostpassword'     => 'password_reset',
-            'retrievepassword' => 'password_reset',
-        );
-        if ( 'login' !== $action && ! isset( $form_types[ $action ] ) ) {
+        // Native password recovery, reset links and other WordPress actions stay on WordPress.
+        if ( ! in_array( $action, array( 'login', 'register' ), true ) ) {
             return;
         }
 
@@ -364,15 +380,8 @@ final class HMDIA_Registration_Plugin {
         if ( isset( $_GET['key'] ) || isset( $_GET['checkemail'] ) || isset( $_REQUEST['interim-login'] ) || ( $reauth && ! $logged_out_admin_request ) ) {
             return;
         }
-        // Native password reset sends expired and invalid links back with these feedback states.
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The fixed feedback markers keep these requests on WordPress's display screen.
-        if ( 'password_reset' === ( $form_types[ $action ] ?? '' ) && in_array( $_GET['error'] ?? '', array( 'invalidkey', 'expiredkey' ), true ) ) {
-            return;
-        }
 
-        $target = 'login' === $action
-            ? HMDIA_Registration_Settings::wordpress_login_redirect_url()
-            : $this->wordpress_public_form_redirect_url( $form_types[ $action ] );
+        $target = 'register' === $action ? $this->native_registration_target() : $this->native_login_target();
         $target = wp_validate_redirect( $target, '' );
         if ( '' === $target ) {
             return;

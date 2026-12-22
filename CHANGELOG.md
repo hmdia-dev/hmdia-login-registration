@@ -1,3 +1,15 @@
+# 2.3.9
+
+- Added an administrator warning and Diagnostics guidance when another plugin's two-factor settings may prevent sign-in.
+- Corrected the login retry interval and clarified the message for confirmed local network lockouts in Limit Login Attempts Reloaded.
+- WordPress registration now opens the HMDIA registration page automatically when it is ready. The login redirect is optional, and WordPress password recovery stays available.
+- Clarified dashboard restrictions, added collapsible authentication settings and highlighted the selected section in the email preview.
+- Moved Feedback beside Documentation and removed the video links from the header and WordPress.org readme.
+- Collapsed the three authentication sections by default and grouped the two role-based redirect settings under Redirects by role.
+- Renamed the login switch to Redirect default WordPress login page in Setup and the Setup Wizard. Removed the extra help icon beside Select roles to restrict.
+- Moved Button and One-time code styling to separate collapsible sections in Content. The email designer highlights the selected header, content or footer with a 2px outline.
+- Applied Card shadow settings to outgoing HTML emails as well as the editor.
+
 # 2.3.8
 
 - Added shorter user meta keys with the hmdia_ prefix for new custom registration fields. Existing keys and saved answers stay unchanged.

@@ -2,7 +2,7 @@
 
 HMDIA Login & Registration replaces the standard WordPress authentication experience with configurable Login, Registration, Password Reset, Account, email, security, and user-management tools.
 
-**Current version:** 2.3.8
+**Current version:** 2.3.9
 
 **Forms → Design** includes a default contact template and reusable templates assigned only to contact forms. Free users can style the default contact form. With Pro 2.2.3 or newer, additional forms can share a template or use their own.
 
@@ -86,7 +86,7 @@ The protection uses CSS cascade layers in current browsers. It does not override
 
 With Pro 2.0.45, **General → Authentication** shows active 2FA user counts beside each method. Turning off **Enable two-factor authentication** displays a confirmation when users have active 2FA methods. While it is off, users are not asked for these methods when signing in; their saved methods are retained. Save settings to apply the change. **View users** appears when at least one user uses the method and opens the HMDIA sidebar with search, pagination and dependency status. The sidebar is 40% narrower on desktop and tablet, with full width retained on small screens. Method changes are blocked when they would remove a user's only usable second factor. When site-wide Passkey sign-in is enabled, Passkey 2FA controls are disabled with an explanation. Turning off Passkey sign-in allows the administrator to enable Passkey 2FA again; enrolled keys are retained.
 
-The header includes **Documentation** and **Video Tutorials** links, in that order, immediately before the version. Both links share the same styling and open in a new tab. **Passkey** appears beneath Magic link in **General → Authentication → Sign-in Methods**, and **Google Sign-In** has its own General section. Core alone displays both as disabled previews with the standard green Pro crown. These previews have no submitted names or save callbacks and do not load authentication services. Pro supplies the real settings and implementations, locks unavailable controls, and enforces entitlement in validation and saving. Stored Pro preferences survive while locked. Core authentication, email handlers and other settings are unchanged.
+The header shows **Feedback** immediately before **Documentation** and the version. **Documentation** opens in a new tab. **Passkey** appears beneath Magic link in **General → Authentication → Sign-in Methods**, and **Google Sign-In** has its own General section. Core alone displays both as disabled previews with the standard green Pro crown. These previews have no submitted names or save callbacks and do not load authentication services. Pro supplies the real settings and implementations, locks unavailable controls, and enforces entitlement in validation and saving. Stored Pro preferences survive while locked. Core authentication, email handlers and other settings are unchanged.
 
 ## Requirements
 
@@ -214,7 +214,7 @@ The **Account** admin tab includes a real Account preview with desktop/mobile mo
 
 ## Redirects
 
-The WordPress redirect switch appears below the Page Setup list and in the Pages step of the Setup Wizard once the HMDIA pages are ready. It guides visitors from the standard WordPress login, registration, and password recovery screens to the HMDIA destinations. Existing custom login destinations are retained on upgrade.
+**Redirect default WordPress login page** appears in Page Setup and the Pages step of the Setup Wizard when the login page is ready. It defaults to off on new installations. Upgrades retain the saved login preference and destination. Leave it off if another plugin manages login or two-factor authentication. WordPress registration automatically opens the assigned HMDIA registration page when it is ready. WordPress password recovery and reset links stay on WordPress. Visitors can still use the HMDIA password reset form.
 
 Post-authentication redirects remain independent and support configurable destinations after registration, sign-in, and logout using No redirection, WordPress Dashboard, Internal page, or External URL. **Advanced role-specific registration and sign-in destinations are supplied by HMDIA Pro.** Registration role rules override the general After registration destination after a successful HMDIA registration. Administrator sign-ins preserve safe WordPress admin destinations unless a Pro sign-in role rule intentionally overrides them.
 
@@ -290,6 +290,8 @@ Pending users cannot complete normal authentication until approved. Administrato
 ## Email Designer
 
 The Email Designer provides editable user/admin authentication templates, visual/code editing, reusable variables, design controls, previews, and test-email delivery.
+
+Under **Emails → Design & Test**, use **Content** to customize **Button** and **One-time code** separately. **General → Card shadow** applies one shadow to the email card. Some email clients ignore shadows.
 
 Templates include authentication codes, magic links, registration messages, login notifications, password reset, approval notifications, security alerts, and Temporary Login Access where available.
 

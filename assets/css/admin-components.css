@@ -491,15 +491,17 @@
 }
 .sav-admin-wrap .sav-tabs .sav-tabs-list{flex:1 1 0;min-width:0;overflow-x:auto}
 .sav-admin-wrap .hmdia-registration-header-meta{display:flex;flex:0 0 auto;align-items:center;gap:3px;margin-inline-start:auto;min-width:0}
-.sav-admin-wrap .hmdia-registration-header-documentation{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:36px;box-sizing:border-box;padding:8px 11px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:13px;font-weight:600;line-height:1.25;text-decoration:none;white-space:nowrap;transition:background .15s ease}
-.sav-admin-wrap .hmdia-registration-header-documentation:hover,.sav-admin-wrap .hmdia-registration-header-documentation:focus-visible{background:rgba(255,255,255,.12);color:#fff}
-.sav-admin-wrap .hmdia-registration-header-documentation:focus-visible{outline:2px solid #fff;outline-offset:-2px;box-shadow:none}
+.sav-admin-wrap :is(.hmdia-registration-header-feedback,.hmdia-registration-header-documentation){display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:36px;box-sizing:border-box;padding:8px 11px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:13px;font-weight:600;line-height:1.25;text-decoration:none;white-space:nowrap;transition:background .15s ease}
+.sav-admin-wrap :is(.hmdia-registration-header-feedback,.hmdia-registration-header-documentation):hover,.sav-admin-wrap :is(.hmdia-registration-header-feedback,.hmdia-registration-header-documentation):focus-visible{background:rgba(255,255,255,.12);color:#fff}
+.sav-admin-wrap :is(.hmdia-registration-header-feedback,.hmdia-registration-header-documentation):focus-visible{outline:2px solid #fff;outline-offset:-2px;box-shadow:none}
+.sav-admin-wrap .hmdia-registration-header-feedback{font-family:inherit;cursor:pointer;margin:0}
+.sav-admin-wrap .hmdia-registration-header-feedback.active{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
 .sav-admin-wrap .hmdia-registration-header-version{display:inline-flex;flex:0 0 auto;align-items:center;min-height:36px;padding:0 12px;color:rgba(255,255,255,.88);font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
 .sav-admin-wrap .sav-tabs-list :is(button,a):focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .sav-admin-wrap .hmdia-registration-analytics-link{margin:0 0 12px}
 @media(max-width:782px){.sav-admin-wrap .sav-tabs{position:relative;top:auto}.sav-admin-wrap .hmdia-registration-header-version{font-size:11px;padding-inline:8px}}
-@media(max-width:600px){.sav-admin-wrap .sav-tabs{flex-wrap:wrap;gap:3px}.sav-admin-wrap .sav-tabs .sav-tabs-list{flex-basis:100%}.sav-admin-wrap .hmdia-registration-header-meta{width:100%;flex-wrap:wrap;justify-content:flex-end}.sav-admin-wrap .hmdia-registration-header-documentation{font-size:12px;padding-inline:8px}}
-@media(prefers-reduced-motion:reduce){.sav-admin-wrap .hmdia-registration-header-documentation{transition:none}}
+@media(max-width:600px){.sav-admin-wrap .sav-tabs{flex-wrap:wrap;gap:3px}.sav-admin-wrap .sav-tabs .sav-tabs-list{flex-basis:100%}.sav-admin-wrap .hmdia-registration-header-meta{width:100%;flex-wrap:wrap;justify-content:flex-end}.sav-admin-wrap :is(.hmdia-registration-header-feedback,.hmdia-registration-header-documentation){font-size:12px;padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.sav-admin-wrap :is(.hmdia-registration-header-feedback,.hmdia-registration-header-documentation){transition:none}}
 
 /* Locked webhook preview shares the Tools control scale without loading Pro assets. */
 .sav-admin-wrap .sav-webhooks-preview .sav-webhooks-preview-body{padding:4px 25px 25px;min-width:0}
@@ -789,4 +791,59 @@ body.toplevel_page_hmdia-registration-settings #wpbody-content > :is(.notice, .u
 
 .sav-admin-wrap .sav-license-actions .sav-license-action[hidden] {
     display: none !important;
+}
+
+/* Shared by General > Setup and the Pages step of the setup wizard. */
+.sav-redirect-confirm[hidden] { display: none !important; }
+.sav-redirect-confirm {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    grid-column: 1 / -1;
+    margin-top: 14px;
+    padding: 18px 20px;
+    border: 1px solid #e8a23c;
+    border-radius: 12px;
+    background: #fffbf0;
+    color: #111827;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.sav-redirect-confirm .sav-redirect-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    line-height: 1.4;
+}
+.sav-redirect-confirm .dashicons-warning { color: #b45309; }
+.sav-redirect-confirm > div > p {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #1f2937;
+}
+.sav-redirect-confirm .sav-redirect-actions {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+}
+.sav-redirect-confirm .sav-redirect-actions .button {
+    margin: 0;
+    white-space: normal;
+    height: auto;
+    border-color: #a8b3c4;
+    background: #fff;
+    color: #4338ca;
+}
+.sav-redirect-confirm .sav-redirect-actions .button:hover { border-color: #4338ca; }
+.sav-redirect-confirm .sav-redirect-actions .button:focus-visible {
+    outline: 2px solid #4338ca;
+    outline-offset: 3px;
+}
+@media (max-width: 480px) {
+    .sav-redirect-confirm { padding: 14px; }
+    .sav-redirect-confirm .sav-redirect-actions .button { flex: 1 1 100%; }
 }

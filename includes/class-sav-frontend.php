@@ -1518,7 +1518,7 @@ class HMDIA_Registration_Frontend {
                 'button' => '' !== $custom_button ? $custom_button : __( 'Send Magic Link', 'hmdia-login-registration' ),
                 'note'   => $is_registration
                     ? __( 'No password needed. We’ll send a Magic Link to verify your email and create your account.', 'hmdia-login-registration' )
-                    : __( 'No password needed. We’ll email you a magic link to sign in.', 'hmdia-login-registration' ),
+                    : $this->signin_method_note( 'magic_link' ),
             );
         }
 
@@ -1526,7 +1526,7 @@ class HMDIA_Registration_Frontend {
             'button' => '' !== $custom_button ? $custom_button : __( 'Send Email OTP', 'hmdia-login-registration' ),
             'note'   => $is_registration
                 ? __( 'No password needed. We’ll send an Email OTP to verify your email and create your account.', 'hmdia-login-registration' )
-                : __( 'No password needed. We’ll email you a one-time code to sign in.', 'hmdia-login-registration' ),
+                : $this->signin_method_note( 'email_code' ),
         );
     }
 
@@ -1608,13 +1608,13 @@ class HMDIA_Registration_Frontend {
 
     private function signin_method_note( $method ) {
         if ( 'email_code' === $method ) {
-            return __( 'No password needed. We’ll email you a one-time code to sign in.', 'hmdia-login-registration' );
+            return __( 'No password needed. We’ll send you an Email OTP to sign in.', 'hmdia-login-registration' );
         }
         if ( 'magic_link' === $method ) {
             return __( 'No password needed. We’ll email you a magic link to sign in.', 'hmdia-login-registration' );
         }
         if ( 'sms_code' === $method ) {
-            return __( 'No password needed. We’ll text you a one-time code to sign in.', 'hmdia-login-registration' );
+            return __( 'No password needed. We’ll send you an SMS OTP to sign in.', 'hmdia-login-registration' );
         }
         if ( 'passkey' === $method ) {
             return __( 'Enter your account email, then use your passkey to sign in.', 'hmdia-login-registration' );
@@ -2348,69 +2348,94 @@ class HMDIA_Registration_Frontend {
 
         $ip = HMDIA_Registration_Mailer::client_ip();
         $valid_ip = filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '';
-        if ( $valid_ip ) {
-            $this->rate_limit_bucket( $scope, 'ip', $valid_ip, absint( $rule['ip'] ), absint( $rule['window'] ), absint( $rule['block'] ) );
+        if ( ! $valid_ip ) {
+            return;
         }
-
+        $limits = array( $this->rate_limit_key( $scope, 'ip', $valid_ip ) => $rule['ip'] );
         $identity = strtolower( trim( (string) $identity ) );
-        if ( '' !== $identity && $valid_ip ) {
+        if ( '' !== $identity ) {
             // Never hard-block an account globally by identity alone: doing so
             // lets an attacker deliberately lock out a known victim. Instead,
             // bind the stricter identity threshold to the requesting IP.
-            $this->rate_limit_bucket( $scope, 'identity_ip', $identity . '|' . $valid_ip, absint( $rule['identity'] ), absint( $rule['window'] ), absint( $rule['block'] ) );
+            $limits[ $this->rate_limit_key( $scope, 'identity_ip', $identity . '|' . $valid_ip ) ] = $rule['identity'];
+        }
+        if ( 'login' === $scope ) {
+            // Both counters include the requesting IP. Serialize them under the
+            // existing IP lock so a blocked account cannot consume an IP retry.
+            $this->rate_limit_buckets( $limits, $rule, true );
+            return;
+        }
+        foreach ( $limits as $key => $limit ) {
+            $this->rate_limit_buckets( array( $key => $limit ), $rule, false );
         }
     }
 
-    private function rate_limit_bucket( $scope, $bucket, $value, $limit, $window, $base_block ) {
-        $limit      = max( 1, absint( $limit ) );
-        $window     = max( MINUTE_IN_SECONDS, absint( $window ) );
-        $base_block = max( MINUTE_IN_SECONDS, absint( $base_block ) );
-        $key        = 'hmdia_registration_rl2_' . substr( hash( 'sha256', sanitize_key( $scope ) . '|' . sanitize_key( $bucket ) . '|' . $value ), 0, 40 );
+    private function rate_limit_key( $scope, $bucket, $value ) {
+        return 'hmdia_registration_rl2_' . substr( hash( 'sha256', sanitize_key( $scope ) . '|' . sanitize_key( $bucket ) . '|' . $value ), 0, 40 );
+    }
 
+    private function rate_limit_buckets( $limits, $rule, $login ) {
         $result = HMDIA_Registration_Security::with_lock(
-            'rate_limit|' . $key,
-            function() use ( $key, $limit, $window, $base_block ) {
-                $now  = time();
-                $data = HMDIA_Registration_Compatibility::get_transient( $key );
-                if ( ! is_array( $data ) ) {
-                    $data = array( 'count' => 0, 'start' => $now, 'strikes' => 0, 'blocked_until' => 0, 'last' => $now );
-                }
-                $blocked_until = isset( $data['blocked_until'] ) ? absint( $data['blocked_until'] ) : 0;
-                if ( $blocked_until > $now ) {
-                    return array( 'blocked' => true, 'retry' => max( 1, $blocked_until - $now ) );
-                }
-                $start = isset( $data['start'] ) ? absint( $data['start'] ) : $now;
-                if ( $now - $start >= $window ) {
-                    $data['count'] = 0;
-                    $data['start'] = $now;
-                    if ( isset( $data['last'] ) && $now - absint( $data['last'] ) >= DAY_IN_SECONDS ) {
-                        $data['strikes'] = 0;
+            'rate_limit|' . array_key_first( $limits ),
+            function() use ( $limits, $rule, $login ) {
+                $now     = time();
+                $retry   = 0;
+                $pending = array();
+                foreach ( $limits as $key => $limit ) {
+                    $data = HMDIA_Registration_Compatibility::get_transient( $key );
+                    if ( ! is_array( $data ) ) {
+                        $data = array( 'count' => 0, 'start' => $now, 'strikes' => 0, 'blocked_until' => 0, 'last' => $now );
+                    }
+                    $until = absint( $data['blocked_until'] ?? 0 );
+                    if ( $until > $now ) {
+                        $retry = max( $retry, $until - $now );
+                        continue;
+                    }
+                    if ( $now - absint( $data['start'] ?? $now ) >= $rule['window'] ) {
+                        $data['count'] = 0;
+                        $data['start'] = $now;
+                        if ( isset( $data['last'] ) && $now - absint( $data['last'] ) >= DAY_IN_SECONDS ) {
+                            $data['strikes'] = 0;
+                        }
+                    }
+                    $data['count'] = absint( $data['count'] ?? 0 ) + 1;
+                    $data['last']  = $now;
+                    // An expired login block grants one attempt, not a fresh
+                    // allowance. Further excess attempts still escalate.
+                    if ( $data['count'] > $limit && ! ( $login && $until ) ) {
+                        $data['strikes'] = min( 6, absint( $data['strikes'] ?? 0 ) + 1 );
+                        $block = min( HOUR_IN_SECONDS, $rule['block'] * ( 2 ** ( $data['strikes'] - 1 ) ) );
+                        $data['blocked_until'] = $now + $block;
+                        $retry = max( $retry, $block );
+                        HMDIA_Registration_Compatibility::set_transient( $key, $data, DAY_IN_SECONDS );
+                    } else {
+                        $data['blocked_until'] = 0;
+                        $pending[ $key ] = $data;
                     }
                 }
-                $data['count'] = isset( $data['count'] ) ? absint( $data['count'] ) + 1 : 1;
-                $data['last']  = $now;
-                if ( $data['count'] > $limit ) {
-                    $strikes = min( 6, ( isset( $data['strikes'] ) ? absint( $data['strikes'] ) : 0 ) + 1 );
-                    $block   = min( HOUR_IN_SECONDS, $base_block * ( 2 ** ( $strikes - 1 ) ) );
-                    $data['strikes']       = $strikes;
-                    $data['blocked_until'] = $now + $block;
-                    HMDIA_Registration_Compatibility::set_transient( $key, $data, DAY_IN_SECONDS );
-                    return array( 'blocked' => true, 'retry' => $block );
+                if ( ! $retry ) {
+                    foreach ( $pending as $key => $data ) {
+                        HMDIA_Registration_Compatibility::set_transient( $key, $data, DAY_IN_SECONDS );
+                    }
                 }
-                HMDIA_Registration_Compatibility::set_transient( $key, $data, DAY_IN_SECONDS );
-                return array( 'blocked' => false, 'retry' => 0 );
+                return $retry;
             }
         );
 
         if ( is_wp_error( $result ) ) {
             wp_send_json_error( array( 'message' => __( 'Security rate limiting is temporarily busy. Please try again.', 'hmdia-login-registration' ) ), 429 );
         }
-        if ( ! empty( $result['blocked'] ) ) {
-            $retry = max( 1, absint( $result['retry'] ) );
+        if ( $result > 0 ) {
+            $retry = absint( $result );
             if ( ! headers_sent() ) {
                 header( 'Retry-After: ' . $retry );
             }
-            wp_send_json_error( array( 'message' => __( 'Too many requests. Please wait a few minutes and try again.', 'hmdia-login-registration' ), 'retry_after' => $retry ), 429 );
+            $message = __( 'Too many requests. Please wait a few minutes and try again.', 'hmdia-login-registration' );
+            if ( $login ) {
+                /* translators: %d: Seconds before the next sign-in attempt is allowed. */
+                $message = sprintf( _n( 'Too many sign-in attempts. Try again in %d second.', 'Too many sign-in attempts. Try again in %d seconds.', $retry, 'hmdia-login-registration' ), $retry );
+            }
+            wp_send_json_error( array( 'message' => $message, 'retry_after' => $retry ), 429 );
         }
     }
 
@@ -2967,6 +2992,31 @@ class HMDIA_Registration_Frontend {
         return is_email( $login ) ? HMDIA_Registration_OTP::mask_email( $login ) : '';
     }
 
+    /**
+     * Read only a request-wide local IP restriction before account lookup.
+     * Never disclose a provider error, account status or cloud ACL decision.
+     */
+    private function password_failure_message( $login ) {
+        $generic = __( 'The sign-in details are incorrect.', 'hmdia-login-registration' );
+        if ( ! class_exists( 'LLAR\\Core\\LimitLoginAttempts', false ) ) {
+            return $generic;
+        }
+        try {
+            $provider = \LLAR\Core\LimitLoginAttempts::$instance ?? null;
+            if ( ! \LLAR\Core\LimitLoginAttempts::$cloud_app
+                && is_callable( array( $provider, 'is_limit_login_ok' ) )
+                && is_callable( array( $provider, 'is_lockout_error_suppressed' ) )
+                && false === $provider->is_limit_login_ok()
+                && false === $provider->is_lockout_error_suppressed( $login ) ) {
+                return __( 'Sign-in attempts from your network are temporarily limited. Please wait and try again.', 'hmdia-login-registration' );
+            }
+        } catch ( Throwable $error ) {
+            // A provider without compatible status checks keeps the generic message.
+            return $generic;
+        }
+        return $generic;
+    }
+
     public function ajax_login_start() {
         $hmdia_nonce_result = wp_verify_nonce( HMDIA_Registration_Security::nonce_value( 'nonce', true ), 'sav_frontend' );
         if ( false === $hmdia_nonce_result ) {
@@ -3063,6 +3113,7 @@ class HMDIA_Registration_Frontend {
             wp_send_json_error( array( 'message' => __( 'Please enter your password.', 'hmdia-login-registration' ) ) );
         }
 
+        $password_failure = $show_password ? $this->password_failure_message( $login ) : '';
         if ( 'phone' === $identity_mode || 'sms_code' === $auth_method ) {
             $phone_user_id = HMDIA_Registration_SMS::verified_user_id_by_phone( $login );
             if ( ! $phone_user_id && 'password' === $auth_method ) {
@@ -3097,14 +3148,14 @@ class HMDIA_Registration_Frontend {
                 }
             }
             HMDIA_Registration_Login_Security::failed( $login, new WP_Error( 'invalid_username' ), true );
-            wp_send_json_error( array( 'message' => __( 'The sign-in details are incorrect.', 'hmdia-login-registration' ) ) );
+            wp_send_json_error( array( 'message' => $password_failure ) );
         }
 
         $registration_access_error = $this->registration_access_login_error( $candidate );
         if ( is_wp_error( $registration_access_error ) ) {
             if ( ! wp_check_password( $password, $candidate->user_pass, $candidate->ID ) ) {
                 HMDIA_Registration_Login_Security::failed( $login, new WP_Error( 'incorrect_password' ), true );
-                wp_send_json_error( array( 'message' => __( 'The sign-in details are incorrect.', 'hmdia-login-registration' ) ) );
+                wp_send_json_error( array( 'message' => $password_failure ) );
             }
             wp_send_json_error( array( 'message' => $registration_access_error->get_error_message() ) );
         }
@@ -3113,7 +3164,7 @@ class HMDIA_Registration_Frontend {
         if ( $is_unverified ) {
             if ( $show_password && ! wp_check_password( $password, $candidate->user_pass, $candidate->ID ) ) {
                 HMDIA_Registration_Login_Security::failed( $login, new WP_Error( 'incorrect_password' ), true );
-                wp_send_json_error( array( 'message' => __( 'The sign-in details are incorrect.', 'hmdia-login-registration' ) ) );
+                wp_send_json_error( array( 'message' => $password_failure ) );
             }
 
             if ( HMDIA_Registration_Settings::get( 'registration_verification_link' ) ) {
@@ -3150,7 +3201,7 @@ class HMDIA_Registration_Frontend {
             if ( is_wp_error( $user ) ) {
                 HMDIA_Registration_Login_Security::failed( $login, $user, true );
                 if ( 0 === strpos( $user->get_error_code(), 'hmdia_login_' ) ) { HMDIA_Registration_Login_Security::send_error( $user ); }
-                wp_send_json_error( array( 'message' => __( 'The sign-in details are incorrect.', 'hmdia-login-registration' ) ) );
+                wp_send_json_error( array( 'message' => $password_failure ) );
             }
         } else {
             $user = $candidate;
