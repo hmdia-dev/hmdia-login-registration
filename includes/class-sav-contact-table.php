@@ -72,7 +72,7 @@ final class HMDIA_Registration_Contact_Table {
                     }
                 }
             }
-            $columns[] = array(
+            $column = array(
                 /* translators: %d: Column number. */
                 'label'   => '' !== $label ? $label : sprintf( __( 'Column %d', 'hmdia-login-registration' ), count( $columns ) + 1 ),
                 'type'    => $type,
@@ -80,8 +80,49 @@ final class HMDIA_Registration_Contact_Table {
                 'placeholder' => is_string( $item['placeholder'] ?? null ) ? self::trim_length( sanitize_text_field( $item['placeholder'] ), self::CELL_LENGTH ) : '',
                 'required'    => ! empty( $item['required'] ) ? 1 : 0,
             );
+            $default = is_string( $item['default_value'] ?? null ) ? sanitize_text_field( $item['default_value'] ) : '';
+            if ( '' !== $default && self::valid_cell( $default, $column ) ) {
+                $column['default_value'] = $default;
+            }
+            $columns[] = $column;
         }
         return $columns ?: array( array( 'label' => __( 'Column 1', 'hmdia-login-registration' ), 'type' => 'text', 'options' => array(), 'placeholder' => '', 'required' => 0 ) );
+    }
+
+    private static function valid_cell( $cell, $column ) {
+        if ( self::trim_length( $cell, self::CELL_LENGTH ) !== $cell ) {
+            return false;
+        }
+        if ( '' === $cell ) {
+            return true;
+        }
+        switch ( $column['type'] ) {
+            case 'email':
+                return (bool) is_email( $cell );
+            case 'number':
+                return is_numeric( $cell ) && is_finite( (float) $cell );
+            case 'select':
+                return in_array( $cell, $column['options'], true );
+            default:
+                return true;
+        }
+    }
+
+    /** Omit default limits to keep earlier portable field definitions unchanged. */
+    public static function row_limits( $raw ) {
+        if ( 'fixed' === ( $raw['table_row_mode'] ?? '' ) ) {
+            return array();
+        }
+        $limits = array();
+        $min = is_numeric( $raw['table_min_rows'] ?? null ) ? max( 1, min( self::MAX_ROWS, (int) $raw['table_min_rows'] ) ) : 1;
+        $max = is_numeric( $raw['table_max_rows'] ?? null ) ? max( $min, min( self::MAX_ROWS, (int) $raw['table_max_rows'] ) ) : self::MAX_ROWS;
+        if ( $min > 1 ) {
+            $limits['table_min_rows'] = $min;
+        }
+        if ( $max < self::MAX_ROWS ) {
+            $limits['table_max_rows'] = $max;
+        }
+        return $limits;
     }
 
     public static function sanitize_row_mode( $raw ) {
@@ -110,7 +151,7 @@ final class HMDIA_Registration_Contact_Table {
     public static function schema( $field ) {
         $columns = $field['table_columns'];
         foreach ( $columns as &$column ) {
-            unset( $column['placeholder'] );
+            unset( $column['placeholder'], $column['default_value'] );
             if ( empty( $column['required'] ) ) {
                 unset( $column['required'] );
             }
@@ -142,6 +183,12 @@ final class HMDIA_Registration_Contact_Table {
         if ( $fixed && array_keys( $input['rows'] ) !== array_keys( $row_labels ) ) {
             return $error;
         }
+        $limits = self::row_limits( $field );
+        if ( count( $input['rows'] ) > ( $limits['table_max_rows'] ?? self::MAX_ROWS ) ) {
+            /* translators: 1: Table field label, 2: Maximum number of rows. */
+            $message = sprintf( __( 'Too many rows in %1$s. The limit is %2$d.', 'hmdia-login-registration' ), $field['label'], $limits['table_max_rows'] );
+            return new WP_Error( 'hmdia_contact_table_max_rows', $message );
+        }
         $rows = array();
         $has_entries = false;
         $missing_cell = null;
@@ -156,15 +203,8 @@ final class HMDIA_Registration_Contact_Table {
                     return $error;
                 }
                 $cell = sanitize_text_field( $raw_cell );
-                if ( self::trim_length( $cell, self::CELL_LENGTH ) !== $cell ) {
+                if ( ! self::valid_cell( $cell, $column ) ) {
                     return $error;
-                }
-                if ( '' !== $cell ) {
-                    if ( ( 'email' === $column['type'] && ! is_email( $cell ) )
-                        || ( 'number' === $column['type'] && ( ! is_numeric( $cell ) || ! is_finite( (float) $cell ) ) )
-                        || ( 'select' === $column['type'] && ! in_array( $cell, $column['options'], true ) ) ) {
-                        return $error;
-                    }
                 }
                 $values[] = $cell;
             }
@@ -190,6 +230,11 @@ final class HMDIA_Registration_Contact_Table {
         }
         if ( ! $has_entries ) {
             return array();
+        }
+        if ( count( $rows ) < ( $limits['table_min_rows'] ?? 1 ) ) {
+            /* translators: 1: Minimum number of rows, 2: Table field label. */
+            $message = sprintf( __( 'Complete at least %1$d rows in %2$s.', 'hmdia-login-registration' ), $limits['table_min_rows'], $field['label'] );
+            return new WP_Error( 'hmdia_contact_table_min_rows', $message );
         }
         if ( null !== $missing_cell ) {
             /* translators: 1: Column label, 2: Row label, 3: Table field label. */
@@ -235,10 +280,13 @@ final class HMDIA_Registration_Contact_Table {
         $columns = $field['table_columns'];
         $mode = self::sanitize_row_mode( $field['table_row_mode'] ?? '' );
         $fixed = 'fixed' === $mode;
-        $row_labels = $fixed ? self::sanitize_rows( $field['table_rows'] ?? array() ) : array( '' );
+        $limits = self::row_limits( $field );
+        $minimum = $limits['table_min_rows'] ?? 1;
+        $maximum = $limits['table_max_rows'] ?? self::MAX_ROWS;
+        $row_labels = $fixed ? self::sanitize_rows( $field['table_rows'] ?? array() ) : array_fill( 0, $minimum, '' );
         $label_id = wp_unique_id( 'hmdia-contact-table-' );
         ?>
-        <div class="ui-contact-field ui-contact-field-table" data-table-row-mode="<?php echo esc_attr( $mode ); ?>" role="group" aria-labelledby="<?php echo esc_attr( $label_id ); ?>" data-contact-preview-field="<?php echo esc_attr( $field['key'] ); ?>"<?php if ( ! $preview ) : ?> data-ui-contact-table data-schema="<?php echo esc_attr( $field['table_schema'] ?? self::schema( $field ) ); ?>" data-max-rows="<?php echo esc_attr( (string) self::MAX_ROWS ); ?>"<?php endif; ?>>
+        <div class="ui-contact-field ui-contact-field-table" data-table-row-mode="<?php echo esc_attr( $mode ); ?>" role="group" aria-labelledby="<?php echo esc_attr( $label_id ); ?>" data-contact-preview-field="<?php echo esc_attr( $field['key'] ); ?>"<?php if ( ! $preview ) : ?> data-ui-contact-table data-schema="<?php echo esc_attr( $field['table_schema'] ?? self::schema( $field ) ); ?>" data-min-rows="<?php echo esc_attr( (string) $minimum ); ?>" data-max-rows="<?php echo esc_attr( (string) $maximum ); ?>"<?php endif; ?>>
             <span id="<?php echo esc_attr( $label_id ); ?>"><?php echo esc_html( $field['label'] ); ?><?php if ( $field['required'] ) : ?><i aria-hidden="true">*</i><?php endif; ?></span>
             <?php if ( '' !== $field['placeholder'] ) : ?><small><?php echo esc_html( $field['placeholder'] ); ?></small><?php endif; ?>
             <?php if ( ! $preview ) : ?><input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="" data-ui-contact-table-value><?php endif; ?>
@@ -249,11 +297,11 @@ final class HMDIA_Registration_Contact_Table {
                         <?php foreach ( $columns as $column ) : ?><th scope="col"><?php echo esc_html( $column['label'] ); ?><?php if ( $column['required'] ) : ?><i aria-hidden="true">*</i><?php endif; ?></th><?php endforeach; ?>
                         <?php if ( ! $fixed ) : ?><th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Row actions', 'hmdia-login-registration' ); ?></span></th><?php endif; ?>
                     </tr></thead>
-                    <tbody><?php foreach ( $row_labels as $index => $row_label ) { self::render_row( $columns, $preview, $field['table_row_labels'][ $index ] ?? $row_label ); } ?></tbody>
+                    <tbody><?php foreach ( $row_labels as $index => $row_label ) { self::render_row( $columns, $preview, $fixed ? ( $field['table_row_labels'][ $index ] ?? $row_label ) : '' ); } ?></tbody>
                 </table>
             </div>
             <?php if ( ! $fixed ) : ?>
-                <button type="button" class="ui-contact-table-action" data-ui-contact-table-add<?php disabled( $preview ); ?>><?php esc_html_e( 'Add row', 'hmdia-login-registration' ); ?></button>
+                <button type="button" class="ui-contact-table-action" data-ui-contact-table-add<?php disabled( $preview || $minimum >= $maximum ); ?>><?php esc_html_e( 'Add row', 'hmdia-login-registration' ); ?></button>
                 <?php if ( ! $preview ) : ?><template data-ui-contact-table-row><?php self::render_row( $columns, false ); ?></template><?php endif; ?>
             <?php endif; ?>
             <?php HMDIA_Registration_Settings::render_field_description( $field['description'] ?? '' ); ?>
@@ -267,6 +315,7 @@ final class HMDIA_Registration_Contact_Table {
             <?php if ( '' !== $row_label ) : ?><th scope="row"><?php echo esc_html( $row_label ); ?></th><?php endif; ?>
             <?php foreach ( $columns as $column ) : ?>
                 <?php
+                $default = $column['default_value'] ?? '';
                 $cell_label = $column['label'];
                 if ( '' !== $row_label ) {
                     /* translators: 1: Column label, 2: Row label. */
@@ -279,11 +328,11 @@ final class HMDIA_Registration_Contact_Table {
                         <div class="ui-choice-scope" data-ui-choice-select>
                             <select aria-label="<?php echo esc_attr( $cell_label ); ?>"<?php if ( $column['required'] ) : ?> aria-required="true"<?php endif; ?> data-ui-contact-table-cell data-ui-contact-multi-native data-sav-native-select data-placeholder="<?php echo esc_attr( $placeholder ); ?>"<?php disabled( $preview ); ?>>
                                 <option value=""><?php echo esc_html( $placeholder ); ?></option>
-                                <?php foreach ( $column['options'] as $option ) : ?><option value="<?php echo esc_attr( $option ); ?>"><?php echo esc_html( $column['option_labels'][ $option ] ?? $option ); ?></option><?php endforeach; ?>
+                                <?php foreach ( $column['options'] as $option ) : ?><option value="<?php echo esc_attr( $option ); ?>"<?php selected( $default, $option ); ?>><?php echo esc_html( $column['option_labels'][ $option ] ?? $option ); ?></option><?php endforeach; ?>
                             </select>
                         </div>
                     <?php else : ?>
-                        <input type="text" inputmode="<?php echo esc_attr( 'email' === $column['type'] ? 'email' : ( 'number' === $column['type'] ? 'decimal' : 'text' ) ); ?>" maxlength="<?php echo esc_attr( (string) self::CELL_LENGTH ); ?>" placeholder="<?php echo esc_attr( $column['placeholder'] ); ?>" aria-label="<?php echo esc_attr( $cell_label ); ?>"<?php if ( $column['required'] ) : ?> aria-required="true"<?php endif; ?> data-ui-contact-table-cell<?php disabled( $preview ); ?>>
+                        <input type="text" value="<?php echo esc_attr( $default ); ?>" inputmode="<?php echo esc_attr( 'email' === $column['type'] ? 'email' : ( 'number' === $column['type'] ? 'decimal' : 'text' ) ); ?>" maxlength="<?php echo esc_attr( (string) self::CELL_LENGTH ); ?>" placeholder="<?php echo esc_attr( $column['placeholder'] ); ?>" aria-label="<?php echo esc_attr( $cell_label ); ?>"<?php if ( $column['required'] ) : ?> aria-required="true"<?php endif; ?> data-ui-contact-table-cell<?php disabled( $preview ); ?>>
                     <?php endif; ?>
                 </td>
             <?php endforeach; ?>
@@ -304,6 +353,18 @@ final class HMDIA_Registration_Contact_Table {
                     <option value="visitor"<?php selected( $mode, 'visitor' ); ?>><?php esc_html_e( 'Visitor-added rows', 'hmdia-login-registration' ); ?></option>
                 </select>
             </label>
+            <div class="sav-contact-table-rows" data-sav-contact-table-limits<?php echo 'visitor' === $mode ? '' : ' hidden'; ?>>
+                <div class="sav-grid two compact sav-control-grid">
+                    <label class="sav-field">
+                        <span><?php esc_html_e( 'Minimum rows', 'hmdia-login-registration' ); ?></span>
+                        <input type="number" name="hmdia_contact[fields][<?php echo esc_attr( $index ); ?>][table_min_rows]" min="1" max="<?php echo esc_attr( (string) self::MAX_ROWS ); ?>" placeholder="1" value="<?php echo esc_attr( $field['table_min_rows'] ?? '' ); ?>" data-table-min-rows<?php disabled( 'visitor' !== $mode ); ?>>
+                    </label>
+                    <label class="sav-field">
+                        <span><?php esc_html_e( 'Maximum rows', 'hmdia-login-registration' ); ?></span>
+                        <input type="number" name="hmdia_contact[fields][<?php echo esc_attr( $index ); ?>][table_max_rows]" min="1" max="<?php echo esc_attr( (string) self::MAX_ROWS ); ?>" placeholder="<?php echo esc_attr( (string) self::MAX_ROWS ); ?>" value="<?php echo esc_attr( $field['table_max_rows'] ?? '' ); ?>" data-table-max-rows<?php disabled( 'visitor' !== $mode ); ?>>
+                    </label>
+                </div>
+            </div>
             <div class="sav-contact-table-rows" data-sav-contact-table-rows-editor<?php echo 'fixed' === $mode ? '' : ' hidden'; ?>>
                 <strong><?php esc_html_e( 'Rows', 'hmdia-login-registration' ); ?></strong>
                 <input type="hidden" name="hmdia_contact[fields][<?php echo esc_attr( $index ); ?>][table_rows]" value="<?php echo esc_attr( (string) wp_json_encode( $field['table_rows'] ?? array() ) ); ?>" data-sav-contact-table-rows<?php disabled( ! $is_table ); ?>>
@@ -341,6 +402,8 @@ final class HMDIA_Registration_Contact_Table {
                         <span class="sav-switch"><input type="checkbox" data-table-column-required><i aria-hidden="true"></i></span>
                     </label>
                     <label class="sav-field sav-contact-table-options" hidden><span><?php esc_html_e( 'Dropdown choices (one per line)', 'hmdia-login-registration' ); ?></span><textarea data-table-column-options rows="3" maxlength="2420"></textarea></label>
+                    <label class="sav-field sav-contact-table-options"><span><?php esc_html_e( 'Default value', 'hmdia-login-registration' ); ?></span><input type="text" maxlength="<?php echo esc_attr( (string) self::CELL_LENGTH ); ?>" data-table-column-default></label>
+                    <label class="sav-field sav-contact-table-options" hidden><span><?php esc_html_e( 'Default value', 'hmdia-login-registration' ); ?></span><select data-table-column-default-choice data-sav-native-select></select></label>
                 </div>
             </template>
         </div>

@@ -24,6 +24,19 @@ final class HMDIA_Registration_Multilingual {
                 self::field_text( $field, 'Registration', true );
             }
         }
+        foreach ( $settings[ HMDIA_Registration_Forms::KEY ]['items'] ?? array() as $id => $form ) {
+            if ( ! $id ) { continue; }
+            $context = self::registration_context( $id );
+            foreach ( $form['settings']['reg_custom_fields'] ?? array() as $field ) {
+                if ( ! empty( $field['key'] ) ) {
+                    self::field_text( $field, $context, true );
+                }
+            }
+            self::step_text( $form['flow']['steps'] ?? array(), 'registration', $id, true );
+            foreach ( array( 'reg_title', 'reg_subtitle', 'reg_button', 'reg_passwordless_button' ) as $key ) {
+                self::text( $form['settings'][ $key ] ?? '', $context . ' / ' . $key, true );
+            }
+        }
         foreach ( HMDIA_Registration_Contact_Form::form_choices() as $form_id => $unused ) {
             // Register only actual saved custom values, not runtime gettext defaults.
             $record = $form_id ? HMDIA_Registration_Contact_Form::stored_form( $form_id ) : array();
@@ -107,12 +120,17 @@ final class HMDIA_Registration_Multilingual {
         return $field;
     }
 
+    public static function registration_context( $id = null ) {
+        $id = $id ?? HMDIA_Registration_Forms::active();
+        return $id ? 'Registration ' . $id : 'Registration';
+    }
+
     public static function contact_context( $form_id ) {
         return $form_id ? 'Contact ' . $form_id : 'Contact';
     }
 
     public static function step_text( $labels, $surface, $form_id, $register = false ) {
-        $context = 'contact' === $surface ? self::contact_context( $form_id ) : 'Registration';
+        $context = 'contact' === $surface ? self::contact_context( $form_id ) : self::registration_context( $form_id );
         foreach ( $labels as $index => $label ) {
             $labels[ $index ] = self::text( $label, $context . ' / step ' . ( (int) $index + 1 ), $register );
         }

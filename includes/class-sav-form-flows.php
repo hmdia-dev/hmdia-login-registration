@@ -309,6 +309,9 @@ final class HMDIA_Registration_Form_Flows {
 
     public static function settings( $surface, $schema = null ) {
         $schema = is_array( $schema ) ? $schema : self::schema( $surface );
+        if ( 'registration' === $surface && HMDIA_Registration_Forms::active() ) {
+            return self::sanitize_flow( HMDIA_Registration_Forms::flow( HMDIA_Registration_Forms::active() ), $schema );
+        }
         $saved = get_option( self::OPTION, array() );
         return self::sanitize_flow( is_array( $saved ) && isset( $saved[ $surface ] ) ? $saved[ $surface ] : self::defaults(), $schema );
     }
@@ -381,6 +384,13 @@ final class HMDIA_Registration_Form_Flows {
         if ( ! $core_candidate && isset( $_POST['sav'] ) && is_array( $_POST['sav'] ) ) {
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Public Core input sanitizer and field-definition sanitizer normalize this nonce-verified candidate without writing settings.
             $core_candidate = HMDIA_Registration_Settings::sanitize_settings_input( wp_unslash( $_POST['sav'] ) );
+            if ( isset( $core_candidate['registration_editor'] ) ) {
+                $core_candidate += array(
+                    'reg_custom_fields' => array(), 'reg_show_username' => 0,
+                    'reg_show_first_name' => 0, 'reg_show_last_name' => 0,
+                    'reg_show_phone' => 0, 'reg_show_email' => 0, 'reg_show_password_confirm' => 0,
+                );
+            }
             if ( isset( $core_candidate['reg_custom_fields'] ) ) { $core_candidate['reg_custom_fields'] = HMDIA_Registration_Registration_Fields::sanitize_definitions( $core_candidate['reg_custom_fields'] ); }
         }
         foreach ( $posted as $surface => $json ) {
@@ -395,6 +405,13 @@ final class HMDIA_Registration_Form_Flows {
                 $override = HMDIA_Registration_Contact_Form::sanitize_settings( wp_unslash( $_POST['hmdia_contact'] ) );
             }
             $schema = self::schema( $surface, $override );
+            if ( 'registration' === $surface && HMDIA_Registration_Forms::posted_id() > 0 ) {
+                $previous = HMDIA_Registration_Forms::flow( HMDIA_Registration_Forms::posted_id() );
+                $flow = self::sanitize_default_update( $raw, $schema, $previous );
+                if ( is_wp_error( $flow ) ) { return $flow; }
+                HMDIA_Registration_Forms::stage_flow( $flow );
+                continue;
+            }
             $flow = self::sanitize_default_update( $raw, $schema, $candidate[ $surface ] ?? array() );
             if ( is_wp_error( $flow ) ) { return $flow; }
             $candidate[ $surface ] = $flow;
@@ -630,7 +647,7 @@ final class HMDIA_Registration_Form_Flows {
         self::enqueue_frontend();
         $parent_url = $preview ? wp_parse_url( admin_url( '/' ) ) : array();
         $parent_origin = isset( $parent_url['scheme'], $parent_url['host'] ) ? $parent_url['scheme'] . '://' . $parent_url['host'] . ( isset( $parent_url['port'] ) ? ':' . $parent_url['port'] : '' ) : '';
-        $config = array( 'enabled' => $flow['enabled'], 'surface' => $surface, 'formId' => (string) $form_id, 'steps' => $preview ? $flow['steps'] : HMDIA_Registration_Multilingual::step_text( $flow['steps'], $surface, $form_id ), 'assignments' => $flow['assignments'], 'fields' => $schema, 'conditions' => $conditions, 'conditionsSupported' => $conditions_supported, 'preview' => (bool) $preview, 'parentOrigin' => $parent_origin );
+        $config = array( 'enabled' => $flow['enabled'], 'surface' => $surface, 'formId' => (string) $form_id, 'steps' => $preview ? $flow['steps'] : HMDIA_Registration_Multilingual::step_text( $flow['steps'], $surface, 'registration' === $surface ? HMDIA_Registration_Forms::active() : $form_id ), 'assignments' => $flow['assignments'], 'fields' => $schema, 'conditions' => $conditions, 'conditionsSupported' => $conditions_supported, 'preview' => (bool) $preview, 'parentOrigin' => $parent_origin );
         $config['strings'] = array(
             'next' => __( 'Next', 'hmdia-login-registration' ),
             'back' => __( 'Back', 'hmdia-login-registration' ),

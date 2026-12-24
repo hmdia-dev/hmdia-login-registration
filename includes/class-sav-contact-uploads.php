@@ -42,14 +42,44 @@ final class HMDIA_Registration_Contact_Uploads {
         return is_array( $field ) && isset( $field['type'], $field['key'] ) && 'file' === $field['type'] && is_string( $field['key'] ) && preg_match( '/\A[a-z0-9_-]{1,50}\z/', $field['key'] ) && ( ! array_key_exists( 'enabled', $field ) || ! empty( $field['enabled'] ) );
     }
 
+    /** Parse either one file or the parallel arrays generated for multiple uploads. */
+    public static function validate_files( $raw, $field ) {
+        $error = self::error( __( 'The document upload request is invalid.', 'hmdia-login-registration' ) );
+        if ( ! is_array( $raw ) || ! isset( $raw['name'] ) ) { return $error; }
+        $files = array();
+        if ( is_array( $raw['name'] ) ) {
+            $count = count( $raw['name'] );
+            $limit = HMDIA_Field_Uploads::count_limit( $field );
+            if ( ! $count || $limit < 2 || $count > $limit ) {
+                return self::error( sprintf( /* translators: %s: file count limit. */ __( 'Maximum number of files is %s.', 'hmdia-login-registration' ), $limit ) );
+            }
+            $indices = range( 0, $count - 1 );
+            foreach ( $raw as $key => $parts ) {
+                if ( ! is_array( $parts ) || array_keys( $parts ) !== $indices ) { return $error; }
+                foreach ( $parts as $index => $part ) { $files[ $index ][ $key ] = $part; }
+            }
+        } else {
+            $files[] = $raw;
+        }
+        $validated = array();
+        foreach ( $files as $file ) {
+            $file = self::validate_file( $file, $field );
+            if ( is_wp_error( $file ) ) { return $file; }
+            if ( null === $file ) { return count( $files ) === 1 ? array() : $error; }
+            if ( isset( $validated[ $file['tmp_name'] ] ) ) { return $error; }
+            $validated[ $file['tmp_name'] ] = $file;
+        }
+        return array_values( $validated );
+    }
+
     /** Check one PHP upload descriptor before any attachment is created. */
-    private static function validate_file( $file ) {
+    private static function validate_file( $file, $field ) {
         $parts = array( 'name', 'type', 'tmp_name', 'error', 'size' );
         if ( ! is_array( $file ) || array_diff( $parts, array_keys( $file ) ) || array_diff( array_keys( $file ), array_merge( $parts, array( 'full_path' ) ) ) ) {
             return self::error( __( 'The document upload request is invalid.', 'hmdia-login-registration' ) );
         }
         foreach ( $file as $part ) {
-            if ( ! is_scalar( $part ) ) { return self::error( __( 'Choose one document for each upload field.', 'hmdia-login-registration' ) ); }
+            if ( ! is_scalar( $part ) ) { return self::error( __( 'The document upload request is invalid.', 'hmdia-login-registration' ) ); }
         }
         if ( ! is_string( $file['name'] ) || ! is_string( $file['type'] ) || ! is_string( $file['tmp_name'] ) || ( isset( $file['full_path'] ) && ! is_string( $file['full_path'] ) ) || ( ! is_int( $file['error'] ) && ! is_string( $file['error'] ) ) || ( ! is_int( $file['size'] ) && ! is_string( $file['size'] ) ) || ! preg_match( '/\A[0-9]+\z/', (string) $file['error'] ) || ! preg_match( '/\A[0-9]+\z/', (string) $file['size'] ) || false !== strpos( $file['name'] . $file['tmp_name'], "\0" ) ) {
             return self::error( __( 'The document upload request is invalid.', 'hmdia-login-registration' ) );
@@ -58,17 +88,21 @@ final class HMDIA_Registration_Contact_Uploads {
             return '' === $file['name'] && '' === $file['tmp_name'] && 0 === (int) $file['size'] ? null : self::error( __( 'The document upload request is invalid.', 'hmdia-login-registration' ) );
         }
         if ( UPLOAD_ERR_OK !== (int) $file['error'] ) {
-            return self::error( __( 'The document could not be uploaded. Choose a file of 5 MB or smaller and try again.', 'hmdia-login-registration' ) );
+            return self::error( __( 'The document could not be uploaded. Check the file size and try again.', 'hmdia-login-registration' ) );
         }
         if ( '' === $file['name'] || '' === $file['tmp_name'] || ! is_uploaded_file( $file['tmp_name'] ) || ! is_file( $file['tmp_name'] ) || is_link( $file['tmp_name'] ) ) {
-            return self::error( __( 'Choose a valid document of 5 MB or smaller.', 'hmdia-login-registration' ) );
+            return self::error( __( 'Choose a valid document.', 'hmdia-login-registration' ) );
         }
         $size = filesize( $file['tmp_name'] );
-        if ( false === $size || $size > self::MAX_FILE_BYTES || $size !== (int) $file['size'] ) {
-            return self::error( __( 'Choose a valid document of 5 MB or smaller.', 'hmdia-login-registration' ) );
+        $limit = HMDIA_Field_Uploads::limit( $field );
+        if ( false === $size || $size > $limit || $size !== (int) $file['size'] ) {
+            return self::error( sprintf( /* translators: %s: maximum file size. */ __( 'Choose a valid document of %s or smaller.', 'hmdia-login-registration' ), size_format( $limit, 2 ) ) );
         }
-        $type = wp_check_filetype_and_ext( $file['tmp_name'], sanitize_file_name( $file['name'] ), HMDIA_Registration_Registration_Fields::allowed_upload_mimes() );
-        if ( empty( $type['ext'] ) || empty( $type['type'] ) ) {
+        $mimes = HMDIA_Field_Uploads::mimes( $field );
+        $file['name'] = sanitize_file_name( $file['name'] );
+        $original = wp_check_filetype( $file['name'], $mimes );
+        $type = wp_check_filetype_and_ext( $file['tmp_name'], $file['name'], $mimes );
+        if ( ! $mimes || empty( $original['ext'] ) || empty( $type['ext'] ) || empty( $type['type'] ) || $original['type'] !== $type['type'] || ! in_array( $type['type'], $mimes, true ) ) {
             return self::error( __( 'This document type is not allowed.', 'hmdia-login-registration' ) );
         }
         if ( ! self::verified_mime( $file['tmp_name'], $type['type'], $size ) ) {
@@ -133,26 +167,26 @@ final class HMDIA_Registration_Contact_Uploads {
         $uploads = array();
         $total = 0;
         foreach ( $known as $name => $field ) {
-            $file = array_key_exists( $name, $files ) ? self::validate_file( $files[ $name ] ) : null;
-            if ( is_wp_error( $file ) ) { return $file; }
-            if ( null === $file ) {
+            $selected = array_key_exists( $name, $files ) ? self::validate_files( $files[ $name ], $field ) : array();
+            if ( is_wp_error( $selected ) ) { return $selected; }
+            if ( ! $selected ) {
                 if ( ! empty( $field['required'] ) ) {
                     return self::error( sprintf( /* translators: %s: upload field label. */ __( '%s is required.', 'hmdia-login-registration' ), isset( $field['label'] ) && is_scalar( $field['label'] ) ? sanitize_text_field( (string) $field['label'] ) : __( 'Document', 'hmdia-login-registration' ) ) );
                 }
                 continue;
             }
-            $total += (int) $file['size'];
+            $total += array_sum( array_column( $selected, 'size' ) );
             if ( $total > self::MAX_TOTAL_BYTES ) {
                 return self::error( __( 'The combined documents must be 20 MB or smaller.', 'hmdia-login-registration' ) );
             }
-            $uploads[ $field['key'] ] = $file;
+            $uploads[ $field['key'] ] = ! empty( $field['upload_rules']['multiple'] ) ? $selected : $selected[0];
         }
         return $uploads;
     }
 
     public static function stage( $field, $file ) {
         if ( ! self::file_field( $field ) ) { return self::error( __( 'The document upload field is unavailable.', 'hmdia-login-registration' ) ); }
-        $file = self::validate_file( $file );
+        $file = self::validate_file( $file, $field );
         if ( is_wp_error( $file ) ) { return $file; }
         if ( null === $file ) { return self::error( __( 'Choose a document to upload.', 'hmdia-login-registration' ) ); }
         if ( array_sum( self::$staged ) + (int) $file['size'] > self::MAX_TOTAL_BYTES ) { return self::error( __( 'The combined documents must be 20 MB or smaller.', 'hmdia-login-registration' ) ); }

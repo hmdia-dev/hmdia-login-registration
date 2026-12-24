@@ -148,6 +148,69 @@ final class HMDIA_Registration_Field_Storage {
         return true;
     }
 
+    /** Include older fields even when their form no longer exists. */
+    private static function legacy_fields( $user_id ) {
+        $keys = array();
+        foreach ( array_keys( get_user_meta( $user_id ) ) as $name ) {
+            $key = HMDIA_Registration_Compatibility::canonical_meta_key( $name );
+            if ( preg_match( '/\Ahmdia_registration_reg_field_([a-z0-9_-]+)\z/', $key, $match ) ) {
+                $keys[ $key ] = $match[1];
+            }
+        }
+        return $keys;
+    }
+
+    private static function site_owners( $user_id ) {
+        foreach ( get_user_meta( $user_id, self::OWNERS ) as $owner ) {
+            if ( is_array( $owner ) && ( $owner['site'] ?? 0 ) === get_current_blog_id()
+                && is_string( $owner['field'] ?? null ) && self::safe_key( $owner['name'] ?? '' )
+                && is_int( $owner['mid'] ?? null ) && $owner['mid'] > 0 ) {
+                yield $owner;
+            }
+        }
+    }
+
+    public static function personal_values( $user_id ) {
+        foreach ( self::legacy_fields( $user_id ) as $name => $key ) {
+            yield $key => get_user_meta( $user_id, $name, true );
+        }
+        foreach ( self::site_owners( $user_id ) as $owner ) {
+            $entry = self::matching_entry( $user_id, $owner );
+            if ( $entry ) {
+                yield $owner['field'] => $entry->meta_value;
+            }
+        }
+    }
+
+    /** Delete only the exact short-key rows recorded for this site and user. */
+    public static function erase_personal_values( $user_id, &$retained ) {
+        global $wpdb;
+        $removed = false;
+        foreach ( self::legacy_fields( $user_id ) as $name => $key ) {
+            $removed = delete_user_meta( $user_id, $name ) || $removed;
+            if ( metadata_exists( 'user', $user_id, $name ) ) {
+                $retained = true;
+            }
+        }
+        foreach ( self::site_owners( $user_id ) as $owner ) {
+            $entry = self::matching_entry( $user_id, $owner );
+            if ( $wpdb->last_error || ( $entry && ! delete_metadata_by_mid( 'user', $entry->umeta_id ) ) ) {
+                $retained = true;
+                continue;
+            }
+            if ( $entry ) {
+                $removed = true;
+            }
+            // A missing or reassigned row permits removing only the stale ownership marker.
+            if ( delete_user_meta( $user_id, self::OWNERS, $owner ) ) {
+                $removed = true;
+            } else {
+                $retained = true;
+            }
+        }
+        return $removed;
+    }
+
     /** Called only on opted-in uninstall, before the normal cleanup removes the ownership records. */
     public static function uninstall() {
         if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {

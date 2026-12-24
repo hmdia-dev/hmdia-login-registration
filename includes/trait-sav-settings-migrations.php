@@ -338,8 +338,8 @@ trait HMDIA_Registration_Settings_Migrations {
     }
 
     /**
-     * v1.9.397 aligns the Account designer's page and field backgrounds with
-     * the requested white defaults for existing installations as well as new ones.
+     * v1.9.397 uses white page and field backgrounds in the Account designer
+     * for both new and existing installations.
      */
     private static function maybe_upgrade_19397() {
         $settings = get_option( 'hmdia_registration_settings', array() );
@@ -636,9 +636,9 @@ trait HMDIA_Registration_Settings_Migrations {
     }
 
     /**
-     * v1.9.319 separates the old shared Email accent into Button/Code controls
-     * and refreshes untouched Logo, Content and Footer stock design values to
-     * the supplied reference defaults. Customized values are preserved.
+     * v1.9.319 separates the email accent into button and code controls.
+     * Refresh the Logo, Content and Footer defaults while preserving
+     * customized values.
      */
     private static function maybe_upgrade_19319() {
         if ( get_option( 'hmdia_registration_migrated_1_9_319', false ) ) {

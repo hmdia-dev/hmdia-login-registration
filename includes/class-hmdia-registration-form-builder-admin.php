@@ -164,12 +164,13 @@ final class HMDIA_Registration_Form_Builder_Admin {
                         <button type="button" data-tab="<?php echo esc_attr( $key ); ?>"<?php echo 'general' === $key ? ' class="active"' : ''; ?>><?php echo esc_html( $label ); ?></button>
                     <?php endif; ?>
                 <?php endforeach; ?>
+                <?php if ( ! $link_to_settings ) : ?>
+                    <button type="button" class="hmdia-registration-header-feedback" data-tab="feedback"><?php esc_html_e( 'Feedback', 'hmdia-login-registration' ); ?></button>
+                <?php endif; ?>
             </div>
             <div class="hmdia-registration-header-meta">
                 <?php if ( $link_to_settings ) : ?>
                     <a class="hmdia-registration-header-feedback" href="<?php echo esc_url( $settings_url . '#feedback' ); ?>"><?php esc_html_e( 'Feedback', 'hmdia-login-registration' ); ?></a>
-                <?php else : ?>
-                    <button type="button" class="hmdia-registration-header-feedback" data-tab="feedback"><?php esc_html_e( 'Feedback', 'hmdia-login-registration' ); ?></button>
                 <?php endif; ?>
                 <a class="hmdia-registration-header-documentation" href="<?php echo esc_url( 'https://hmdia.com/docs/getting-started/' ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'hmdia-login-registration' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'hmdia-login-registration' ); ?></span></a>
                 <span class="hmdia-registration-header-version"><?php echo esc_html( sprintf( /* translators: %s: plugin version. */ __( 'Version %s', 'hmdia-login-registration' ), HMDIA_REGISTRATION_VERSION ) ); ?></span>

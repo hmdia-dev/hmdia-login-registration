@@ -95,6 +95,12 @@ final class HMDIA_Registration_Plugin {
     }
 
     private function __construct() {
+        add_filter( 'pre_update_option_hmdia_registration_settings', array( 'HMDIA_Registration_Forms', 'preserve_registry' ), 10, 2 );
+        if ( is_admin() ) {
+            add_action( 'wp_ajax_hmdia_registration_manage_form', array( 'HMDIA_Registration_Forms', 'manage' ) );
+            HMDIA_Registration_User_Actions::init();
+            HMDIA_Registration_Analytics::init();
+        }
         new HMDIA_Registration_Settings();
         new HMDIA_Registration_Form_Submissions();
         new HMDIA_Registration_Registration_Access();

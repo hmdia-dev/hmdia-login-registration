@@ -145,6 +145,20 @@ final class HMDIA_Registration_Email_Language {
         if ( ( ! $polylang && ! $wpml ) || ! current_user_can( 'manage_options' ) ) {
             return;
         }
+        foreach ( HMDIA_Registration_Forms::choices() as $form_id => $label ) {
+            $mail = HMDIA_Registration_Forms::record( $form_id )['emails'] ?? array();
+            if ( empty( $mail['custom'] ) ) {
+                continue;
+            }
+            foreach ( $mail['templates'] as $key => $text ) {
+                $context = HMDIA_Registration_Form_Emails::context( $form_id ) . $key;
+                if ( $polylang ) {
+                    pll_register_string( $context, $text, self::DOMAIN, true );
+                } else {
+                    do_action( 'wpml_register_single_string', self::DOMAIN, $context, $text );
+                }
+            }
+        }
         foreach ( HMDIA_Registration_Settings::defaults() as $key => $default ) {
             if ( 'email_footer' !== $key && ! preg_match( '/_(?:subject|body)$/D', $key ) ) {
                 continue;

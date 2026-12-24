@@ -351,12 +351,7 @@ trait HMDIA_Registration_Settings_Wizard {
             $out['email_from_name'] = sanitize_text_field( (string) $input['email_from_name'] );
         }
 
-        $roles = self::registration_roles();
-        $role  = isset( $input['registration_role'] ) ? sanitize_key( (string) $input['registration_role'] ) : sanitize_key( (string) $current['registration_role'] );
-        if ( ! isset( $roles[ $role ] ) ) {
-            $role = self::registration_role_fallback( $roles );
-        }
-        $out['registration_role'] = $role;
+        $out['registration_role'] = self::sanitize_registration_role( $input['registration_role'] ?? $current['registration_role'] );
 
         // The Free wizard configures verification for the Email & Password
         // registration model only. If a paid Passwordless/Phone model is already
@@ -469,7 +464,7 @@ trait HMDIA_Registration_Settings_Wizard {
         $sender_name = array_key_exists( 'email_from_name', $stored_settings )
             ? $settings['email_from_name']
             : sanitize_text_field( wp_specialchars_decode( get_option( 'blogname', '' ), ENT_QUOTES ) );
-        $roles               = self::registration_roles();
+        $roles               = self::registration_role_options();
         $registration_method = isset( $settings['registration_method'] ) ? sanitize_key( (string) $settings['registration_method'] ) : 'password';
         $verification_locked = 'password' !== $registration_method;
         $verification        = isset( $settings['registration_verification_method'] ) ? sanitize_key( (string) $settings['registration_verification_method'] ) : 'none';
@@ -618,6 +613,7 @@ trait HMDIA_Registration_Settings_Wizard {
                                     <option value="<?php echo esc_attr( $role_key ); ?>" <?php selected( $settings['registration_role'], $role_key ); ?>><?php echo esc_html( $role_label ); ?></option>
                                 <?php endforeach; ?>
                             </select>
+                            <?php HMDIA_Registration_Forms::role_notice(); ?>
                         </div>
 
                         <div class="sav-wizard-field-card">

@@ -265,7 +265,7 @@
 .ui-registration-layout-slot .ui-custom-field-body{padding:9px!important}
 
 /* v1.9.374 — extended Registration field types. */
-.ui-custom-number-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.ui-custom-number-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .ui-custom-number-settings[hidden],.ui-custom-hidden-settings[hidden],.ui-custom-file-note[hidden],.ui-custom-address-note[hidden],.ui-registration-fields-builder .ui-cf-placeholder[hidden]{display:none!important}
 .sav-admin-wrap .ui-registration-fields-builder [data-ui-cf-options-layout-wrap][hidden]{display:none!important}
 .ui-custom-number-settings .ui-field,.ui-custom-hidden-settings{display:grid!important;gap:5px!important;margin:0!important;min-width:0}

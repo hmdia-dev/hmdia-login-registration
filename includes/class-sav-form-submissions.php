@@ -228,13 +228,18 @@ final class HMDIA_Registration_Form_Submissions {
                 $keys_by_retention[ $days ][] = $form_key;
             }
         }
+        $pruned = false;
         foreach ( $keys_by_retention as $days => $keys ) {
             $cutoff = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
             foreach ( array_chunk( $keys, 100 ) as $batch ) {
                 $placeholders = implode( ', ', array_fill( 0, count( $batch ), '%s' ) );
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- Plugin-owned table, generated placeholders and bound filter values.
-                $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE form_key IN ({$placeholders}) AND created_at < %s", array_merge( $batch, array( $cutoff ) ) ) );
+                $deleted = $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE form_key IN ({$placeholders}) AND created_at < %s", array_merge( $batch, array( $cutoff ) ) ) );
+                $pruned = $deleted > 0 || $pruned;
             }
+        }
+        if ( $pruned ) {
+            do_action( 'hmdia_registration_contact_submissions_pruned' );
         }
     }
 
@@ -253,7 +258,8 @@ final class HMDIA_Registration_Form_Submissions {
         $form_label = sanitize_text_field( isset( $data['form_label'] ) ? $data['form_label'] : '' );
         $payload = isset( $data['payload'] ) && is_array( $data['payload'] ) ? $data['payload'] : array();
         $payload = array_map( static function ( $value ) {
-            return is_scalar( $value ) ? HMDIA_Registration_Contact_Form::limit_text_bytes( sanitize_textarea_field( (string) $value ), 10000 ) : '';
+            // A validated 10,000-character answer can require four bytes per character.
+            return is_scalar( $value ) ? HMDIA_Registration_Contact_Form::limit_text_bytes( sanitize_textarea_field( (string) $value ), 40000 ) : '';
         }, $payload );
         $row = array(
             'form_key'         => $form_key,
@@ -304,7 +310,10 @@ final class HMDIA_Registration_Form_Submissions {
         $count = absint( $wpdb->get_var( "SELECT COUNT(*) FROM " . self::table_name() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Plugin-owned inbox table has no WordPress CRUD API or row cache; bounded admin/privacy reads and writes require current submission state.
         if ( $count > 10000 ) {
             $remove = $count - 10000;
-            $wpdb->query( $wpdb->prepare( "DELETE FROM " . self::table_name() . " ORDER BY id ASC LIMIT %d", $remove ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Plugin-owned inbox table has no WordPress CRUD API or row cache; bounded admin/privacy reads and writes require current submission state.
+            $deleted = $wpdb->query( $wpdb->prepare( "DELETE FROM " . self::table_name() . " ORDER BY id ASC LIMIT %d", $remove ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Plugin-owned inbox table has no WordPress CRUD API or row cache; bounded admin/privacy reads and writes require current submission state.
+            if ( $deleted > 0 ) {
+                do_action( 'hmdia_registration_contact_submissions_pruned' );
+            }
         }
         return $inserted_id;
     }
@@ -967,7 +976,10 @@ final class HMDIA_Registration_Form_Submissions {
         if ( $id && isset( $status_map[ $command ] ) && self::table_ready() ) {
             global $wpdb;
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned inbox table has no WordPress CRUD API or row cache; bounded admin/privacy reads and writes require current submission state.
-            $wpdb->update( self::table_name(), array( 'status' => $status_map[ $command ] ), array( 'id' => $id ), array( '%s' ), array( '%d' ) );
+            $updated = $wpdb->update( self::table_name(), array( 'status' => $status_map[ $command ] ), array( 'id' => $id ), array( '%s' ), array( '%d' ) );
+            if ( $updated && 'trash' === $command ) {
+                do_action( 'hmdia_registration_contact_submission_trashed', $id );
+            }
         }
         $return = isset( $_POST['return_url'] ) ? wp_validate_redirect( esc_url_raw( wp_unslash( $_POST['return_url'] ) ), self::filter_url() ) : self::filter_url();
         wp_safe_redirect( $return );

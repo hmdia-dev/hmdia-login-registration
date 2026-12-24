@@ -5897,7 +5897,7 @@ body:is(.toplevel_page_hmdia-registration-settings,.hmdia-registration-workspace
   letter-spacing:0!important;
 }
 
-/* Forms already has a dedicated header element; preserve it as the reference. */
+/* Forms uses a dedicated header element. */
 .sav-form-settings-pane-header{
   min-height:var(--sav-settings-panel-header-height)!important;
   padding:9px 16px!important;
@@ -6683,7 +6683,7 @@ body:is(.toplevel_page_hmdia-registration-settings,.hmdia-registration-workspace
   }
 }
 
-/* v1.9.203 — screenshot-style Settings Content Panel headers, without heading icons. */
+/* Settings panel headers omit heading icons. */
 .sav-admin-wrap{
   --sav-settings-content-header-bg:#EEF2FF;
   --sav-settings-content-header-color:#111827;
@@ -6756,7 +6756,7 @@ body:is(.toplevel_page_hmdia-registration-settings,.hmdia-registration-workspace
   margin:var(--sav-settings-content-header-inset) var(--sav-settings-content-header-inset) 0!important;
 }
 
-/* Title typography matches the reference: larger, dark and clean. */
+/* Settings panel title typography. */
 .sav-admin-wrap .sav-form-settings-pane-header>strong,
 .sav-admin-wrap .sav-general-settings-panel>h2,
 .sav-admin-wrap .sav-account-settings-panel>h2,
@@ -6812,7 +6812,7 @@ body:is(.toplevel_page_hmdia-registration-settings,.hmdia-registration-workspace
   display:none!important;
 }
 
-/* Header actions remain readable on the light reference background. */
+/* Preserve action contrast against the light header background. */
 .sav-admin-wrap .sav-tools-settings-panel>.sav-diagnostics-heading .button,
 .sav-admin-wrap .sav-activity-toolbar .button{
   border-color:#c7d2fe!important;
@@ -9912,7 +9912,7 @@ body.sav-account-preview-modal-open{overflow:hidden!important}
 
 
 
-/* v1.9.291 — match the requested Save action palette and keep the main tabs bar height stable. */
+/* Keep the main tab bar height stable across Save action states. */
 .sav-admin-wrap .sav-tabs{
   min-height:54px;
 }
@@ -9933,7 +9933,7 @@ body.sav-account-preview-modal-open{overflow:hidden!important}
 }
 
 
-/* v1.9.292 — force the Save settings button to the exact requested green in every normal state. */
+/* Keep the Save settings button green across its standard states. */
 .sav-admin-wrap button.button.button-primary.sav-tabs-save,
 .sav-admin-wrap button.button.button-primary.sav-tabs-save.is-pristine,
 .sav-admin-wrap button.button.button-primary.sav-tabs-save.is-saved,
@@ -10473,7 +10473,7 @@ body.sav-account-preview-modal-open{overflow:hidden!important}
   margin-top:7px!important;
 }
 
-/* v1.9.317 — repair Email Design clipping after the compact 14px pane change and keep the requested 55/45 layout at desktop/tablet widths. */
+/* Prevent clipping with compact 14px Email Design panes and retain the 55/45 split on desktops and tablets. */
 .sav-admin-wrap .sav-email-section[data-email-section-panel="canvas"] .sav-email-edit-pane,
 .sav-admin-wrap .sav-email-section[data-email-section-panel="logo"] .sav-email-edit-pane,
 .sav-admin-wrap .sav-email-section[data-email-section-panel="content"] .sav-email-edit-pane,

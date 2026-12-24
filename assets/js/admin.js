@@ -5,6 +5,31 @@
   var bound = new WeakSet();
   var validKey = /^[a-z][a-z0-9_]{0,49}$/;
 
+  window.HMDIAFieldRulesPreview = function (row) {
+    var input = row.querySelector('[data-hmdia-rule-data]');
+    if (!input || input.closest('[data-sav-contact-field-row],[data-ui-custom-field-row]') !== row) return null;
+    var data;
+    try { data = JSON.parse(input.value); }
+    catch (error) { return null; }
+    if (!data || typeof data !== 'object' || Array.isArray(data) || !Object.keys(data).length) return null;
+    var type = row.querySelector('[data-ui-cf-type],[data-sav-contact-field-type]');
+    var key = row.querySelector('[data-ui-cf-key],[data-sav-contact-field-key]');
+    var label = row.querySelector('[data-ui-cf-label],[data-sav-contact-field-label]');
+    var required = row.querySelector('[data-ui-cf-required],[data-sav-contact-field-required]');
+    if (!type || ['hidden', 'file', 'table', 'group'].indexOf(type.value) >= 0) return null;
+    data.type = type.value;
+    data.key = key ? key.value : '';
+    data.label = label ? label.value : '';
+    data.required = required && required.checked ? 1 : 0;
+    data.preview = 1;
+    var now = new Date();
+    data.today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    ['countries_allow', 'countries_block', 'preferred'].forEach(function (name) {
+      if (typeof data[name] === 'string') data[name] = data[name].toUpperCase().split(/[\s,;]+/).filter(Boolean);
+    });
+    return data;
+  };
+
   function readKeyList(control, name) {
     try {
       var values = JSON.parse(control.getAttribute('data-hmdia-field-key-' + name) || '[]');
@@ -212,6 +237,7 @@
     // The template module assigns this bridge later in the same DOM-ready
     // scope. Existing form previews can then consume template CSS without
     // publishing private settings helpers on window.
+    var savRegistrationPreviewDesign = null;
     var savDesignInjectPreviewHtml = function (html) { return html; };
     // Contact Form assigns this bridge after its builder is initialized. The
     // main save path calls it immediately before serializing hidden field keys.
@@ -936,6 +962,7 @@
     }
 
     var registrationModeSelect = document.querySelector('select[name="sav[registration_access_mode]"]');
+    var registrationApprovalSelect = document.querySelector('[data-reg-option="approval"]');
     var registrationInviteSettings = document.querySelector('[data-sav-registration-invite-settings]');
     var registrationApprovalNote = document.querySelector('[data-sav-registration-approval-note]');
     function refreshRegistrationAccessMode() {
@@ -951,6 +978,7 @@
       }
     }
     if (registrationModeSelect) registrationModeSelect.addEventListener('change', refreshRegistrationAccessMode);
+    if (registrationApprovalSelect) registrationApprovalSelect.addEventListener('change', refreshRegistrationAccessMode);
     refreshRegistrationAccessMode();
 
     var registrationAdvancedToggle = document.querySelector('[data-sav-registration-advanced-toggle]');
@@ -1025,6 +1053,9 @@
     // Preserve old bookmarks after Shortcodes/CSS moved into Tools and License
     // moved into the dedicated License & Addons tab.
     var requested = window.location.hash.replace('#', '');
+    if (!requested && transferParams.has('hmdia_reg_form')) requested = 'forms-reg';
+    var requestedRegistrationSection = /^forms-reg\/([a-z0-9][a-z0-9_-]{0,63})$/.exec(requested);
+    if (requestedRegistrationSection) requested = 'forms-reg';
     var requestedDesign = /^forms-design(?:\/([a-z0-9][a-z0-9_-]{0,63}))?$/.exec(requested);
     var requestedAccount = /^account(?:\/([a-z0-9][a-z0-9_-]{0,63}))?$/.exec(requested);
     var requestedContactWebhooks = requested === 'forms-contact-webhooks';
@@ -1048,7 +1079,7 @@
       activateToolsSection(legacyToolsSections[requested]);
       requested = 'tools';
     }
-    activate(requested || 'general', !!requested && !requestedDesign && !requestedAccount && !requestedContactWebhooks);
+    activate(requested || 'general', !!requested && !requestedDesign && !requestedAccount && !requestedContactWebhooks && !requestedRegistrationSection);
 
     var importSettingsForm = document.getElementById('sav-import-settings-form');
     if (importSettingsForm) {
@@ -1671,6 +1702,7 @@
     var contactEmailSelector = document.querySelector('[data-sav-contact-email-selector]');
     var addonEmailSelectors = document.querySelectorAll('[data-sav-addon-email-selector]');
     var activeEmailSource = 'design';
+    var registrationEmails = document.querySelector('[data-hmdia-registration-emails]');
     var emailTemplateToggleMap = {};
     var emailDesignToggleMap = {};
     var emailDesignOptionToggleMap = {
@@ -1721,8 +1753,9 @@
         return !!((emailSignin && emailSignin.checked && !savToggleIsProLocked(emailSignin)) || (twoFactorMaster && twoFactorMaster.checked && twoFactorEmail && twoFactorEmail.checked && !savToggleIsProLocked(twoFactorEmail)));
       }
       if (settingName === 'registration_access_mode') {
-        var approvalMode = document.querySelector('select[name="sav[registration_access_mode]"]');
-        return !!(approvalMode && approvalMode.value === 'admin_approval');
+        return !!((registrationModeSelect && registrationModeSelect.value === 'admin_approval') ||
+          (registrationApprovalSelect && registrationApprovalSelect.value === 'admin_approval') ||
+          document.querySelector('[data-hmdia-reg-toolbar][data-other-approval="1"]'));
       }
       var verificationSetting = savVerificationEmailReverseMap[settingName];
       if (verificationSetting) {
@@ -1958,6 +1991,7 @@
         });
         sectionName = 'canvas';
       }
+      if (registrationEmails) registrationEmails.hidden = sourceName !== 'core' && sourceName !== 'design';
       if (contactEmailSelector) contactEmailSelector.hidden = sourceName !== 'contact_form';
       addonEmailSelectors.forEach(function (selector) {
         selector.hidden = selector.getAttribute('data-sav-addon-email-selector') !== sourceName;
@@ -2014,6 +2048,75 @@
     if (requested === 'emails' && Array.from(emailSourceTabs).some(function (button) {
       return button.getAttribute('data-email-source-tab') === linkedEmailSource;
     })) initialEmailSource = linkedEmailSource;
+    if (registrationEmails) {
+      var mailPicker = registrationEmails.querySelector('[data-hmdia-email-picker]');
+      var mailSelected = mailPicker.value;
+      var inheritMail = registrationEmails.querySelector('[name="sav[form_mail_default]"]');
+      function openMailForm(next) {
+        if (settingsSaveBar && (settingsSaveBar.isBusy() || (settingsSaveBar.isDirty() && !window.confirm(mailPicker.dataset.discard)))) return;
+        var url = new URL(window.location.href);
+        ['updated', 'reset', 'validation_error', 'hmdia_contact_email_form'].forEach(function (name) { url.searchParams.delete(name); });
+        if (next === 'shared') url.searchParams.delete('hmdia_registration_email_form');
+        else url.searchParams.set('hmdia_registration_email_form', next);
+        url.searchParams.set('hmdia_email_source', activeEmailSource);
+        url.hash = 'emails';
+        window.location.assign(url.href);
+      }
+      mailPicker.addEventListener('change', function () {
+        var next = mailPicker.value;
+        if (next === mailSelected) return;
+        mailPicker.value = mailSelected;
+        mailPicker.dispatchEvent(new Event('change'));
+        openMailForm(next === '0' ? 'shared' : next);
+      });
+      var legacyMail = registrationEmails.querySelector('[data-hmdia-mail-legacy]');
+      if (legacyMail) legacyMail.addEventListener('click', function () { openMailForm(legacyMail.dataset.hmdiaMailLegacy); });
+      if (inheritMail) {
+        document.querySelectorAll('[data-hmdia-mail-editor]').forEach(function (panel) {
+          var alternate = JSON.parse(panel.dataset.hmdiaMailEditor);
+          var subject = panel.querySelector('.sav-template-subject input');
+          var body = panel.querySelector('.wp-editor-area');
+          var help = panel.querySelector('[data-hmdia-mail-shared]');
+          if (!body || !subject) return;
+          function syncMailEditor() {
+            var locked = inheritMail.checked;
+            var editor = window.tinymce && window.tinymce.get(body.id);
+            var ready = editor && editor.initialized;
+            if (locked !== (panel.dataset.inherited === '1')) {
+              // Keep both drafts separate, including edits made in Code mode.
+              var visual = ready && !editor.isHidden();
+              var current = { subject: subject.value, body: visual ? editor.getContent() : body.value };
+              subject.value = alternate.subject;
+              body.value = alternate.body;
+              if (ready) {
+                editor.setContent(alternate.body);
+                editor.undoManager.clear();
+                editor.undoManager.add();
+              }
+              alternate = current;
+              panel.dataset.inherited = locked ? '1' : '0';
+            }
+            help.hidden = !locked;
+            subject.readOnly = body.readOnly = locked;
+            panel.querySelectorAll('.wp-editor-tools, .mce-toolbar-grp, .quicktags-toolbar, [data-hmdia-mail-variables]').forEach(function (bar) {
+              bar.toggleAttribute('inert', locked);
+            });
+            if (ready) {
+              if (editor.mode && editor.mode.set) editor.mode.set(locked ? 'readonly' : 'design');
+              else if (editor.setMode) editor.setMode(locked ? 'readonly' : 'design');
+              else editor.getBody().contentEditable = locked ? 'false' : 'true';
+            }
+          }
+          panel.syncMailEditor = syncMailEditor;
+          syncMailEditor();
+          inheritMail.addEventListener('change', syncMailEditor);
+        });
+        inheritMail.addEventListener('change', function () {
+          savScheduleEmailPreview(savActiveEmailPanel(), 30);
+          window.dispatchEvent(new Event('resize'));
+        });
+      }
+    }
     var contactEmailForm = contactEmailSelector ? contactEmailSelector.querySelector('[data-sav-contact-email-form-select]') : null;
     if (contactEmailForm) {
       var selectedContactEmailForm = contactEmailForm.value;
@@ -2212,6 +2315,16 @@
       return params.toString();
     }
 
+    var registrationEditorId = settingsForm && settingsForm.querySelector('[name="hmdia_reg_edit_id"]');
+    var registrationEditorDesign = settingsForm && settingsForm.querySelector('[data-reg-option="design"]');
+    function savRegistrationPreviewOptions(body, prefix) {
+      if (prefix !== 'reg' || !registrationEditorId) return;
+      body.set('hmdia_reg_edit_id', registrationEditorId.value);
+      if (registrationEditorDesign && savRegistrationPreviewDesign) {
+        body.set('design', JSON.stringify(savRegistrationPreviewDesign()));
+      }
+    }
+
     function savLoadAuthInlinePreview(box) {
       if (!box || !window.HMDIA_Registration_Admin || !HMDIA_Registration_Admin.ajaxUrl || !HMDIA_Registration_Admin.formPreviewNonce) return;
       var prefix = box.getAttribute('data-preview-prefix') === 'login' ? 'login' : 'reg';
@@ -2233,6 +2346,7 @@
       body.set('nonce', HMDIA_Registration_Admin.formPreviewNonce);
       body.set('prefix', prefix);
       body.set('settings', savCollectAuthPreviewSettings(prefix));
+      savRegistrationPreviewOptions(body, prefix);
       fetch(HMDIA_Registration_Admin.ajaxUrl, {
         method: 'POST',
         credentials: 'same-origin',
@@ -2310,7 +2424,7 @@
           if (!name) return;
           authInlinePreviews.forEach(function (box) {
             var prefix = box.getAttribute('data-preview-prefix') === 'login' ? 'login' : 'reg';
-            if (savAuthPreviewSettingAllowed(name, prefix)) savScheduleAuthInlinePreview(box, 180);
+            if (savAuthPreviewSettingAllowed(name, prefix) || (prefix === 'reg' && target === registrationEditorDesign)) savScheduleAuthInlinePreview(box, 180);
           });
         });
       });
@@ -3589,7 +3703,7 @@
       if (name !== 'design-templates' && /^#forms-design(?:\/|$)/.test(window.location.hash) && window.history.replaceState) {
         window.history.replaceState(null, '', '#forms');
       }
-      var sourceHash = /^#forms-(reg|login|popup|contact)(?:-webhooks)?$/.exec(window.location.hash);
+      var sourceHash = /^#forms-(reg|login|popup|contact)(?:-webhooks|\/[a-z0-9_-]+)?$/.exec(window.location.hash);
       if (sourceHash && sourceHash[1] !== name && window.history.replaceState) {
         window.history.replaceState(null, '', '#forms');
       }
@@ -3689,6 +3803,7 @@
         body.set('nonce', HMDIA_Registration_Admin.formPreviewNonce);
         body.set('prefix', prefix);
         body.set('settings', savCollectFormPreviewSettings());
+        savRegistrationPreviewOptions(body, prefix);
         fetch(HMDIA_Registration_Admin.ajaxUrl, {
           method: 'POST',
           credentials: 'same-origin',
@@ -3796,6 +3911,9 @@
           settingsPaneTitle.textContent = label ? label.textContent : 'General';
         }
         if (settingsContent) settingsContent.scrollTop = 0;
+        if (prefix === 'reg' && /^#forms-reg\//.test(window.location.hash) && window.history.replaceState) {
+          window.history.replaceState(null, '', '#forms-reg/' + name);
+        }
         try { savWriteViewState('savFormDesignerSection_' + prefix, name); } catch (e) {}
       }
 
@@ -3810,6 +3928,7 @@
       });
       var storedFormSettings = 'general';
       try { storedFormSettings = savReadViewState('savFormDesignerSection_' + prefix) || 'general'; } catch (e) {}
+      if (prefix === 'reg' && requestedRegistrationSection) storedFormSettings = requestedRegistrationSection[1];
       activateFormSettings(storedFormSettings);
 
       function value(name, fallback) {
@@ -4236,6 +4355,7 @@
       function savPopupPreviewSettingAllowed(name, prefix) {
         if (name === signinPasskeyName) return true;
         if (!name || name.indexOf('sav[') !== 0) return false;
+        if (registrationEditorId && registrationEditorId.value !== '0' && name.indexOf('sav[reg_') === 0) return false;
         if (name.indexOf('sav[' + prefix + '_') === 0 || name.indexOf('sav[auth_') === 0) return true;
         if (savPopupValue('woo_popup_form_mode', 'legacy') === 'tabs' && (name.indexOf('sav[reg_') === 0 || name.indexOf('sav[login_') === 0)) return true;
         return [
@@ -5854,6 +5974,7 @@
       var mainSaveFeedbackTimer = 0;
       var mainSaveFeedbackKey = savViewPrefix ? savViewPrefix + 'settingsSaveFeedbackExpires' : '';
       var settingsSaveBar = window.HMDIA_Registration_SettingsSaveBar ? window.HMDIA_Registration_SettingsSaveBar(settingsForm) : null;
+      var syncRegistrationForm = window.HMDIA_Registration_FormsToolbar && window.HMDIA_Registration_FormsToolbar(settingsForm, settingsSaveBar);
       settingsForm.addEventListener('click', function (event) {
         var link = event.target.closest('[data-sav-settings-leave]');
         if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -6204,6 +6325,7 @@
               var field = editor.getElement && editor.getElement();
               if (field && field.form === settingsForm && editor.setDirty) editor.setDirty(false);
             });
+            if (syncRegistrationForm && result.data) syncRegistrationForm(result.data);
             document.dispatchEvent(new CustomEvent('sav:settings-saved', { detail: { design_state: result.data && result.data.design_state } }));
             if (designReturn && designReturn.value && window.history.replaceState) {
               window.history.replaceState(null, '', '#forms-design/' + encodeURIComponent(designReturn.value));
@@ -6590,7 +6712,7 @@
         event.preventDefault();
         var panel = variableButton.closest('[data-email-section-panel]');
         var token = variableButton.getAttribute('data-sav-email-variable') || '';
-        if (!panel || !token) return;
+        if (!panel || !token || variableButton.closest('[data-hmdia-mail-editor][data-inherited="1"]')) return;
 
         var inserted = false;
         if (emailVariableTarget && emailVariableTarget.panel === panel) {
@@ -6733,6 +6855,11 @@
         var editor = editorId ? window.tinyMCE.get(editorId) : null;
         if (!editor || editor.__savEmailLivePreviewBound) return;
         editor.__savEmailLivePreviewBound = true;
+        var scoped = wrap.closest('[data-hmdia-mail-editor]');
+        if (scoped && scoped.syncMailEditor) {
+          if (editor.initialized) scoped.syncMailEditor();
+          else editor.on('init', scoped.syncMailEditor);
+        }
         editor.on('focus', function () {
           emailVariableTarget = { type: 'editor', editorId: editorId, panel: wrap.closest('[data-email-section-panel]') };
         });
@@ -8477,6 +8604,7 @@
           numberSettings.hidden = !type || type.value !== 'number';
           numberSettings.querySelectorAll('[data-sav-contact-number-rule]').forEach(function (input) { input.disabled = numberSettings.hidden; });
         }
+        if (window.HMDIAFieldUploads) window.HMDIAFieldUploads.sync(row);
         var textareaSettings = row.querySelector('[data-sav-contact-textarea-settings]');
         if (textareaSettings) {
           textareaSettings.hidden = !type || type.value !== 'textarea';
@@ -8825,7 +8953,8 @@
             menu.appendChild(options); root.appendChild(native); root.appendChild(trigger); root.appendChild(menu); return root;
           }
           function buildContactPreviewField(row) {
-            var field = buildContactPreviewControl(row);
+            var rules = window.HMDIAFieldRulesPreview(row);
+            var field = buildContactPreviewControl(row, rules);
             var control = row.querySelector(':scope > [data-sav-contact-row-body] [data-hmdia-field-description]');
             var description = control ? control.value.trim() : '';
             if (description && field.nodeType === 1 && field.tagName !== 'INPUT') {
@@ -8840,10 +8969,19 @@
               if (field.classList.contains('ui-contact-group')) field.prepend(text);
               else field.appendChild(text);
             }
+            if (rules && field.nodeType === 1) {
+              var fragment = document.createDocumentFragment();
+              var marker = document.createElement('span');
+              marker.hidden = true;
+              marker.setAttribute('data-hmdia-rules', JSON.stringify(rules));
+              fragment.appendChild(marker);
+              fragment.appendChild(field);
+              return fragment;
+            }
             return field;
           }
 
-          function buildContactPreviewControl(row) {
+          function buildContactPreviewControl(row, rules) {
             var keyControl = row.querySelector('[data-sav-contact-field-key]');
             var typeControl = row.querySelector('[data-sav-contact-field-type]');
             var labelControl = row.querySelector('[data-sav-contact-field-label]');
@@ -8922,7 +9060,7 @@
               var filename = document.createElement('span'); filename.id = labelText.id + '-name'; filename.className = 'ui-upload-name'; filename.setAttribute('data-ui-file-name', ''); filename.textContent = contactFieldText.noFile || 'No file selected';
               choose.setAttribute('aria-labelledby', labelText.id + ' ' + chooseText.id + ' ' + filename.id);
               upload.appendChild(file); upload.appendChild(choose); upload.appendChild(filename); label.appendChild(upload);
-              var help = document.createElement('small'); help.className = 'ui-custom-file-help'; help.textContent = contactFieldText.fileHelp || 'JPG, PNG, WebP, PDF, DOCX or TXT. Maximum 5 MB.'; label.appendChild(help);
+              if (window.HMDIAFieldUploads) window.HMDIAFieldUploads.preview(row, label);
             } else if (type === 'textarea') {
               control = document.createElement('textarea');
               var rows = row.querySelector('[data-sav-contact-textarea-rows]');
@@ -8962,7 +9100,7 @@
                   var optionLabel = document.createElement('label');
                   optionLabel.className = 'ui-contact-radio-option';
                   var radio = document.createElement('input');
-                  radio.type = 'radio'; radio.disabled = true;
+                  radio.type = 'radio'; radio.disabled = true; radio.value = choice;
                   var optionText = document.createElement('span'); optionText.textContent = choice;
                   optionLabel.appendChild(radio); optionLabel.appendChild(optionText); choicesGroup.appendChild(optionLabel);
                 });
@@ -8973,12 +9111,25 @@
               phonePreview.className = 'ui-phone-control';
               var countryControl = row.querySelector('[data-sav-contact-field-country]');
               var countryOption = countryControl && countryControl.options[countryControl.selectedIndex];
+              if (rules && countryControl && countryOption) {
+                var preferred = rules.preferred || [];
+                var allowed = Array.from(countryControl.options).filter(function (option) {
+                  return option.value && (!rules.countries_allow || !rules.countries_allow.length || rules.countries_allow.indexOf(option.value) >= 0)
+                    && (!rules.countries_block || rules.countries_block.indexOf(option.value) < 0);
+                });
+                if (allowed.indexOf(countryOption) < 0) {
+                  countryOption = preferred.map(function (code) {
+                    return allowed.find(function (option) { return option.value === code; });
+                  }).find(Boolean) || allowed[0];
+                }
+              }
               var phoneTrigger = document.createElement('button');
               phoneTrigger.type = 'button';
               phoneTrigger.className = 'ui-phone-country';
               phoneTrigger.disabled = true;
               var phoneFlag = document.createElement('b');
               phoneFlag.setAttribute('aria-hidden', 'true');
+              phoneFlag.setAttribute('data-ui-phone-flag', '');
               phoneFlag.textContent = countryOption ? countryOption.getAttribute('data-country-flag') || '' : '';
               var phoneDial = document.createElement('span');
               phoneDial.setAttribute('data-ui-phone-dial', '');
@@ -8993,7 +9144,7 @@
               control.type = 'tel';
               control.setAttribute('data-ui-phone-local', '');
               var phoneExamples = (window.HMDIA_Registration_Admin || {}).phoneExamples || {};
-              control.placeholder = placeholder || (countryControl && phoneExamples[countryControl.value]) || '';
+              control.placeholder = placeholder || (countryOption && phoneExamples[countryOption.value]) || '';
               control.disabled = true;
               phonePreview.appendChild(control);
               label.classList.add('ui-phone-field', 'ui-phone-field-formatted');
@@ -9060,6 +9211,7 @@
             });
           }
           appendContactPreviewItems(contactList, fieldsTarget);
+          if (window.HMDIAFieldRulesInit) window.HMDIAFieldRulesInit(fieldsTarget);
           if (window.HMDIA_Contact_Multiselect) window.HMDIA_Contact_Multiselect.init(fieldsTarget);
           if (window.HMDIA_Date_Picker) window.HMDIA_Date_Picker.init(fieldsTarget);
         }
@@ -9269,6 +9421,10 @@
     }
 
     function savDesignValuesForSurface(surface, variant) {
+      if (surface === 'registration' && registrationEditorDesign && registrationEditorDesign.value) {
+        var selected = savDesignPanel(registrationEditorDesign.value);
+        if (selected && savDesignTemplateType(selected) === 'forms') return savDesignPanelValues(selected);
+      }
       // Match the frontend resolver: a present canonical template wins over
       // any older assignment snapshot, which remains preserved in the payload.
       return savDesignPanelValues(savDesignPanel(savDesignResolveTemplateId(surface, variant)));
@@ -9378,6 +9534,11 @@
       return css.replace(/(--ui-[a-z0-9-]+\s*:[^;{}]+)(?=;|})/gi, '$1!important');
     }
 
+    if (savDesignManagerRoot) {
+      savRegistrationPreviewDesign = function () {
+        return savDesignValuesForSurface('registration', 'reg');
+      };
+    }
     savDesignInjectPreviewHtml = function (html, surface, variant) {
       html = String(html || '').replace(/<style\s+id=["']sav-design-template-preview-css["'][^>]*>[\s\S]*?<\/style>/gi, '');
       var values = savDesignValuesForSurface(surface, variant);
@@ -9585,6 +9746,7 @@
       body.set('nonce', accountPreview ? HMDIA_Registration_Admin.accountPreviewNonce : HMDIA_Registration_Admin.formPreviewNonce);
       body.set('device', previewDevice);
       if (!accountPreview) body.set('prefix', prefix);
+      if (prefix === 'reg' && registrationEditorId) body.set('hmdia_reg_edit_id', registrationEditorId.value);
       if (popupPreview) body.set('variant', savDesignManagerPopupVariant);
       if (contactPreview) {
         var contactId = savDesignPreviewType === 'contact' ? '0' : savDesignPreviewType.slice('contact-'.length);
@@ -10616,6 +10778,78 @@
 
 })();
 
+
+// Compare registration choices with the site role without changing WordPress settings.
+(function (admin) {
+  'use strict';
+  var config = admin && admin.roleSettings;
+  var notices = document.querySelectorAll('[data-sav-role-mismatch]');
+  if (!config || !notices.length) return;
+
+  var globalRole = document.querySelector('select[name="sav[registration_role]"]');
+  var formRole = document.querySelector('select[data-reg-option="role"]');
+  var siteRole = config.siteRole;
+
+  function updateNotices() {
+    notices.forEach(function (notice) {
+      var select = notice.parentElement.querySelector('select');
+      if (!select) return;
+      var choice = select.value;
+      notice.hidden = !choice || choice === config.defaultChoice || choice === siteRole;
+    });
+  }
+
+  // A form without its own role initially displays Default when the site role is inherited.
+  if (globalRole && formRole && formRole.hasAttribute('data-sav-inherit-default')) {
+    var inherited = true;
+    var syncing = false;
+    formRole.addEventListener('change', function () {
+      if (!syncing) inherited = false;
+    });
+    globalRole.addEventListener('change', function () {
+      if (!inherited) return;
+      var value = globalRole.value === config.defaultChoice ? config.defaultChoice : '';
+      if (value === formRole.value) return;
+      syncing = true;
+      formRole.value = value;
+      formRole.dispatchEvent(new Event('change', { bubbles: true }));
+      syncing = false;
+    });
+    if (formRole.form) formRole.form.addEventListener('reset', function () { inherited = true; });
+  }
+
+  notices.forEach(function (notice) {
+    var select = notice.parentElement.querySelector('select');
+    if (!select) return;
+    select.addEventListener('change', updateNotices);
+    if (select.form) select.form.addEventListener('reset', function () { window.setTimeout(updateNotices, 0); });
+  });
+  updateNotices();
+
+  var refreshTimer;
+  var revision = 0;
+  function refreshSiteRole() {
+    if (document.hidden) return;
+    window.clearTimeout(refreshTimer);
+    var request = ++revision;
+    refreshTimer = window.setTimeout(function () {
+      var data = new FormData();
+      data.set('action', 'hmdia_registration_default_role');
+      data.set('nonce', config.nonce);
+      fetch(admin.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: data })
+        .then(function (response) { return response.json(); })
+        .then(function (result) {
+          if (request !== revision || !result.success || !result.data || typeof result.data.role !== 'string') return;
+          siteRole = result.data.role;
+          updateNotices();
+        })
+        .catch(function () { /* Keep the last known site role while offline. */ });
+    }, 150);
+  }
+  window.addEventListener('focus', refreshSiteRole);
+  document.addEventListener('visibilitychange', refreshSiteRole);
+  window.addEventListener('pageshow', function (event) { if (event.persisted) refreshSiteRole(); });
+}(window.HMDIA_Registration_Admin));
 
 // Confirm only an off-to-on click. Keep the real setting off until approval.
 (function () {

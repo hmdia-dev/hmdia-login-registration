@@ -131,7 +131,7 @@
     if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') return Promise.resolve('');
     var fields = [];
     new FormData(form).forEach(function (value, key) {
-      if (!/^contact_(fields|phone_local|phone_country)\[/.test(key)) return;
+      if (!/^contact_(fields|phone_local|phone_country)\[/.test(key) && (!/^hmdia_contact_file_/.test(key) || !value.name)) return;
       fields.push([key, typeof value === 'string' ? value : [value.name, value.size, value.type, value.lastModified]]);
     });
     var signature = JSON.stringify(fields);
@@ -179,11 +179,12 @@
     body.set('nonce', HMDIA_Login_Frontend.nonce);
     body.set('current_url', window.location.href);
     addGTranslateLocale(action, body);
-    return fetch(HMDIA_Login_Frontend.ajaxUrl, {
+    var upload = window.HMDIAFieldUploads && window.HMDIAFieldUploads.send(form, HMDIA_Login_Frontend.ajaxUrl, body);
+    return (upload || fetch(HMDIA_Login_Frontend.ajaxUrl, {
       method: 'POST',
       credentials: 'same-origin',
       body: body
-    }).then(function (r) {
+    })).then(function (r) {
       return r.text().then(function (text) {
         var parsed = null;
         if (text) {

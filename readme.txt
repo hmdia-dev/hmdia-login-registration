@@ -4,7 +4,7 @@ Tags: user registration, passkeys, magic link, otp, passwordless
 Requires at least: 6.4
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 2.3.9
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,14 +25,17 @@ Separate add-ons extend traffic security, frontend content submission, and WooCo
 
 * Custom login, registration, password reset and account pages.
 * Combined login and registration forms with tabs.
-* Registration forms with all field types, two-column layouts, and multiple steps.
+* Multiple registration forms with separate shortcodes, fields, steps, user roles, approval settings, and email templates.
+* Pause all HMDIA registrations or a single form.
+* Block email addresses or domains and restrict registration to allowed domains.
+* Registration analytics and CSV export for registered users.
 * Centralized form design templates with form selection and live previews.
 * Customizable email templates, branding, previews and test emails.
 * Settings import and export using portable JSON files.
 * Registration email verification using one-time codes or magic links.
 * Passwordless sign-in using Email OTP, with configurable alternative sign-in methods.
 * Email OTP and authenticator app two-factor authentication with recovery codes, required roles and an enrollment grace period.
-* Administrator approval for new registrations.
+* Approve or reject pending registrations individually or in bulk.
 * Configurable password requirements.
 * Terms & Conditions acceptance on registration forms.
 * Redirect the default WordPress login page.
@@ -100,7 +103,7 @@ Yes. Existing WordPress users can sign in using their current account credential
 
 = Can I use another plugin for two-factor authentication (2FA)? =
 
-Some security plugins require a second step that the HMDIA login form cannot display. This can affect Wordfence, Kadence Security, Sucuri and All-In-One Security (AIOS). HMDIA warns administrators when it detects a possible conflict.
+Some security plugins require a second step that the HMDIA login form cannot display. HMDIA shows a warning before you enable the WordPress login redirect.
 
 Before redirecting WordPress sign-in to HMDIA, stay signed in as an administrator and test an account that requires 2FA in a separate browser. If the prompt is missing, leave the redirect off and use the WordPress sign-in page to complete verification. Keep 2FA enabled.
 
@@ -170,6 +173,20 @@ When an SMS code is requested, the plugin sends the recipient's phone number, co
 10. Traffic analytics.
 
 == Changelog ==
+
+= 2.4.0 =
+
+* Added multiple registration forms with individual settings, user roles and email templates.
+* Added email and domain blocklists for registrations.
+* Added the ability to pause registrations globally or per form.
+* Added registration analytics and registered users CSV export.
+* Added bulk approval and rejection for pending registrations.
+* Expanded Form Builder with new customization and validation options.
+* Added multiple file uploads with configurable file types and size limits.
+* Added preferred, allowed and blocked countries for phone fields.
+* Added customizable address fields with postal code validation.
+* Added domain restrictions and HTTPS enforcement for URL fields.
+* Added custom option labels for dropdowns, checkboxes and radio buttons.
 
 = 2.3.9 =
 

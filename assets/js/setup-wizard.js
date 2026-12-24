@@ -245,7 +245,7 @@
     setSummaryValue(pages, pagesReady ? 'Ready' : 'Needs attention', !pagesReady);
     var redirectOn = !!(redirectToggle && redirectToggle.checked);
     setSummaryValue(redirect, redirectOn ? 'On' : 'Off', !redirectOn);
-    setSummaryValue(role, selectedText('wizard[registration_role]', 'Subscriber'), false);
+    setSummaryValue(role, selectedText('wizard[registration_role]', wizardSelectText.choose || ''), false);
     if (verification) {
       var v = selectedValue('wizard[registration_verification_method]', 'none');
       setSummaryValue(verification, v === 'email_otp' ? 'Email OTP' : (v === 'magic_link' ? 'Magic link' : 'None'), v === 'none');

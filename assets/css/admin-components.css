@@ -11,7 +11,7 @@
   vertical-align:middle;
 }
 
-/* v1.9.351 — restore provider-conditional Captcha fields and use the supplied Google reCAPTCHA mark. */
+/* Show fields and branding for the active CAPTCHA provider. */
 .sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack [data-sav-captcha-settings][hidden],
 .sav-admin-wrap .sav-general-settings-panel[data-general-settings-panel="spam"] .sav-captcha-settings-stack .sav-captcha-credentials[hidden]{
   display:none!important;
@@ -490,6 +490,7 @@
   padding-inline-start:8px;
 }
 .sav-admin-wrap .sav-tabs .sav-tabs-list{flex:1 1 0;min-width:0;overflow-x:auto}
+.sav-admin-wrap .sav-tabs-list .hmdia-registration-header-feedback{margin-inline-start:auto}
 .sav-admin-wrap .hmdia-registration-header-meta{display:flex;flex:0 0 auto;align-items:center;gap:3px;margin-inline-start:auto;min-width:0}
 .sav-admin-wrap :is(.hmdia-registration-header-feedback,.hmdia-registration-header-documentation){display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:36px;box-sizing:border-box;padding:8px 11px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:13px;font-weight:600;line-height:1.25;text-decoration:none;white-space:nowrap;transition:background .15s ease}
 .sav-admin-wrap :is(.hmdia-registration-header-feedback,.hmdia-registration-header-documentation):hover,.sav-admin-wrap :is(.hmdia-registration-header-feedback,.hmdia-registration-header-documentation):focus-visible{background:rgba(255,255,255,.12);color:#fff}
@@ -791,6 +792,43 @@ body.toplevel_page_hmdia-registration-settings #wpbody-content > :is(.notice, .u
 
 .sav-admin-wrap .sav-license-actions .sav-license-action[hidden] {
     display: none !important;
+}
+
+.sav-admin-wrap .sav-registration-role-control,
+.sav-admin-wrap .sav-registration-role-control > .sav-field {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+}
+.sav-role-mismatch[hidden] { display: none !important; }
+.sav-role-mismatch {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin-top: 8px;
+    color: #b64d00;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.sav-role-mismatch a {
+    color: #4f46e5;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.sav-wizard-field-card > .sav-role-mismatch {
+    grid-column: 3;
+    width: 220px;
+    margin-top: -6px;
+}
+@media (max-width: 782px) {
+    .sav-wizard-field-card > .sav-role-mismatch {
+        grid-column: 2;
+        width: 100%;
+    }
 }
 
 /* Shared by General > Setup and the Pages step of the setup wizard. */

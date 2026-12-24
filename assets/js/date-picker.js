@@ -121,6 +121,7 @@
     }
     function allowed(date) {
       if (!date || date.getUTCFullYear() < 1 || date.getUTCFullYear() > 9999) return false;
+      if ((native.getAttribute('data-hmdia-weekdays') || '').indexOf(String(date.getUTCDay())) !== -1) return false;
       var candidate = iso(date);
       validator.value = candidate;
       return validator.value === candidate && !validator.validity.rangeUnderflow && !validator.validity.rangeOverflow && !validator.validity.stepMismatch && !validator.validity.badInput;
@@ -132,8 +133,14 @@
       day = Math.max(lower, Math.min(upper, day));
       var candidate = base + (direction < 0 ? Math.floor((day - base) / increment) : Math.ceil((day - base) / increment)) * increment;
       if (candidate < lower || candidate > upper || !isFinite(candidate)) return null;
-      var result = fromOrdinal(candidate);
-      return allowed(result) ? result : null;
+      // At most seven steps cover every weekday reachable from this interval.
+      for (var attempt = 0; attempt < 7 && candidate >= lower && candidate <= upper; attempt++) {
+        var result = fromOrdinal(candidate);
+        if (allowed(result)) return result;
+        if (!native.hasAttribute('data-hmdia-weekdays')) break;
+        candidate += direction < 0 ? -increment : increment;
+      }
+      return null;
     }
     function owns(node) { return !!node && (control.contains(node) || native === node || !!(portal && portal.contains(node))); }
     function describe(invalid) {
@@ -307,7 +314,14 @@
     function update() {
       constraints();
       var selected = parse(native.value);
-      value.textContent = selected ? format(selected, { year: 'numeric', month: '2-digit', day: '2-digit' }) : (native.hasAttribute('placeholder') ? native.getAttribute('placeholder') : wording('placeholder', 'Select a date'));
+      var pattern = native.getAttribute('data-hmdia-date-format');
+      if (selected && pattern) {
+        var parts = iso(selected).split('-');
+        value.textContent = pattern === 'd/m/Y' ? parts[2] + '/' + parts[1] + '/' + parts[0] :
+          (pattern === 'm/d/Y' ? parts[1] + '/' + parts[2] + '/' + parts[0] : iso(selected));
+      } else {
+        value.textContent = selected ? format(selected, { year: 'numeric', month: '2-digit', day: '2-digit' }) : (native.hasAttribute('placeholder') ? native.getAttribute('placeholder') : wording('placeholder', 'Select a date'));
+      }
       value.classList.toggle('is-placeholder', !selected);
       trigger.disabled = disabled();
       trigger.setAttribute('aria-required', native.required ? 'true' : 'false');
@@ -411,7 +425,7 @@
       if (!trigger.disabled && (!firstInvalid || firstInvalid === native)) trigger.focus();
     });
     update(); native.classList.add('ui-date-native'); native.tabIndex = -1; native.setAttribute('aria-hidden', 'true'); native.setAttribute('data-ui-date-ready', '1'); instances.push(instance);
-    if (window.MutationObserver) { observer = new window.MutationObserver(update); observer.observe(native, { attributes: true, attributeFilter: ['disabled', 'readonly', 'required', 'min', 'max', 'step', 'value', 'placeholder'] }); }
+    if (window.MutationObserver) { observer = new window.MutationObserver(update); observer.observe(native, { attributes: true, attributeFilter: ['disabled', 'readonly', 'required', 'min', 'max', 'step', 'value', 'placeholder', 'data-hmdia-date-format', 'data-hmdia-weekdays'] }); }
   }
   function init(scope) {
     scope = scope || document;

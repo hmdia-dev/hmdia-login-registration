@@ -46,6 +46,7 @@
     var labelIds = native.getAttribute('aria-labelledby') || '';
     var legend = root.querySelector('legend');
     var choices = [];
+    var search = null;
     var observer = null;
     var portal = null;
     var portalScale = { x: 1, y: 1, left: 0, top: 0 };
@@ -158,7 +159,15 @@
       menu.style.setProperty('--ui-contact-multi-menu-width', (width / portalScale.x) + 'px');
       menu.style.setProperty('--ui-contact-multi-menu-left', ((left - portalScale.left) / portalScale.x) + 'px');
     }
-    function enabledChoices() { return choices.filter(function (choice) { return !choice.button.disabled; }); }
+    function enabledChoices() { return choices.filter(function (choice) { return !choice.button.disabled && !choice.button.hidden; }); }
+    function filterChoices() {
+      var term = search.value.toLocaleLowerCase().trim();
+      choices.forEach(function (choice) {
+        choice.button.hidden = !!term && choice.button.textContent.toLocaleLowerCase().indexOf(term) < 0;
+        if (choice.button.hidden) choice.button.tabIndex = -1;
+      });
+      menu.scrollTop = 0;
+    }
     function focusChoice(choice) {
       if (!choice) return;
       choices.forEach(function (item) { item.button.tabIndex = item === choice ? 0 : -1; });
@@ -174,6 +183,11 @@
       trigger.setAttribute('aria-expanded', 'true');
       root.classList.add('is-open');
       place();
+      if (search) {
+        search.value = '';
+        filterChoices();
+        if (!edge) { search.focus(); return; }
+      }
       var enabled = enabledChoices();
       var selected = enabled.filter(function (choice) { return choice.option.selected; })[0];
       focusChoice(edge === 'first' ? enabled[0] : (edge === 'last' ? enabled[enabled.length - 1] : (selected || enabled[0])));
@@ -191,7 +205,7 @@
       var selected = options().filter(function (option) { return option.selected && (multiple || option.value !== ''); });
       var disabled = isDisabled();
       trigger.disabled = disabled;
-      menu.setAttribute('aria-required', native.required ? 'true' : 'false');
+      (search ? menu.lastElementChild : menu).setAttribute('aria-required', native.required ? 'true' : 'false');
       root.classList.toggle('has-value', selected.length > 0);
       summary.textContent = !multiple && selected.length ? (selected[0].textContent || selected[0].value) : wording(native, 'data-placeholder', 'placeholder');
       if (multiple) count.textContent = textFormat(wording(native, 'data-selected-label', 'selectedLabel', '%d'), selected.length, 'number');
@@ -247,6 +261,30 @@
       var focusedIndex = choices.map(function (choice) { return choice.button; }).indexOf(focused);
       choices = [];
       menu.textContent = '';
+      var listbox = menu;
+      if (native.hasAttribute('data-hmdia-search')) {
+        if (!search) {
+          search = make('input', 'ui-rules-search');
+          search.type = 'search';
+          search.autocomplete = 'off';
+          search.placeholder = native.getAttribute('data-hmdia-search');
+          search.setAttribute('aria-label', search.placeholder);
+          search.setAttribute('aria-controls', id + '-listbox');
+          search.addEventListener('input', filterChoices);
+          menu.removeAttribute('role');
+          menu.removeAttribute('aria-required');
+          menu.removeAttribute('aria-multiselectable');
+          trigger.setAttribute('aria-controls', id + '-listbox');
+        }
+        listbox = make('div', 'ui-rules-listbox');
+        listbox.id = id + '-listbox';
+        listbox.setAttribute('role', 'listbox');
+        listbox.setAttribute('aria-multiselectable', multiple ? 'true' : 'false');
+        if (labelIds) listbox.setAttribute('aria-labelledby', labelIds);
+        else if (native.hasAttribute('aria-label')) listbox.setAttribute('aria-label', native.getAttribute('aria-label'));
+        menu.appendChild(search);
+        menu.appendChild(listbox);
+      }
       options().forEach(function (option, index) {
         if (!multiple && option.value === '') return;
         var button = make('button', 'ui-contact-multi-option');
@@ -260,8 +298,23 @@
         check.setAttribute('aria-hidden', 'true');
         label.textContent = option.textContent || option.value;
         if (multiple) button.appendChild(check);
+        var imageUrl = option.getAttribute('data-hmdia-choice-image');
+        if (imageUrl && /^https?:\/\//i.test(imageUrl)) {
+          var image = make('img', 'ui-rules-image');
+          image.alt = '';
+          image.loading = 'lazy';
+          image.referrerPolicy = 'no-referrer';
+          image.src = imageUrl;
+          button.appendChild(image);
+        }
+        var caption = option.getAttribute('data-hmdia-choice-caption');
+        if (caption) {
+          var details = make('small', 'ui-rules-caption');
+          details.textContent = caption;
+          label.appendChild(details);
+        }
         button.appendChild(label);
-        menu.appendChild(button);
+        listbox.appendChild(button);
         choices.push(choice);
         button.addEventListener('click', function () { choose(choice); });
         button.addEventListener('focus', function () { choices.forEach(function (item) { item.button.tabIndex = item === choice ? 0 : -1; }); });
@@ -269,7 +322,7 @@
       if (!choices.length) {
         var empty = make('div', 'ui-contact-multi-empty');
         empty.textContent = wording(native, 'data-empty-label', 'emptyLabel');
-        menu.appendChild(empty);
+        listbox.appendChild(empty);
       }
       update();
       if (!menu.hidden && focusedIndex >= 0) {
@@ -304,6 +357,14 @@
       }
       if (menu.hidden) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true); return; }
+      if (search && event.target === search) {
+        if (event.isComposing || ['Enter', 'ArrowDown', 'ArrowUp'].indexOf(event.key) === -1) return;
+        event.preventDefault();
+        var matches = enabledChoices();
+        if (event.key === 'Enter') choose(matches[0]);
+        else focusChoice(event.key === 'ArrowUp' ? matches[matches.length - 1] : matches[0]);
+        return;
+      }
       var choice = choices.filter(function (item) { return item.button === event.target; })[0];
       if (!choice) return;
       if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); choose(choice); return; }
@@ -332,7 +393,7 @@
     instances.push(instance);
     if (window.MutationObserver) {
       observer = new window.MutationObserver(build);
-      observer.observe(native, { attributes: true, childList: true, characterData: true, subtree: true, attributeFilter: ['disabled', 'required', 'selected', 'value', 'label', 'data-placeholder', 'data-selected-label', 'data-remove-label', 'data-empty-label'] });
+      observer.observe(native, { attributes: true, childList: true, characterData: true, subtree: true, attributeFilter: ['disabled', 'required', 'selected', 'value', 'label', 'data-placeholder', 'data-selected-label', 'data-remove-label', 'data-empty-label', 'data-hmdia-search', 'data-hmdia-choice-image', 'data-hmdia-choice-caption'] });
     }
   }
   function enhanceCheckboxGroup(root) {

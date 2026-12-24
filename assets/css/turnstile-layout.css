@@ -2,8 +2,11 @@
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  max-width: 300px !important;
+  /* The layout helper scales the 300px horizontal widget to the slot width. */
+  max-width: 270px !important;
   min-width: 0;
+  margin-left: 0;
+  margin-right: auto;
   /* The mounted iframe must not set the minimum width of its form. */
   contain: inline-size;
 }
@@ -17,10 +20,10 @@
 .hmdia-turnstile-slot.hmdia-turnstile-fitted > .hmdia-turnstile-mount {
   position: absolute !important;
   top: 0;
-  left: 50%;
+  left: 0;
   width: var(--hmdia-turnstile-mount-width) !important;
   max-width: none !important;
   margin: 0 !important;
-  transform: translateX(-50%) scale(var(--hmdia-turnstile-scale));
-  transform-origin: center top;
+  transform: scale(var(--hmdia-turnstile-scale));
+  transform-origin: left top;
 }

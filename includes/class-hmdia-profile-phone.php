@@ -9,8 +9,8 @@ final class HMDIA_Registration_Profile_Phone {
     private const FACTOR   = 'sav_2fa_sms_phone';
     private const REVISION = 'hmdia_registration_sms_phone_revision';
 
-    private static function mode() {
-        return HMDIA_Registration_Settings::get_saved( 'reg_phone_profile_visibility' );
+    private static function mode( $id ) {
+        return HMDIA_Registration_Registration_Fields::profile_setting( $id, 'reg_phone_profile_visibility' );
     }
 
     private static function identity( $id ) {
@@ -30,18 +30,18 @@ final class HMDIA_Registration_Profile_Phone {
         );
     }
 
-    public static function visible() {
-        return in_array( self::mode(), array( 'view', 'edit' ), true );
+    public static function visible( $id = 0 ) {
+        return in_array( self::mode( $id ?: get_current_user_id() ), array( 'view', 'edit' ), true );
     }
 
     public static function render( $id, $form_id ) {
-        $mode = self::mode();
-        if ( ! self::visible() ) {
+        $mode = self::mode( $id );
+        if ( ! in_array( $mode, array( 'view', 'edit' ), true ) ) {
             return;
         }
         $current = self::identity( $id );
         $editable = 'edit' === $mode && ( ! $current['protected'] || HMDIA_Registration_SMS::configured() );
-        $country = get_user_meta( $id, self::COUNTRY, true ) ?: HMDIA_Registration_Settings::get( 'reg_phone_default_country' );
+        $country = get_user_meta( $id, self::COUNTRY, true ) ?: HMDIA_Registration_Registration_Fields::profile_setting( $id, 'reg_phone_default_country' );
         ?>
         <div class="hmdia-profile-phone" data-hmdia-profile-phone>
             <div class="ui-account-registration-fields">
@@ -88,7 +88,7 @@ final class HMDIA_Registration_Profile_Phone {
         $id = get_current_user_id();
         if ( ! $id || ! wp_get_session_token() || 'POST' !== HMDIA_Registration_Security::request_method()
             || ! wp_verify_nonce( HMDIA_Registration_Security::nonce_value( 'nonce', true ), 'sav_account' )
-            || 'edit' !== self::mode() || ( is_multisite() && ! is_user_member_of_blog( $id ) ) ) {
+            || 'edit' !== self::mode( $id ) || ( is_multisite() && ! is_user_member_of_blog( $id ) ) ) {
             wp_send_json_error( array( 'message' => __( 'Phone editing is unavailable. Refresh your profile.', 'hmdia-login-registration' ) ), 403 );
         }
         if ( class_exists( HMDIA_Registration_Features::pro_class( 'strong-auth' ) ) && HMDIA_Registration_Features::pro_class( 'strong-auth' )::user_must_enroll( wp_get_current_user() ) ) {

@@ -1,0 +1,104 @@
+.ui-rules-number {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ui-rules-number > input {
+  flex: 1 1 auto;
+  min-width: 0 !important;
+}
+.ui-rules-number > .ui-rules-unit {
+  max-width: 28%;
+  overflow-wrap: anywhere;
+  color: var(--ui-contact-field-text, var(--ui-field-text, inherit));
+}
+:is(.ui-wrap,.ui-contact) .ui-rules-counter,
+:is(.ui-wrap,.ui-contact) .ui-rules-caption {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+  font-size: .875em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+:is(.ui-wrap,.ui-contact) .ui-rules-counter {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+:is(.ui-wrap,.ui-contact) textarea.ui-rules-grow {
+  box-sizing: border-box !important;
+  resize: none !important;
+  overflow-y: auto !important;
+}
+:is(.ui-contact-field,.ui-field-front) input.ui-rules-confirm,
+:is(.ui-contact-field,.ui-field-front) .ui-rules-time {
+  display: block;
+  margin-top: 8px !important;
+  width: 100%;
+  min-width: 0;
+}
+:is(.ui-contact-radio-option,.ui-contact-checkbox,.ui-contact-multi-option) > img.ui-rules-image {
+  display: block;
+  flex: none;
+  width: 48px !important;
+  height: 48px !important;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.ui-rules-hide-flags :is([data-ui-phone-flag],.ui-enhanced-select-flag,.ui-phone-option-flag) {
+  display: none !important;
+}
+.ui-rules-hide-flags .ui-phone-menu .ui-phone-option {
+  grid-template-columns: minmax(0,1fr) auto !important;
+}
+.ui-rules-hide-flags .ui-phone-control .ui-phone-country {
+  min-width: 76px !important;
+}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-menu .ui-contact-multi-option[hidden] {
+  display: none !important;
+}
+:is(.ui-contact,.ui-choice-scope) .ui-contact-multi-menu .ui-rules-search {
+  display: block;
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--ui-contact-field-border, var(--ui-field-border,#d1d5db));
+  border-radius: 8px;
+  background: var(--ui-contact-field-bg, var(--ui-field-bg,#fff));
+  color: inherit;
+  font: inherit;
+}
+:is(.ui-wrap,.ui-contact) button.ui-rules-all {
+  appearance: none;
+  display: inline-flex !important;
+  width: fit-content !important;
+  max-width: 100%;
+  min-height: 32px;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 4px 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ui-contact-button-bg, var(--ui-primary,#4f46e5)) !important;
+  box-shadow: none !important;
+  text-transform: none;
+  font: inherit;
+  font-size: .9em;
+  font-weight: 600;
+  cursor: pointer;
+}
+:is(.ui-wrap,.ui-contact) button.ui-rules-all:hover {
+  text-decoration: underline;
+}
+:is(.ui-wrap,.ui-contact) button.ui-rules-all:focus-visible,
+.ui-contact-multi-menu .ui-rules-search:focus-visible {
+  outline: 2px solid var(--ui-contact-button-bg, var(--ui-primary,#4f46e5)) !important;
+  outline-offset: 1px;
+}

@@ -762,7 +762,7 @@ class HMDIA_Registration_Account {
                 <nav id="<?php echo esc_attr( $mobile_navigation_id ); ?>" class="ui-account-nav<?php if ( HMDIA_Registration_Settings::account_navigation_separators_enabled() ) : ?> ui-account-nav-ordered<?php endif; ?>" aria-label="<?php esc_attr_e( 'Account preview sections', 'hmdia-login-registration' ); ?>">
                     <?php foreach ( $nav_items as $nav_item ) : ?>
                         <?php if ( 'section' === $nav_item['type'] ) : $active = $nav_item['key'] === $active_section; ?>
-                            <button type="button" class="<?php echo $active ? 'active' : ''; ?>" data-ui-account-preview-tab="<?php echo esc_attr( $nav_item['key'] ); ?>" aria-selected="<?php echo $active ? 'true' : 'false'; ?>">
+                            <button type="button" class="<?php echo $active ? 'active' : ''; ?>" data-ui-account-preview-tab="<?php echo esc_attr( $nav_item['key'] ); ?>" <?php if ( $active ) { echo 'aria-current="true"'; } ?>>
                                 <?php echo wp_kses( $this->navigation_icon_markup( $nav_item['icon'] ), HMDIA_Registration_Security::allowed_ui_html() ); ?><span><?php echo esc_html( $nav_item['label'] ); ?></span>
                             </button>
                         <?php elseif ( 'logout' === $nav_item['type'] ) : ?>
@@ -872,7 +872,7 @@ class HMDIA_Registration_Account {
                                     <?php echo wp_kses( $this->navigation_icon_markup( $nav_item['icon'] ), HMDIA_Registration_Security::allowed_ui_html() ); ?><span><?php echo esc_html( $nav_item['label'] ); ?></span>
                                 </a>
                             <?php else : ?>
-                                <button type="button" class="<?php echo $selected ? 'active' : ''; ?>" data-ui-account-tab="<?php echo esc_attr( $nav_item['key'] ); ?>" aria-selected="<?php echo $selected ? 'true' : 'false'; ?>">
+                                <button type="button" class="<?php echo $selected ? 'active' : ''; ?>" data-ui-account-tab="<?php echo esc_attr( $nav_item['key'] ); ?>" <?php if ( $selected ) { echo 'aria-current="true"'; } ?>>
                                     <?php echo wp_kses( $this->navigation_icon_markup( $nav_item['icon'] ), HMDIA_Registration_Security::allowed_ui_html() ); ?><span><?php echo esc_html( $nav_item['label'] ); ?></span>
                                 </button>
                             <?php endif; ?>
@@ -976,9 +976,10 @@ class HMDIA_Registration_Account {
     }
 
     // Match the saved builder order while using profile visibility, not registration requirements.
-    private function profile_rows( $custom, $show_phone ) {
-        if ( ! $show_phone ) {
-            // Preserve the existing Account layout when the built-in phone is hidden.
+    private function profile_rows( $user_id, $custom, $show_phone ) {
+        $order = HMDIA_Registration_Registration_Fields::profile_setting( $user_id, 'reg_field_order' );
+        if ( ! $show_phone && ( ! $order || ! HMDIA_Registration_Forms::user_form( $user_id ) ) ) {
+            // Keep the original account layout for default and legacy registrations.
             $rows = array( array( 'first_name', 'last_name' ), array( 'email' ), array( 'username' ) );
             foreach ( $custom as $field ) {
                 $rows[] = array( 'custom:' . $field['key'] );
@@ -986,9 +987,7 @@ class HMDIA_Registration_Account {
             return $rows;
         }
 
-        $order = HMDIA_Registration_Registration_Fields::sanitize_field_order(
-            HMDIA_Registration_Settings::get( 'reg_field_order' ), $custom
-        );
+        $order = HMDIA_Registration_Registration_Fields::sanitize_field_order( $order, $custom );
         $rows = array();
         $pair = null;
         foreach ( $order as $token ) {
@@ -999,7 +998,8 @@ class HMDIA_Registration_Account {
                     $rows[] = $pair;
                 }
                 $pair = null;
-            } elseif ( in_array( $token, array( 'first_name', 'last_name', 'email', 'username', 'phone' ), true )
+            } elseif ( ( $show_phone && 'phone' === $token )
+                || in_array( $token, array( 'first_name', 'last_name', 'email', 'username' ), true )
                 || 0 === strpos( $token, 'custom:' ) ) {
                 if ( null !== $pair ) {
                     $pair[] = $token;
@@ -1012,8 +1012,8 @@ class HMDIA_Registration_Account {
     }
 
     private function render_profile_controls( $user, $settings, $requires_password, $phone_form_id ) {
-        $custom = array_column( HMDIA_Registration_Registration_Fields::visible_profile_fields(), null, 'key' );
-        $rows = $this->profile_rows( $custom, '' !== $phone_form_id );
+        $custom = array_column( HMDIA_Registration_Registration_Fields::visible_profile_fields( $user->ID ), null, 'key' );
+        $rows = $this->profile_rows( $user->ID, $custom, '' !== $phone_form_id );
         $names = array( 'first_name', 'last_name' );
         $pending = array();
         foreach ( $rows as $row ) {
@@ -1093,7 +1093,7 @@ class HMDIA_Registration_Account {
         </form>
         <?php
         // External form ownership keeps phone validation, codes and submissions independent of profile saves.
-        $phone_form_id = HMDIA_Registration_Profile_Phone::visible() ? wp_unique_id( 'hmdia-profile-phone-' ) : '';
+        $phone_form_id = HMDIA_Registration_Profile_Phone::visible( $user->ID ) ? wp_unique_id( 'hmdia-profile-phone-' ) : '';
         if ( $phone_form_id ) :
             ?>
             <form id="<?php echo esc_attr( $phone_form_id ); ?>" method="post" data-hmdia-form-guard data-hmdia-phone-owner hidden></form>

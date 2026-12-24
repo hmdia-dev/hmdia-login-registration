@@ -30,7 +30,7 @@ function hmdia_login_uninstall_cleanup_site() {
     // not enough to reliably remove every queued notification.
     if ( function_exists( '_get_cron_array' ) && function_exists( 'wp_unschedule_event' ) ) {
         foreach ( (array) HMDIA_Registration_Compatibility::_get_cron_array() as $timestamp => $hooks ) {
-            foreach ( array( 'hmdia_registration_registration_pending_notify', 'hmdia_registration_cleanup_pending_registration_upload', 'hmdia_registration_contact_upload_cleanup' ) as $hook_name ) {
+            foreach ( array( 'hmdia_registration_registration_pending_notify', 'hmdia_registration_cleanup_pending_registration_upload', 'hmdia_registration_contact_upload_cleanup', 'hmdia_registration_retry_deleted_user_files' ) as $hook_name ) {
                 if ( empty( $hooks[ $hook_name ] ) || ! is_array( $hooks[ $hook_name ] ) ) {
                     continue;
                 }
@@ -61,6 +61,11 @@ function hmdia_login_uninstall_cleanup_site() {
 
     require_once __DIR__ . '/includes/class-sav-form-flows.php';
     HMDIA_Registration_Form_Flows::remove_registration_settings();
+
+    require_once __DIR__ . '/includes/class-hmdia-registration-forms.php';
+    foreach ( array( 'form_id', 'method' ) as $field ) {
+        delete_metadata( 'user', 0, HMDIA_Registration_Forms::meta_key( $field ), '', true );
+    }
 
     // Column preferences are stored as a separate user option for each site.
     delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . 'hmdia_registration_submission_columns', '', true );

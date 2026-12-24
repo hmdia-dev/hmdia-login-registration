@@ -172,8 +172,14 @@ class HMDIA_Registration_Frontend {
         }
         $context = $this->shortcode_auth_context( $atts, 'hmdia_registration_register' );
         $popup = is_array( $atts ) && ! empty( $atts['popup'] );
-        $this->assets();
-        return $this->render_registration( false, $context, $popup );
+        $id = HMDIA_Registration_Forms::parse_id( is_array( $atts ) ? ( $atts['id'] ?? 0 ) : 0 );
+        $previous = HMDIA_Registration_Forms::activate( $id );
+        try {
+            $this->assets();
+            return $this->render_registration( false, $context, $popup );
+        } finally {
+            HMDIA_Registration_Forms::activate( $previous );
+        }
     }
 
     public function shortcode_login( $atts = array() ) {
@@ -342,6 +348,7 @@ class HMDIA_Registration_Frontend {
         wp_enqueue_style( 'hmdia-registration-contact-form', HMDIA_REGISTRATION_URL . 'assets/css/contact-form.css', array( 'hmdia-registration-registration-fields' ), HMDIA_Registration_Contact_Form::style_version() );
         $this->captcha_assets();
         hmdia_registration_enqueue_browser_compat();
+        HMDIA_Field_Rules::assets();
         HMDIA_Registration_Contact_Form::enqueue_multiselect_assets();
         hmdia_registration_enqueue_date_picker();
         $script_dependencies = array( hmdia_registration_turnstile_layout_handle(), 'hmdia-registration-browser-compat', 'hmdia-registration-contact-multiselect', 'hmdia-registration-date-picker' );
@@ -580,6 +587,10 @@ class HMDIA_Registration_Frontend {
         }
 
         $email = $identity['email'];
+        $restriction = HMDIA_Registration_Restrictions::validate( $email );
+        if ( is_wp_error( $restriction ) ) { return $restriction; }
+        $paused = HMDIA_Registration_Forms::pause_reason( 0 );
+        if ( '' !== $paused ) { return new WP_Error( 'hmdia_registration_paused', $paused ); }
         $posted_email = HMDIA_Registration_Security::post_scalar( 'email', 100 );
         if ( null !== $posted_email && '' !== $posted_email && strtolower( sanitize_email( $posted_email ) ) !== strtolower( $email ) ) {
             return new WP_Error( 'hmdia_provider_registration_email_changed', __( 'Use the email address verified by your identity provider, or start identity verification again.', 'hmdia-login-registration' ) );
@@ -671,6 +682,7 @@ class HMDIA_Registration_Frontend {
         }
         $terms = (bool) HMDIA_Registration_Settings::get( 'reg_terms_enabled' );
         $user = $this->create_user_from_pending_registration( array(
+            'registration_provider' => $provider,
             'email' => $email, 'email_optional' => 0, 'username' => $username, 'auto_username' => ! $show_username,
             'email_locale' => HMDIA_Registration_Email_Language::registration_locale(),
             'password_hash' => '', 'passwordless_account' => 1, 'woo_native' => 0, 'auth_context' => '',
@@ -1480,6 +1492,9 @@ class HMDIA_Registration_Frontend {
             case 'Send Magic Link':
                 return __( 'Send Magic Link', 'hmdia-login-registration' );
         }
+        if ( 'reg_passwordless_button' === $key && HMDIA_Registration_Forms::active() ) {
+            $key = HMDIA_Registration_Multilingual::registration_context() . ' / ' . $key;
+        }
         return HMDIA_Registration_Multilingual::text( $label, $key );
     }
 
@@ -1640,7 +1655,7 @@ class HMDIA_Registration_Frontend {
     public function render_admin_preview_form( $prefix, $popup = false ) {
         $prefix = 'reg' === sanitize_key( (string) $prefix ) ? 'reg' : 'login';
         if ( 'reg' === $prefix ) {
-            return $this->render_registration( false, '', (bool) $popup );
+            return $this->render_registration( false, '', (bool) $popup, true );
         }
         return $this->render_login( true, false, '', (bool) $popup );
     }
@@ -1649,7 +1664,15 @@ class HMDIA_Registration_Frontend {
         return $this->render_reset();
     }
 
-    private function render_registration( $auth_mode = false, $auth_context = '', $popup = false ) {
+    private function render_registration( $auth_mode = false, $auth_context = '', $popup = false, $preview = false ) {
+		$form_id = HMDIA_Registration_Forms::active();
+		if ( ! $preview && ( $form_id || ! $auth_context ) ) {
+		    $unavailable = HMDIA_Registration_Forms::pause_reason( $form_id );
+		    if ( '' !== $unavailable ) {
+		        $panel_id = $auth_mode ? ' id="' . esc_attr( is_string( $auth_mode ) ? $auth_mode . '-registration' : 'access-register' ) . '"' : '';
+		        return '<div class="ui-wrap ui-registration"' . $panel_id . '><div class="ui-card" role="status">' . esc_html( $unavailable ) . '</div></div>';
+		    }
+		}
 		$password_rules      = HMDIA_Registration_Password_Policy::rules();
 		$password_min_length = absint( $password_rules['min_length'] );
 
@@ -1695,6 +1718,10 @@ class HMDIA_Registration_Frontend {
                 <div class="ui-view <?php echo $approval_pending ? '' : 'active'; ?>" data-view="register">
                     <div class="ui-head"><h2><?php echo esc_html( HMDIA_Registration_Settings::display_text( 'reg_title' ) ); ?></h2><p><?php echo esc_html( HMDIA_Registration_Settings::display_text( 'reg_subtitle' ) ); ?></p></div>
                     <form class="ui-form" method="post" data-hmdia-form-guard data-ui-form="register" novalidate>
+                        <?php if ( $form_id ) : ?>
+                            <input type="hidden" name="hmdia_reg_id" value="<?php echo esc_attr( (string) $form_id ); ?>">
+                            <input type="hidden" name="hmdia_reg_key" value="<?php echo esc_attr( wp_create_nonce( HMDIA_Registration_Forms::form_nonce( $form_id ) ) ); ?>">
+                        <?php endif; ?>
                         <?php HMDIA_Registration_Security::render_form_script_notice( 'reset' ); ?>
                         <div class="ui-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"></label></div>
                         <?php if ( $popup ) : ?><input type="hidden" name="sav_popup_form" value="registration"><input type="hidden" name="sav_popup_form_nonce" value="<?php echo esc_attr( wp_create_nonce( 'sav_popup_form' ) ); ?>"><?php endif; ?>
@@ -1741,7 +1768,9 @@ class HMDIA_Registration_Frontend {
                         <div class="ui-status" role="status" aria-live="polite"></div>
                         <div class="ui-submit-spacing"><button class="ui-submit" type="submit" disabled data-hmdia-await-handler><span><?php echo esc_html( $submit_text ); ?></span><i class="ui-spinner"></i></button></div>
                     </form>
+                    <?php if ( ! $form_id ) : ?>
                     <?php do_action( 'hmdia_registration_registration_provider_controls', array( 'surface' => 'registration', 'auth_context' => $auth_context, 'popup' => (bool) $popup ) ); ?>
+                    <?php endif; ?>
                     <?php echo wp_kses( $this->account_prompt( 'registration', $auth_mode ), HMDIA_Registration_Security::allowed_ui_html() ); ?>
                 </div>
                 <?php echo wp_kses( $this->verification_view(), HMDIA_Registration_Security::allowed_ui_html() ); ?>
@@ -2302,7 +2331,7 @@ class HMDIA_Registration_Frontend {
      */
     private function validate_request_fields() {
 
-        HMDIA_Registration_Security::require_post_shape( array( 'nonce', 'website', 'sav_hp_company_website', 'g-recaptcha-response', 'cf-turnstile-response', 'sav_context', 'sav_woo_native', 'sav_auth_method', 'email', 'username', 'first_name', 'last_name', 'phone', 'phone_country', 'password', 'password_confirm', 'accept_terms', 'auth_method', 'login', 'remember', 'current_url', 'flow_token', 'code', 'sav_popup_login', 'sav_popup_form', 'sav_popup_form_nonce' ) );
+        HMDIA_Registration_Security::require_post_shape( array( 'nonce', 'website', 'sav_hp_company_website', 'g-recaptcha-response', 'cf-turnstile-response', 'sav_context', 'sav_woo_native', 'hmdia_reg_id', 'hmdia_reg_key', 'sav_auth_method', 'email', 'username', 'first_name', 'last_name', 'phone', 'phone_country', 'password', 'password_confirm', 'accept_terms', 'auth_method', 'login', 'remember', 'current_url', 'flow_token', 'code', 'sav_popup_login', 'sav_popup_form', 'sav_popup_form_nonce' ) );
         $current_url    = HMDIA_Registration_Security::post_scalar( 'current_url' );
         $sav_context    = HMDIA_Registration_Security::post_scalar( 'sav_context', 128 );
         $sav_auth       = HMDIA_Registration_Security::post_scalar( 'sav_auth_method', 128 );
@@ -2461,6 +2490,14 @@ class HMDIA_Registration_Frontend {
         }
         $native_woo_method = $this->requested_native_woo_method( 'registration', $auth_context );
         $native_woo        = '' !== $native_woo_method;
+        $form_id = 0;
+        if ( ! $native_woo && ! $woo_customer ) {
+            $form_id = HMDIA_Registration_Forms::verify_request();
+            if ( is_wp_error( $form_id ) ) {
+                wp_send_json_error( array( 'message' => $form_id->get_error_message() ) );
+            }
+            HMDIA_Registration_Forms::activate( $form_id );
+        }
         $show_username   = $native_woo ? ( 'no' === get_option( 'woocommerce_registration_generate_username' ) ) : (bool) HMDIA_Registration_Settings::get( 'reg_show_username' );
         $show_first_name = $native_woo ? false : (bool) HMDIA_Registration_Settings::get( 'reg_show_first_name' );
         $show_last_name  = $native_woo ? false : (bool) HMDIA_Registration_Settings::get( 'reg_show_last_name' );
@@ -2528,6 +2565,12 @@ class HMDIA_Registration_Frontend {
             if ( is_wp_error( $email ) || '' === $email ) {
                 $message = is_wp_error( $email ) ? $email->get_error_message() : __( 'Email address is required.', 'hmdia-login-registration' );
                 wp_send_json_error( array( 'message' => $message, 'field' => 'email' ) );
+            }
+        }
+        if ( ! $native_woo && ! $woo_customer ) {
+            $restriction = HMDIA_Registration_Restrictions::validate( $email );
+            if ( is_wp_error( $restriction ) ) {
+                wp_send_json_error( array( 'message' => $restriction->get_error_message(), 'field' => $show_email ? 'email' : '' ) );
             }
         }
         if ( $show_email && class_exists( 'HMDIA_Registration_Registration_Access' ) ) {
@@ -2645,6 +2688,11 @@ class HMDIA_Registration_Frontend {
             'terms_accepted_at' => ( ! $native_woo && HMDIA_Registration_Settings::get( 'reg_terms_enabled' ) ) ? current_time( 'mysql', true ) : '',
             'terms_url'         => ( ! $native_woo && HMDIA_Registration_Settings::get( 'reg_terms_enabled' ) ) ? esc_url_raw( (string) HMDIA_Registration_Settings::get( 'reg_terms_url' ) ) : '',
         );
+        if ( ! $native_woo && ! $woo_customer ) {
+            $pending['registration_form_id'] = $form_id;
+            $pending['registration_form_revision'] = HMDIA_Registration_Forms::record( $form_id )['revision'] ?? 0;
+            $pending['registration_form_role'] = HMDIA_Registration_Forms::role( $form_id );
+        }
         if ( $woo_customer ) {
             $pending['woo_customer'] = true;
         }
@@ -2734,6 +2782,21 @@ class HMDIA_Registration_Frontend {
 
     private function create_user_from_pending_registration_unlocked( $pending, $email_verified, $phone_verified = false ) {
         $email      = isset( $pending['email'] ) ? sanitize_email( $pending['email'] ) : '';
+        $form_id = HMDIA_Registration_Forms::parse_id( $pending['registration_form_id'] ?? 0 );
+        $registration_role = '';
+        if ( empty( $pending['woo_native'] ) && empty( $pending['woo_customer'] ) ) {
+            $reason = HMDIA_Registration_Forms::pause_reason( $form_id );
+            if ( '' !== $reason ) { return new WP_Error( 'hmdia_registration_unavailable', $reason ); }
+            $restriction = HMDIA_Registration_Restrictions::validate( $email );
+            if ( is_wp_error( $restriction ) ) { return $restriction; }
+            $record = HMDIA_Registration_Forms::record( $form_id );
+            $registration_role = HMDIA_Registration_Forms::role( $form_id );
+            if ( ( $form_id && ( $record['revision'] ?? 0 ) !== ( $pending['registration_form_revision'] ?? null ) )
+                || ( isset( $pending['registration_form_role'] ) && $pending['registration_form_role'] !== $registration_role ) ) {
+                return HMDIA_Registration_Forms::unavailable();
+            }
+            HMDIA_Registration_Forms::activate( $form_id );
+        }
         $username   = isset( $pending['username'] ) ? sanitize_user( $pending['username'], true ) : '';
         $first_name = isset( $pending['first_name'] ) ? sanitize_text_field( $pending['first_name'] ) : '';
         $last_name  = isset( $pending['last_name'] ) ? sanitize_text_field( $pending['last_name'] ) : '';
@@ -2820,7 +2883,9 @@ class HMDIA_Registration_Frontend {
                     )
                 );
             } else {
-                $registration_role = sanitize_key( (string) HMDIA_Registration_Settings::get( 'registration_role' ) );
+                if ( ! empty( $record['role'] ) && ! isset( $registration_roles[ $registration_role ] ) ) {
+                    return HMDIA_Registration_Forms::unavailable();
+                }
                 if ( ! isset( $registration_roles[ $registration_role ] ) ) {
                     $registration_role = HMDIA_Registration_Settings::registration_role_fallback( $registration_roles );
                 }
@@ -2904,6 +2969,7 @@ class HMDIA_Registration_Frontend {
             delete_user_meta( $user_id, 'hmdia_registration_email_verified' );
         }
 
+        HMDIA_Registration_Forms::save_origin( $user_id, $pending, $pending['registration_provider'] ?? $activity_method );
         HMDIA_Registration_Email_Language::save_registration_locale( $user_id, $pending['email_locale'] ?? '' );
         if ( class_exists( 'HMDIA_Registration_Registration_Access' ) ) {
             $access_result = HMDIA_Registration_Registration_Access::finalize_hmdia_registration( $user_id, $pending );
@@ -3389,7 +3455,7 @@ class HMDIA_Registration_Frontend {
     
 
     private function send_pending_registration_verification_link( $pending ) {
-        if ( 'admin_approval' === HMDIA_Registration_Registration_Access::mode() && ! HMDIA_Registration_Settings::auth_page_url( 'registration' ) ) {
+        if ( 'admin_approval' === HMDIA_Registration_Forms::policy( $pending ) && ! HMDIA_Registration_Settings::auth_page_url( 'registration' ) ) {
             $current = $this->local_auth_url( $this->request_fields['current_url'] ?? '' );
             $pending['approval_form_page_id'] = $current ? url_to_postid( $current ) : 0;
         }
@@ -4265,6 +4331,11 @@ class HMDIA_Registration_Frontend {
         }
         if ( $auth_context && $requested ) {
             return wp_validate_redirect( $requested, home_url( '/' ) );
+        }
+        if ( 'registration' === $type && ! $auth_context ) {
+            $form_redirect = HMDIA_Registration_Forms::record( HMDIA_Registration_Forms::active() )['redirect'] ?? '';
+            $destination = wp_validate_redirect( $form_redirect, '' );
+            if ( $destination ) { return $destination; }
         }
         if ( in_array( $type, array( 'login', 'registration' ), true ) ) {
             $user = wp_get_current_user();

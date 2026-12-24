@@ -77,7 +77,7 @@
     }
 
     function setPhoneDisplay(control, state, digits, start, end) {
-        var formatted = formatPhoneNumber(state, digits);
+        var formatted = control.hasAttribute('data-hmdia-plain-phone') ? digits : formatPhoneNumber(state, digits);
         state.value = digits;
         if (control.value === formatted) return;
         control.value = formatted;
@@ -743,9 +743,9 @@
         var emptyText = name.textContent || 'No file selected';
         function sync() {
             var file = input.files && input.files[0] ? input.files[0] : null;
-            name.textContent = file ? file.name : emptyText;
+            name.textContent = file ? Array.from(input.files, function (item) { return item.name; }).join(', ') : emptyText;
             root.classList.toggle('has-file', !!file);
-            if (file) name.setAttribute('title', file.name); else name.removeAttribute('title');
+            if (file) name.setAttribute('title', name.textContent); else name.removeAttribute('title');
         }
         trigger.addEventListener('click', function () { input.click(); });
         input.addEventListener('change', sync);

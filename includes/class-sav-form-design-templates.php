@@ -1393,6 +1393,15 @@ final class HMDIA_Registration_Form_Design_Templates {
         if ( ! in_array( $surface, self::surfaces(), true ) && ! self::optional_form_builder_surface( $surface ) ) {
             $surface = 'login';
         }
+        if ( 'registration' === $surface ) {
+            $selected = HMDIA_Registration_Forms::record( HMDIA_Registration_Forms::active() )['design'] ?? '';
+            if ( $selected ) {
+                $template = self::state()['templates'][ $selected ] ?? array();
+                if ( 'forms' === ( $template['type'] ?? '' ) && isset( $template['values'] ) ) {
+                    return $template['values'];
+                }
+            }
+        }
         $raw = get_option( self::OPTION, false );
         return self::resolve_stored( $raw, $surface, $variant );
     }
@@ -1633,6 +1642,13 @@ final class HMDIA_Registration_Form_Design_Templates {
             $current_id = self::sanitize_template_id( isset( $current_assignment['template_id'] ) ? $current_assignment['template_id'] : '' );
             if ( $current_id && isset( $current['templates'][ $current_id ] ) ) {
                 $protected_ids[ $current_id ] = true;
+            }
+        }
+        foreach ( HMDIA_Registration_Forms::choices() as $form_id => $form_name ) {
+            $form_design = HMDIA_Registration_Forms::record( $form_id )['design'] ?? '';
+            if ( $form_design && isset( $current['templates'][ $form_design ] ) && ! isset( $raw_templates[ $form_design ] ) ) {
+                /* translators: %s: registration form name. */
+                return self::error( 'attached', sprintf( __( 'Choose another design for the registration form “%s” before deleting this template.', 'hmdia-login-registration' ), $form_name ), 409 );
             }
         }
         foreach ( array_keys( $protected_ids ) as $protected_id ) {

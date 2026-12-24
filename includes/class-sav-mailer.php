@@ -93,9 +93,12 @@ class HMDIA_Registration_Mailer {
         return $email;
     }
 
-    private static function template_is_active( $type ) {
+    private static function template_is_active( $type, $user_id = 0 ) {
         if ( in_array( $type, array( 'approval_pending_user', 'approval_user', 'approval_rejected_user', 'approval_admin' ), true ) ) {
-            return 'admin_approval' === sanitize_key( (string) HMDIA_Registration_Settings::get_saved( 'registration_access_mode' ) );
+            if ( $user_id && metadata_exists( 'user', $user_id, HMDIA_Registration_Forms::meta_key( 'form_id' ) ) ) {
+                return ! HMDIA_Registration_Registration_Access::recovery_mode() && '' !== HMDIA_Registration_Registration_Access::status( $user_id );
+            }
+            return $user_id ? 'admin_approval' === HMDIA_Registration_Registration_Access::mode() : HMDIA_Registration_Forms::uses_approval();
         }
 
         if ( in_array( $type, array( 'login', 'admin_login', 'security_alert', 'temporary_access' ), true ) && ( ! class_exists( 'HMDIA_Registration_Features' ) || ! HMDIA_Registration_Features::available( 'advanced-email' ) ) ) {
@@ -142,7 +145,7 @@ class HMDIA_Registration_Mailer {
 
     private static function registration_field_variables( $type, $user_id = 0, $preview = false ) {
         return self::registration_email_fields_supported( $type )
-            ? HMDIA_Registration_Registration_Fields::email_field_variables( HMDIA_Registration_Registration_Fields::email_fields(), $user_id, $preview )
+            ? HMDIA_Registration_Registration_Fields::email_field_variables( HMDIA_Registration_Registration_Fields::email_fields( $preview ? 0 : $user_id ), $user_id, $preview )
             : array();
     }
 
@@ -156,12 +159,12 @@ class HMDIA_Registration_Mailer {
         return self::translate_template_text( $key, HMDIA_Registration_Settings::get( $key ) );
     }
 
-    private static function translate_template_text( $key, $text ) {
+    private static function translate_template_text( $key, $text, $context = '' ) {
         static $defaults;
         if ( ! is_string( $text ) || '' === $text ) {
             return $text;
         }
-        $translation = HMDIA_Registration_Email_Language::translate_template( $key, $text );
+        $translation = HMDIA_Registration_Email_Language::translate_template( $context . $key, $text );
         if ( $translation !== $text && self::preserves_template_variables( $text, $translation ) ) {
             return $translation;
         }
@@ -237,7 +240,7 @@ class HMDIA_Registration_Mailer {
     }
 
     public static function send( $to, $type, $vars = array() ) {
-        if ( ! self::template_is_active( $type ) ) {
+        if ( ! self::template_is_active( $type, absint( $vars['user_id'] ?? 0 ) ) ) {
             return false;
         }
         $vars = wp_parse_args( $vars );
@@ -251,8 +254,11 @@ class HMDIA_Registration_Mailer {
     private static function send_in_language( $to, $type, $vars ) {
         $subject_key = $type . '_subject';
         $body_key    = $type . '_body';
-        $subject     = self::template_text( $subject_key );
-        $body        = self::template_text( $body_key );
+        $templates   = HMDIA_Registration_Form_Emails::overrides( $type, $vars );
+        $context = $templates['_context'] ?? '';
+        unset( $vars['_registration_email_form'] );
+        $subject = isset( $templates[ $subject_key ] ) ? self::translate_template_text( $subject_key, $templates[ $subject_key ], $context ) : self::template_text( $subject_key );
+        $body    = isset( $templates[ $body_key ] ) ? self::translate_template_text( $body_key, $templates[ $body_key ], $context ) : self::template_text( $body_key );
 
         if ( ! $subject || ! $body || ! is_email( $to ) ) {
             return false;
@@ -722,6 +728,9 @@ class HMDIA_Registration_Mailer {
      */
     public static function pending_vars( $pending, $extra = array() ) {
         $pending = is_array( $pending ) ? $pending : array();
+        if ( isset( $pending['registration_form_id'] ) && empty( $pending['woo_native'] ) && empty( $pending['woo_customer'] ) ) {
+            $extra['_registration_email_form'] = (int) $pending['registration_form_id'];
+        }
         $email = isset( $pending['email'] ) ? sanitize_email( $pending['email'] ) : '';
         $first_name = isset( $pending['first_name'] ) ? sanitize_text_field( $pending['first_name'] ) : '';
         $last_name  = isset( $pending['last_name'] ) ? sanitize_text_field( $pending['last_name'] ) : '';

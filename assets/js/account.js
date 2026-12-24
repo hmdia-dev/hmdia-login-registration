@@ -528,12 +528,8 @@
                 tabs.forEach(function (btn) {
                     var active = btn.getAttribute('data-ui-account-tab') === name;
                     btn.classList.toggle('active', active);
-                    if (btn.hasAttribute('href')) {
-                        if (active) btn.setAttribute('aria-current', 'page');
-                        else btn.removeAttribute('aria-current');
-                    } else {
-                        btn.setAttribute('aria-selected', active ? 'true' : 'false');
-                    }
+                    if (active) btn.setAttribute('aria-current', btn.hasAttribute('href') ? 'page' : 'true');
+                    else btn.removeAttribute('aria-current');
                 });
                 panels.forEach(function (panel) {
                     var active = panel.getAttribute('data-ui-account-panel') === name;

@@ -1,7 +1,21 @@
+# 2.4.0
+
+- Added multiple registration forms with individual settings, user roles and email templates.
+- Added email and domain blocklists for registrations.
+- Added the ability to pause registrations globally or per form.
+- Added registration analytics and registered users CSV export.
+- Added bulk approval and rejection for pending registrations.
+- Expanded Form Builder with new customization and validation options.
+- Added multiple file uploads with configurable file types and size limits.
+- Added preferred, allowed and blocked countries for phone fields.
+- Added customizable address fields with postal code validation.
+- Added domain restrictions and HTTPS enforcement for URL fields.
+- Added custom option labels for dropdowns, checkboxes and radio buttons.
+
 # 2.3.9
 
 - Added an administrator warning and Diagnostics guidance when another plugin's two-factor settings may prevent sign-in.
-- Corrected the login retry interval and clarified the message for confirmed local network lockouts in Limit Login Attempts Reloaded.
+- Corrected the login retry interval and clarified the message for confirmed local network lockouts.
 - WordPress registration now opens the HMDIA registration page automatically when it is ready. The login redirect is optional, and WordPress password recovery stays available.
 - Clarified dashboard restrictions, added collapsible authentication settings and highlighted the selected section in the email preview.
 - Moved Feedback beside Documentation and removed the video links from the header and WordPress.org readme.
@@ -19,6 +33,9 @@
 
 # 2.3.7
 
+- Made registration and sign-in redirects by role available in Core.
+- Added a WordPress login URL check in Diagnostics and a dismissible notice when a custom login URL is detected.
+- Updated the cache setup notice to appear below the login URL warning.
 - Added Advanced verification limits with configurable email and IP address limits.
 - Added remaining wait time to verification limit error messages.
 - Added Resend verification link to registration and login forms.
@@ -35,6 +52,8 @@
 - Improved performance and memory usage when searching, filtering and sorting large user directories.
 - Improved accessibility, color contrast and keyboard navigation.
 - Improved contact form submission reliability and private attachment retention.
+- Fixed mobile layout and form overflow issues.
+- Improved input validation, output escaping and translation support.
 
 ### Implementation notes
 
@@ -514,7 +533,7 @@
 
 ## 2.0.54
 
-- Review every row in the supplied Plugin Check report and document verified exceptions at the affected source lines.
+- Reviewed the plugin validation report and documented verified exceptions at the affected source lines.
 - Use plugin-specific names for internal bootstrap/uninstall symbols and prepared identifier placeholders for opt-in table cleanup.
 - Preserve public integration names and existing authentication, registration, settings and interface behavior.
 
@@ -803,7 +822,7 @@
 ## 2.0.11
 
 - Fixed the Account navigation on mobile so every item, including Log out, remains fully visible instead of being clipped at the right edge.
-- Updated the Log out action to use the requested `#FEF2F2` background and a slightly darker hover state.
+- Set the Log out action background to `#FEF2F2` with a slightly darker hover state.
 - Kept all authentication, registration, OTP, 2FA, passkey, and redirect runtime code unchanged.
 
 ## 2.0.10
@@ -896,7 +915,7 @@
 
 ## 1.9.409
 - Expanded the User View/Edit modal's purple primary tab bar to the full available content width.
-- Replaced the Sessions text PRO badge with the supplied green HMDIA Pro crown icon while keeping an accessible Pro label.
+- Replaced the Sessions text badge with a green HMDIA Pro crown icon and retained the accessible Pro label.
 
 ## 1.9.408
 - Removed the visual white tile/shadow behind the HMDIA logo on the Setup Wizard welcome step so the packaged transparent logo renders directly on the wizard background.
@@ -1181,8 +1200,8 @@
 
 ## 1.9.351
 - Fixed the Captcha layout regression from v1.9.350: provider-specific credential groups now remain genuinely hidden unless their provider is selected, so Google reCAPTCHA and Turnstile fields no longer appear together or while Provider is None.
-- Kept the requested Captcha layout as a vertical 50%-width desktop stack, with only the active provider fields shown and 100% width on smaller admin screens.
-- Replaced the temporary letter-based Google provider mark with the supplied Google reCAPTCHA icon asset.
+- Stacked the active CAPTCHA provider fields at half width on desktop and full width on smaller screens.
+- Replaced the temporary letter icon with the Google reCAPTCHA icon.
 
 ## 1.9.350
 - Added an information icon for **Authenticator app** in General → Authentication → Two-factor Authentication, explaining the rotating-code flow and Account → Security setup.
@@ -1339,7 +1358,7 @@
 ## 1.9.319
 - Emails → Design → General: replaced the old Accents group with independent Button and Code sections, each with background color, text color, four-sided padding, and four-corner border radius controls.
 - Email rendering and live Preview now use the independent Button/Code colors, padding, and radius settings; existing custom accent colors migrate into the new Button background and Code text settings.
-- Updated the default Logo, Content, and Footer design values to match the supplied reference screenshots; General layout defaults remain unchanged.
+- Updated the default Logo, Content and Footer styles without changing the General layout defaults.
 
 ## 1.9.318
 - Restored a consistent 20px left/right gutter inside Emails → Design settings panels.
@@ -1348,7 +1367,7 @@
 
 ## 1.9.317
 - Fixed Email Design settings being clipped/overflowing after the compact 14px padding change.
-- Kept the requested 55% Settings / 45% Preview layout down to the Email workspace tablet breakpoint.
+- Preserved the 55% Settings and 45% Preview split down to the Email workspace tablet breakpoint.
 - Made Email Design control grids shrink safely inside the settings column while preserving the 100% Preview fit.
 
 ## 1.9.316
@@ -1491,12 +1510,12 @@
 - Kept each custom button row on one desktop line and aligned its fields, reorder controls, and delete icon to the same control baseline.
 
 ## 1.9.292
-- Forced the main Save settings button background to the exact requested `#16A34A` in normal, pristine, saved, loading, and disabled states.
+- Kept the main Save settings button background at `#16A34A` across normal, pristine, saved, loading and disabled states.
 - Kept hover/focus/active at `#15803D`, removed any inherited background image/gradient, and preserved the white border.
 - Normalized the earlier Save settings CSS rules so no older `#22C55E` rule can win in the cascade.
 
 ## 1.9.291
-- Matched the main Save settings button to the requested green (`#16A34A`), with a slightly darker `#15803D` hover/focus state.
+- Set the Save settings button background to `#16A34A` and its hover and focus states to `#15803D`.
 - Changed the Save settings border to white in both normal and hover/focus states.
 - Added a 54px minimum height to the primary tabs bar so it keeps the same height even when its action area changes.
 
@@ -1767,8 +1786,8 @@
 - Updated the USER badge to the User email green palette.
 
 ## 1.9.228
-- Updated User email template hover and active states to the requested green palette.
-- Standardized the USER badge to the light indigo palette shown in the reference.
+- Updated the green hover and active states for user email templates.
+- Standardized the light indigo color of the USER badge.
 
 ## 1.9.227
 - Added green hover and active styling to User email template rows.
@@ -1845,10 +1864,10 @@
 - Aligned Spam Protection Provider and Test connection on the same row and placed Site key and Secret key side by side on desktop.
 
 ## 1.9.206
-- Simplified General → Setup by removing the Pages information icon and the requested Pages/Create pages explanatory text.
+- Simplified General → Setup by removing the Pages information icon and the Pages and Create pages help text.
 - Increased the page-readiness status text shown before Redirects by 1px.
 - Moved the Redirects explanation into the standard information icon.
-- Removed the two requested visible Two-factor authentication guidance paragraphs.
+- Removed two introductory paragraphs from Two-factor authentication settings.
 - Removed the right-side decorative icons from Registration Access Controls, Authentication Activity, and API Access Controls.
 - Moved explanatory copy in those Registration/Security sections into contextual information icons to keep the panels cleaner.
 
@@ -1863,7 +1882,7 @@
 - Removed the enforced minimum header height so header height is driven naturally by its content and padding.
 
 ## 1.9.203
-- Restyled every Settings Content Panel header to the light-blue inset rounded design shown in the reference.
+- Gave Settings panel headers a light blue background with inset rounded corners.
 - Removed icons from Settings Content Panel headings while preserving badges and text actions.
 
 ## 1.9.202
@@ -2092,7 +2111,7 @@
 
 ## 1.9.154
 - Changed all Pro popup copy from "only available in Pro" to "included with Pro."
-- Updated all Pro popup upgrade buttons to use the softer green style from the provided screenshot.
+- Updated Pro upgrade buttons in popups to use a softer green.
 
 ## 1.9.153
 - Removed the two "License required" notices from Security & Sessions.
@@ -2580,7 +2599,7 @@
 - Preserved logout, password-reset, recovery-mode, interim-login, AJAX/admin-post, password-protected post, and other required WordPress authentication flows.
 
 - v1.9.69: Fixed Registration and Login verification method switching so enabling code immediately disables link (and vice versa), and both matching email Active/Inactive states update together; added server-side normalization to prevent stale both-enabled verification states.
-- v1.9.68: Set requested email delivery defaults (welcome/reset/admin registration/admin login active; verification and successful-login user email inactive), enlarged USER/ADMIN recipient badges, and fixed Passwordless verification-code/link switching so matching verification email toggles and Active/Inactive badges synchronize immediately and server-side.
+- v1.9.68 enabled welcome and password reset emails and administrator notices for registrations and sign-ins by default. Verification and successful sign-in emails for users default to off. Enlarged USER and ADMIN recipient badges. Switching between passwordless codes and links now synchronizes email settings and status badges immediately and on the server.
 - v1.9.67: Emails navigation now shows Active/Inactive status per template; all email delivery switches default to inactive; verification code/link email delivery automatically follows its matching Registration/Login verification option; removed the WordPress authentication-page replacement UI, settings, redirect hooks, filters, and validation rules.
 - v1.9.66: Emails workspace now uses a 30/70 sidebar/content split, user templates are ordered Registration first then Login, General no longer contains email notification ON/OFF controls, and every editable email template now has its own Active email switch that controls delivery while keeping all templates visible.
 - v1.9.65: Email Designer now always shows every user/admin email template regardless of whether its send toggle is enabled, and Registration Show Username is ON by default for new/reset settings.
@@ -2689,16 +2708,16 @@
 - Required icon now defaults to OFF for both Registration and Login forms.
 
 ## 1.9.43
-- Updated Login form factory/reset defaults to match the approved General settings: required-icon master off, Lost password off, 14px navigation typography, black prompt text, and 14px Remember me text with zero vertical margins.
+- Updated Login form defaults for new and reset forms. Required icons and Lost password links start disabled. Navigation and Remember me text use 14px type, prompts use black text and Remember me has no vertical margins.
 - Increased Users → Force logout button font weight to 650.
 
 ## 1.9.42
-- Set the Email Designer Sender & canvas, Logo, Content, and Footer values shown in the supplied screenshots as the factory/reset defaults.
+- Updated the initial and reset values for Sender & canvas, Logo, Content and Footer in Email Designer.
 - Sender name and sender email now default to blank, allowing WordPress/mail configuration to provide the sender unless explicitly set.
 
 ## 1.9.41
-- Updated the factory/reset defaults to match the approved General and Registration Form Designer configuration.
-- Registration defaults now use 460px width, email/password-first field visibility, the approved required-marker setup, navigation typography, field/button styling, and enabled Terms acceptance design shown in the approved screenshots.
+- Updated the initial and reset values in General and Registration Form Designer.
+- Registration forms default to 460px wide and show email and password fields first. Updated required markers, navigation text, fields and buttons, and enabled the Terms acceptance design.
 
 ## 1.9.40
 - Moved the License tab to the final position in the primary navigation and hid the header Save settings action while viewing Shortcodes.
@@ -2758,7 +2777,7 @@
 - Clarified in the Security UI that saved provider keys are retained when switching providers.
 
 ## 1.9.30
-- Removed the requested explanatory helper copy from Registration/Login field visibility and navigation-link controls to keep Form Designer cleaner.
+- Removed redundant help text from field visibility and navigation link controls in the registration and login form designers.
 - Reorganized Fields layout so Margin + Padding share one horizontal row and Border size + Border radius share another row on desktop, with responsive stacking on smaller screens.
 
 ## 1.9.29
@@ -2768,7 +2787,7 @@
 
 ## 1.9.28
 - Centered the password/verification dependency warning as a modal-style message and added a blurred dashboard backdrop while it is visible.
-- Updated the default General notification/verification toggles to match the requested baseline: registration code off, registration link off, welcome email on, admin registration notice on, login code off, login link off, successful-login user email off, admin login notice on.
+- Enabled welcome emails and administrator notices for registration and login by default. Registration and login verification codes and links default to off, along with successful login emails for users.
 - Email Designer template tabs now automatically show or hide according to their matching General toggle. Password reset remains available because it is not controlled by one of those eight toggles.
 
 ## 1.9.27
@@ -2901,7 +2920,7 @@
 - Renamed the Email Designer “Content card” section to “Content”.
 - Changed all Email Designer vertical-navigation icons to the HMDIA accent color `#4F46E5`.
 - Simplified every admin color control to an editable HEX field with a passive color preview; clicking the swatch now focuses the HEX value instead of opening the operating system color dialog.
-- Updated the default email design to the approved Logo, Content, and Footer layout: 60px left-aligned logo, 35px horizontal card padding, connected 16px outer corners, no card shadows, left-aligned footer, 1px inter-card spacing, and the approved colors.
+- Updated email defaults with a 60px left-aligned logo, 35px horizontal card padding, 16px outer corner radii, 1px gaps between cards, a left-aligned footer and refreshed colors. Card shadows default to off.
 
 ## 1.9.1
 - Added a Preview button to Sender & canvas so global email design changes can be checked before saving.

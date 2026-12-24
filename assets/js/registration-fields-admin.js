@@ -156,7 +156,6 @@
             var requiredInput = row.querySelector('[data-ui-cf-required]');
             var numberSettings = row.querySelector('[data-ui-cf-number-settings]');
             var hiddenSettings = row.querySelector('[data-ui-cf-hidden-settings]');
-            var fileNote = row.querySelector('[data-ui-cf-file-note]');
             var addressSettings = row.querySelector('[data-ui-cf-address-settings]');
             var addressCountryDefault = row.querySelector('[data-ui-cf-address-country-default]');
             var addressCountryPart = row.querySelector('[data-ui-cf-address-part="country"]');
@@ -172,7 +171,7 @@
             if (type.value === 'hidden' && requiredInput) requiredInput.checked = false;
             if (numberSettings) numberSettings.hidden = type.value !== 'number';
             if (hiddenSettings) hiddenSettings.hidden = type.value !== 'hidden';
-            if (fileNote) fileNote.hidden = type.value !== 'file';
+            if (window.HMDIAFieldUploads) window.HMDIAFieldUploads.sync(row);
             if (addressSettings) addressSettings.hidden = type.value !== 'address';
             if (addressCountryDefault) addressCountryDefault.hidden = type.value !== 'address' || !!(addressCountryPart && !addressCountryPart.checked);
             if (countryDefault) countryDefault.hidden = type.value !== 'phone' && type.value !== 'country';
@@ -203,7 +202,7 @@
             updateLayoutSlots();
         }
 
-        function addressPreviewMarkup(row) {
+        function addressPreviewMarkup(row, rules) {
             var controls = Array.prototype.slice.call(row.querySelectorAll('[data-ui-cf-address-part]'));
             if (!controls.length) return null;
             var html = '';
@@ -211,11 +210,14 @@
                 if (!control.checked) return;
                 var part = control.getAttribute('data-ui-cf-address-part');
                 var label = control.getAttribute('data-ui-cf-address-label') || '';
+                var partRules = rules && rules.parts && rules.parts[part];
+                if (partRules && partRules.label) label = partRules.label;
+                if (part === 'postal' && rules && rules.postal_mask) label += ' (' + rules.postal_mask + ')';
                 var full = part === 'line1' || part === 'line2';
                 if (part === 'country') {
                     var country = row.querySelector('[data-ui-cf-address-default-country]');
                     var option = country && country.options[country.selectedIndex];
-                    label = option ? (option.getAttribute('data-country-name') || option.textContent) : label;
+                    label = option && option.value ? (option.getAttribute('data-country-name') || option.textContent) : label;
                     html += '<div class="ui-preview-custom-control is-select"><span>' + esc(label) + '</span><i aria-hidden="true"></i></div>';
                 } else {
                     html += '<div class="ui-preview-custom-control' + (full ? ' is-full' : '') + '">' + esc(label) + '</div>';
@@ -228,6 +230,7 @@
             document.dispatchEvent(new CustomEvent('sav:registration-fields-updated'));
             if (!preview) return;
             var html = '';
+            var fileRows = [];
             customRows().forEach(function (row) {
                 var labelEl = row.querySelector('[data-ui-cf-label]');
                 var descriptionEl = row.querySelector('[data-hmdia-field-description]');
@@ -239,7 +242,8 @@
                 if (!label) return;
                 var type = typeEl ? typeEl.value : 'text';
                 if (type === 'hidden') return;
-                var addressMarkup = type === 'address' ? addressPreviewMarkup(row) : null;
+                var rules = window.HMDIAFieldRulesPreview ? window.HMDIAFieldRulesPreview(row) : null;
+                var addressMarkup = type === 'address' ? addressPreviewMarkup(row, rules) : null;
                 if (type === 'address' && addressMarkup === '') return;
                 var placeholder = placeholderEl ? placeholderEl.value.trim() : '';
                 var description = descriptionEl ? descriptionEl.value.trim() : '';
@@ -247,6 +251,7 @@
                 var options = parseOptions(optionsEl ? optionsEl.value : '');
                 if (!options.length && type !== 'checkbox') options = ['Option 1', 'Option 2'];
                 var layoutEl = row.querySelector('[data-ui-cf-options-layout]');
+                if (rules) html += '<span hidden data-hmdia-rules="' + esc(JSON.stringify(rules)) + '"></span>';
                 if (['select', 'multiselect', 'checkbox', 'radio'].indexOf(type) !== -1) {
                     html += choicePreviewMarkup(type, label, placeholder, options, !!(requiredEl && requiredEl.checked), layoutEl ? layoutEl.value : 'vertical')
                         .replace(/<\/(?:div|fieldset)>$/, function (close) { return descriptionMarkup + close; });
@@ -262,7 +267,11 @@
                     html += '</div>';
                 } else {
                     html += '<span class="ui-preview-custom-label">' + esc(label) + required + '</span>';
-                    if (type === 'textarea') {
+                    if (rules && ['textarea', 'text', 'email', 'url', 'number', 'date', 'datetime'].indexOf(type) >= 0) {
+                        var attrs = ' disabled placeholder="' + esc(placeholder) + '"';
+                        html += type === 'textarea' ? '<textarea' + attrs + '></textarea>' :
+                            '<input type="' + (type === 'datetime' ? 'datetime-local' : type) + '"' + attrs + '>';
+                    } else if (type === 'textarea') {
                         html += '<div class="ui-preview-custom-control is-textarea">' + esc(placeholder || label) + '</div>';
                     } else if (type === 'select' || type === 'country') {
                         html += '<div class="ui-preview-custom-control is-select"><span>' + esc(type === 'country' ? 'Select a country' : (placeholder || options[0])) + '</span><i aria-hidden="true"></i></div>';
@@ -273,6 +282,7 @@
                     } else if (type === 'address') {
                         html += addressMarkup === null ? '<div class="ui-preview-address-grid"><div class="ui-preview-custom-control is-full">Address line 1</div><div class="ui-preview-custom-control">City</div><div class="ui-preview-custom-control is-select"><span>Country</span><i aria-hidden="true"></i></div></div>' : addressMarkup;
                     } else if (type === 'file') {
+                        fileRows.push(row);
                         html += '<div class="ui-preview-custom-control is-file"><span>Choose file</span><b aria-hidden="true">↑</b></div>';
                     } else if (type === 'phone') {
                         html += '<div class="ui-preview-custom-control">+1 ' + esc(placeholder || 'Phone number') + '</div>';
@@ -287,6 +297,10 @@
                 html += descriptionMarkup + '</div>';
             });
             preview.innerHTML = html;
+            if (window.HMDIAFieldRulesInit) window.HMDIAFieldRulesInit(preview);
+            if (window.HMDIAFieldUploads) preview.querySelectorAll('.ui-preview-custom-type-file').forEach(function (container, index) {
+                if (fileRows[index]) window.HMDIAFieldUploads.preview(fileRows[index], container);
+            });
             if (window.HMDIA_Contact_Multiselect) window.HMDIA_Contact_Multiselect.init(preview);
         }
 

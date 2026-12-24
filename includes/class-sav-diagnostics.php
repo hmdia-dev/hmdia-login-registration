@@ -146,7 +146,7 @@ final class HMDIA_Registration_Diagnostics {
         if ( ! $settings->is_2fa_enabled() ) {
             return false;
         }
-        // Wordfence retains stored enrollments even when roles are disabled.
+        // The provider retains saved enrollments even when roles are disabled.
         $eligible = array();
         $required = array();
         foreach ( wp_roles()->roles as $role => $details ) {

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: HMDIA Login & Registration
  * Description: Custom login, registration and account pages with Email OTP/Magic Link registration verification, spam protection, redirects and email customization. Extend with HMDIA Pro for advanced authentication and security.
- * Version: 2.3.9
+ * Version: 2.4.0
  * Author: HMDIA
  * Text Domain: hmdia-login-registration
  * Domain Path: /languages
@@ -48,7 +48,7 @@ if ( defined( 'HMDIA_REGISTRATION_FILE' ) || defined( 'SAV_FILE' ) ) {
     }
 }
 
-define( 'HMDIA_REGISTRATION_VERSION', '2.3.9' );
+define( 'HMDIA_REGISTRATION_VERSION', '2.4.0' );
 define( 'HMDIA_REGISTRATION_WOO_ACCOUNT_NAV_API_VERSION', 1 );
 define( 'HMDIA_REGISTRATION_FILE', __FILE__ );
 define( 'HMDIA_REGISTRATION_DIR', plugin_dir_path( __FILE__ ) );
@@ -190,6 +190,8 @@ require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-sensitive-actions.php'
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-privacy.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-field-keys.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-field-validation.php';
+require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-field-uploads.php';
+require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-field-rules.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-registration-fields.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-form-flows.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-form-flow-portability.php';
@@ -208,6 +210,11 @@ require_once HMDIA_REGISTRATION_DIR . 'includes/trait-sav-settings-migrations.ph
 require_once HMDIA_REGISTRATION_DIR . 'includes/trait-sav-settings-pages.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/trait-sav-settings-wizard.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-form-builder-admin.php';
+require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-restrictions.php';
+require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-forms.php';
+require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-form-emails.php';
+require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-analytics.php';
+require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-user-actions.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-settings.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-role-redirects.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-multilingual.php';

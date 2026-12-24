@@ -1,0 +1,54 @@
+.hmdia-upload-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+    gap: 14px 18px;
+    grid-column: 1 / -1;
+    align-items: center;
+    min-width: 0;
+}
+.hmdia-upload-options[hidden], .hmdia-upload-options [hidden],
+.hmdia-upload-details[hidden], .hmdia-upload-progress[hidden] { display: none !important; }
+.hmdia-upload-options > small, .hmdia-upload-types { grid-column: 1 / -1; }
+.hmdia-upload-options > small { color: #475569; line-height: 1.5; }
+.hmdia-upload-types { min-width: 0; margin: 0; border: 0; padding: 0; }
+.hmdia-upload-types legend { padding: 0; font-size: 13px; font-weight: 600; }
+.hmdia-upload-types > div, .hmdia-upload-types label, .hmdia-upload-switch {
+    display: flex;
+    gap: 8px 15px;
+    align-items: center;
+    margin: 0;
+}
+.hmdia-upload-types > div { flex-wrap: wrap; margin-top: 10px; }
+.hmdia-upload-types strong { min-width: 88px; font-weight: 500; }
+.hmdia-upload-types label { gap: 6px; cursor: pointer; }
+.hmdia-upload-types input[type="checkbox"] { margin: 0; }
+.hmdia-upload-switch { justify-content: space-between; min-width: 0; font-weight: 500; }
+.hmdia-upload-switch .sav-switch { flex-shrink: 0; }
+.ui-upload-control.hmdia-upload-drop, .ui-preview-custom-control.hmdia-upload-drop {
+    border-style: dashed !important;
+    padding: 12px;
+    flex-wrap: wrap;
+}
+.hmdia-upload-drop.is-dragging { outline: 2px solid var(--ui-primary, #4f46e5); outline-offset: 1px; }
+.hmdia-upload-drop .hmdia-upload-hint { flex: 1 1 100%; font-size: 13px; }
+.ui-upload-control[data-upload-types] .ui-upload-button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; height: auto; }
+.ui-upload-control[data-upload-types] .ui-upload-button span { min-width: 0; }
+.hmdia-upload-progress { display: block; width: 100%; height: 8px; accent-color: var(--ui-primary, #4f46e5); }
+.hmdia-upload-details > div { display: flex; align-items: center; gap: 8px; padding-block: 4px; font-size: 13px; }
+.hmdia-upload-details img { width: 42px; height: 42px; border-radius: 5px; object-fit: cover; }
+.hmdia-upload-details span { min-width: 0; overflow-wrap: anywhere; }
+.ui-upload-control button.hmdia-upload-remove,
+.hmdia-upload-details button.hmdia-upload-remove {
+    background: transparent;
+    color: var(--ui-field-text, #334155);
+    border: 1px solid var(--ui-field-border, #cbd5e1);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    padding: 4px;
+    margin-inline-start: auto;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+}

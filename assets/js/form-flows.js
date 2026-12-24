@@ -131,7 +131,7 @@
   }
   function controlsFor(form, field, row) {
     var names = [field.name, field.name + '[]'];
-    if (field.type === 'file') names.push(field.name.indexOf('contact_fields[') === 0 ? 'hmdia_contact_file_' + field.key : field.name);
+    if (field.type === 'file' && field.name.indexOf('contact_fields[') === 0) names.push('hmdia_contact_file_' + field.key, 'hmdia_contact_file_' + field.key + '[]');
     var controls = list(form, '[name]').filter(function (input) { return names.indexOf(input.name) !== -1 || (field.type === 'address' && input.name.indexOf(field.name + '[') === 0); });
     if (!controls.length && row) controls = list(row, 'input,select,textarea');
     return controls;

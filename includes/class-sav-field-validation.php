@@ -55,12 +55,10 @@ final class HMDIA_Registration_Field_Validation {
     }
 
     public static function number_settings( $field ) {
-        $settings = array_fill_keys( array( 'min', 'max', 'step' ), '' );
+        $settings = array_fill_keys( array( 'min', 'max' ), '' );
         foreach ( $settings as $key => $default ) {
             $raw = isset( $field[ $key ] ) && is_scalar( $field[ $key ] ) ? trim( (string) $field[ $key ] ) : '';
-            if ( 'step' === $key && 'any' === strtolower( $raw ) ) {
-                $settings[ $key ] = 'any';
-            } elseif ( self::is_number( $raw ) && ( 'step' !== $key || (float) $raw > 0 ) ) {
+            if ( self::is_number( $raw ) ) {
                 $settings[ $key ] = $raw;
             }
         }
@@ -71,7 +69,7 @@ final class HMDIA_Registration_Field_Validation {
     }
 
     private static function is_number( $value ) {
-        return 1 === preg_match( '/\A-?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\z/', $value ) && is_finite( (float) $value );
+        return 1 === preg_match( '/\A-?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)\z/', $value ) && is_finite( (float) $value );
     }
 
     public static function number( $raw, $field ) {
@@ -82,7 +80,7 @@ final class HMDIA_Registration_Field_Validation {
         if ( ! self::is_number( $value ) ) {
             return new WP_Error( 'hmdia_field_number', __( 'Enter a valid number.', 'hmdia-login-registration' ) );
         }
-        $field += array( 'min' => '', 'max' => '', 'step' => '' );
+        $field += array( 'min' => '', 'max' => '' );
         $number = (float) $value;
         if ( '' !== $field['min'] && $number < (float) $field['min'] ) {
             /* translators: %s: minimum value. */
@@ -91,16 +89,6 @@ final class HMDIA_Registration_Field_Validation {
         if ( '' !== $field['max'] && $number > (float) $field['max'] ) {
             /* translators: %s: maximum value. */
             return new WP_Error( 'hmdia_field_number_max', sprintf( __( 'Enter a number less than or equal to %s.', 'hmdia-login-registration' ), $field['max'] ) );
-        }
-        if ( '' !== $field['step'] && 'any' !== $field['step'] ) {
-            $step = (float) $field['step'];
-            $base = (float) $field['min'];
-            $increments = ( $number - $base ) / $step;
-            $tolerance = min( 1e-7, 4 * PHP_FLOAT_EPSILON * max( 1, abs( $number / $step ), abs( $base / $step ), abs( $increments ) ) );
-            if ( ! is_finite( $increments ) || abs( $increments - round( $increments ) ) > $tolerance ) {
-                /* translators: %s: allowed number increment. */
-                return new WP_Error( 'hmdia_field_number_step', sprintf( __( 'Enter a value in increments of %s.', 'hmdia-login-registration' ), $field['step'] ) );
-            }
         }
         return $value;
     }

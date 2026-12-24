@@ -13,9 +13,17 @@
         }
     }
 
+    function rowLimit(input, fallback) {
+        if (!input.value) return fallback;
+        return Math.min(labels.maxRows, Math.max(1, Math.floor(Number(input.value) || fallback)));
+    }
+
     function bindRows(editor) {
         var mode = editor.querySelector('[data-sav-contact-table-row-mode]');
         var settings = editor.querySelector('[data-sav-contact-table-rows-editor]');
+        var limits = editor.querySelector('[data-sav-contact-table-limits]');
+        var minimum = limits.querySelector('[data-table-min-rows]');
+        var maximum = limits.querySelector('[data-table-max-rows]');
         var payload = settings.querySelector('[data-sav-contact-table-rows]');
         var list = settings.querySelector('[data-sav-contact-table-row-list]');
         var add = settings.querySelector('[data-sav-contact-table-add-row]');
@@ -42,6 +50,8 @@
 
         function syncMode() {
             settings.hidden = mode.value !== 'fixed';
+            limits.hidden = !settings.hidden;
+            minimum.disabled = maximum.disabled = editor.hidden || limits.hidden;
             if (!settings.hidden && !list.children.length) appendRow('');
             update();
         }
@@ -49,6 +59,12 @@
         readList(editor, '[data-sav-contact-table-rows]').forEach(appendRow);
         syncMode();
         mode.addEventListener('change', syncMode);
+        new MutationObserver(syncMode).observe(editor, { attributes: true, attributeFilter: ['hidden'] });
+        limits.addEventListener('change', function () {
+            var low = rowLimit(minimum, 1);
+            if (minimum.value) minimum.value = String(low);
+            if (maximum.value) maximum.value = String(Math.max(low, rowLimit(maximum, labels.maxRows)));
+        });
         list.addEventListener('input', update);
         settings.addEventListener('click', function (event) {
             var button = event.target.closest('button');
@@ -90,6 +106,7 @@
             item.querySelector('[data-table-column-options]').value = (column.options || []).join('\n');
             item.querySelector('[data-table-column-placeholder]').value = column.placeholder || '';
             item.querySelector('[data-table-column-required]').checked = !!column.required;
+            item.querySelector('[data-table-column-default]').value = column.default_value || '';
             return list.appendChild(item);
         }
 
@@ -102,13 +119,29 @@
                 var options = item.querySelector('[data-table-column-options]');
                 label.placeholder = labels.column.replace('%s', String(index + 1));
                 options.parentElement.hidden = type !== 'select';
+                var choices = type === 'select' ? options.value.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean).slice(0, 20) : [];
+                var initial = item.querySelector('[data-table-column-default]');
+                var choice = item.querySelector('[data-table-column-default-choice]');
+                initial.parentElement.hidden = type === 'select';
+                choice.parentElement.hidden = type !== 'select';
+                if (type === 'select') {
+                    if (choice.dataset.options !== JSON.stringify(choices)) {
+                        choice.dataset.options = JSON.stringify(choices);
+                        choice.replaceChildren(new Option(labels.select, ''));
+                        choices.forEach(function (value) { choice.add(new Option(value, value)); });
+                    }
+                    choice.value = choices.includes(initial.value) ? initial.value : '';
+                } else {
+                    initial.inputMode = type === 'number' ? 'decimal' : type;
+                }
                 item.querySelector('[data-table-column-up]').disabled = index === 0;
                 item.querySelector('[data-table-column-down]').disabled = index === fields.length - 1;
                 item.querySelector('[data-table-column-remove]').disabled = fields.length === 1;
                 return {
                     label: label.value.trim(),
                     type: type,
-                    options: type === 'select' ? options.value.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean).slice(0, 20) : [],
+                    options: choices,
+                    default_value: type === 'select' ? choice.value : initial.value.trim(),
                     placeholder: item.querySelector('[data-table-column-placeholder]').value.trim(),
                     required: item.querySelector('[data-table-column-required]').checked ? 1 : 0
                 };
@@ -118,8 +151,14 @@
         var existing = readList(editor, '[data-sav-contact-table-columns]');
         (existing.length ? existing : [{}]).forEach(appendColumn);
         update();
-        list.addEventListener('input', update);
-        list.addEventListener('change', update);
+        function onColumnChange(event) {
+            if (event.target.matches('[data-table-column-default-choice]')) {
+                event.target.closest('.sav-contact-table-column').querySelector('[data-table-column-default]').value = event.target.value;
+            }
+            update();
+        }
+        list.addEventListener('input', onColumnChange);
+        list.addEventListener('change', onColumnChange);
         editor.addEventListener('click', function (event) {
             var button = event.target.closest('button');
             if (!button || button.disabled) return;
@@ -176,7 +215,7 @@
         });
         if (!fixed) previewHeading(header, 'col', labels.rowActions, true);
         var body = table.createTBody();
-        var rows = fixed ? readList(editor, '[data-sav-contact-table-rows]') : [''];
+        var rows = fixed ? readList(editor, '[data-sav-contact-table-rows]') : Array(rowLimit(editor.querySelector('[data-table-min-rows]'), 1)).fill('');
         rows.forEach(function (value, index) {
             var row = body.insertRow();
             var rowLabel = fixed ? (value || labels.row.replace('%s', String(index + 1))) : '';
@@ -222,6 +261,7 @@
             input = cell.appendChild(document.createElement('input'));
             input.placeholder = column.placeholder || '';
         }
+        input.value = column.default_value || '';
         input.disabled = true;
         var accessibleName = rowLabel ? labels.cellName.replace(/%([12])\$s/g, function (token, index) {
             return index === '1' ? name : rowLabel;
@@ -251,7 +291,7 @@
         if (table.dataset.tableRowMode !== 'fixed') {
             table.querySelector('[data-ui-contact-table-add]').disabled = rows.length >= Number(table.dataset.maxRows);
             rows.forEach(function (row) {
-                row.querySelector('[data-ui-contact-table-remove]').disabled = rows.length === 1;
+                row.querySelector('[data-ui-contact-table-remove]').disabled = rows.length <= Number(table.dataset.minRows || 1);
             });
         }
     }
@@ -278,7 +318,7 @@
             var template = table.querySelector('[data-ui-contact-table-row]');
             focus = body.appendChild(template.content.firstElementChild.cloneNode(true));
             window.HMDIA_Contact_Multiselect.init(focus);
-        } else if (body.rows.length > 1) {
+        } else if (body.rows.length > Number(table.dataset.minRows || 1)) {
             var row = button.closest('tr');
             focus = row.nextElementSibling || row.previousElementSibling;
             row.remove();
@@ -291,14 +331,16 @@
     });
     // Contact forms reset after a successful AJAX submission.
     document.addEventListener('reset', function (event) {
-        event.target.querySelectorAll(tableSelector).forEach(function (table) {
-            var body = table.querySelector('tbody');
-            if (table.dataset.tableRowMode !== 'fixed') {
-                Array.from(body.rows).slice(1).forEach(function (row) { row.remove(); });
-            }
-            body.querySelectorAll(cellSelector).forEach(function (cell) { cell.value = ''; });
-            syncTable(table);
-        });
+        window.setTimeout(function () {
+            if (event.defaultPrevented) return;
+            event.target.querySelectorAll(tableSelector).forEach(function (table) {
+                if (table.dataset.tableRowMode !== 'fixed') {
+                    var body = table.querySelector('tbody');
+                    Array.from(body.rows).slice(Number(table.dataset.minRows || 1)).forEach(function (row) { row.remove(); });
+                }
+                syncTable(table);
+            });
+        }, 0);
     });
 
     window.HMDIA_Contact_Table = { bindEditor: bindEditor, preview: preview };

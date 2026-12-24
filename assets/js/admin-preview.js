@@ -224,7 +224,8 @@
             tabs.forEach(function (button) {
                 var selected = button.getAttribute('data-ui-account-preview-tab') === key;
                 button.classList.toggle('active', selected);
-                button.setAttribute('aria-selected', selected ? 'true' : 'false');
+                if (selected) button.setAttribute('aria-current', 'true');
+                else button.removeAttribute('aria-current');
             });
             root.querySelectorAll('[data-ui-account-preview-panel]').forEach(function (panel) {
                 var selected = panel.getAttribute('data-ui-account-preview-panel') === key;

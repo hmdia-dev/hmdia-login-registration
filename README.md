@@ -2,9 +2,23 @@
 
 HMDIA Login & Registration replaces the standard WordPress authentication experience with configurable Login, Registration, Password Reset, Account, email, security, and user-management tools.
 
-**Current version:** 2.3.9
+**Current version:** 2.4.0
+
+## Registration forms
+
+In **Forms → Registration form**, choose **Add New Form** for a fresh form or **Duplicate** to copy a saved one. Copy the shortcode shown in the editor. Existing pages using `[hmdia_register]` keep the default form. Additional forms use an ID, for example `[hmdia_register id="1"]`.
+
+Each form has its own fields, steps, design selection, role, approval policy, redirect and pause switch. Blank overrides inherit the site settings. Use a role suitable for public sign-up. The server checks the role when it creates the account. Verification methods stay shared. External identity provider buttons are available on the default registration form. Deleting a form retires its shortcode and keeps existing accounts.
+
+Use **General → Authentication** to pause all HMDIA registrations and set the message visitors see. Under **General → Access Control → Registration Restrictions**, enter one email address or domain per line. Blocked domains include subdomains. Allowed domains require an exact match. A block overrides an allow entry. Disposable email filtering uses a local list of known domains. Email rules apply to submissions with an email address. These settings leave native WordPress and WooCommerce registration in place. Additional forms and restriction lists stay on the site when settings are exported.
+
+In **Users → All Users**, select pending registrations to approve or reject them together. Use **Export CSV** for all accounts, selected accounts or a filtered list. Choose only the columns you need and store the file securely.
+
+**Users → Analytics** groups existing accounts by registration date, form, method, current role and approval status. Form and method history begins when the plugin starts recording that information. Missing history is marked **Not recorded**.
 
 **Forms → Design** includes a default contact template and reusable templates assigned only to contact forms. Free users can style the default contact form. With Pro 2.2.3 or newer, additional forms can share a template or use their own.
+
+In Emails → Login & Registration, select **Default registration form** to edit shared templates. Additional registration forms have **Use default emails** turned on by default. Turn it off to customize registration, verification and approval messages for that form. Switching it back on restores the shared emails and keeps saved custom text for later. Login and recovery messages, delivery settings, sender and design stay shared.
 
 The email editor lists variables for saved fields on the selected contact form and for supported post-registration emails. Click a field label to insert its variable in the subject or body.
 
@@ -17,6 +31,17 @@ Use **Cc** or **Bcc** in **Emails → Form Builder** to add recipients to the se
 In **Form Submissions**, the **Columns** menu beside the date filter remembers each administrator’s choices. **Subject** and **Message** are available when the selected form includes those fields. The submission number opens the full entry.
 
 The matching Core and Pro 2.2.2 update preserves the server-selected registration method for activity logging, including verification continuations and automatic sign-in. Historical activity rows are unchanged. Account passkey switches follow the administrator-enabled methods; saved passkeys and preferences are retained.
+
+## Custom fields
+
+Open **Form fields** in a registration form or in Form Builder. Each field shows the settings available for its type. Optional constraints take effect after saving. Existing forms retain their original settings.
+
+- For an input mask, use `#` for a digit, `A` for a letter and `*` for either. For example, `AA-####` accepts `AB-1234`.
+- Enter exact domains for custom email or URL fields. Country lists use two-letter codes, such as `CA` and `US`. Keep the default country in the allowed list.
+- For choice fields, an option's original value stays the same when its display label changes. Selection limits apply when the field has an answer. Turn on **Required** to require an answer.
+- For hidden fields, choose a fixed value or a source such as a campaign parameter. Only collect information your site needs. Page and referring URLs omit query strings. URL parameters and referrers are supplied by the browser and can be changed by visitors. Use them only for descriptive data. Email and storage settings are independent. A value excluded from storage is available only to emails generated during that submission.
+- Uploads accept selected JPG, PNG, WebP, PDF, DOCX and TXT files up to 5 MB each. Multiple uploads are optional and allow up to ten files per field. Contact submissions and registrations with multiple uploads have a combined 20 MB limit. Server limits may be lower. Existing single-file webhook handlers receive the first file in each field.
+- In Form Builder, tables with visitor-added rows support minimum and maximum row counts. You can set a starting value for each column.
 
 ## Voluntary feedback
 
@@ -216,7 +241,7 @@ The **Account** admin tab includes a real Account preview with desktop/mobile mo
 
 **Redirect default WordPress login page** appears in Page Setup and the Pages step of the Setup Wizard when the login page is ready. It defaults to off on new installations. Upgrades retain the saved login preference and destination. Leave it off if another plugin manages login or two-factor authentication. WordPress registration automatically opens the assigned HMDIA registration page when it is ready. WordPress password recovery and reset links stay on WordPress. Visitors can still use the HMDIA password reset form.
 
-Post-authentication redirects remain independent and support configurable destinations after registration, sign-in, and logout using No redirection, WordPress Dashboard, Internal page, or External URL. **Advanced role-specific registration and sign-in destinations are supplied by HMDIA Pro.** Registration role rules override the general After registration destination after a successful HMDIA registration. Administrator sign-ins preserve safe WordPress admin destinations unless a Pro sign-in role rule intentionally overrides them.
+Post-authentication redirects remain independent and support configurable destinations after registration, sign-in, and logout using No redirection, WordPress Dashboard, Internal page, or External URL. A form-specific registration redirect takes priority over a role rule. Role rules take priority over the general destination. Administrator sign-ins preserve safe WordPress admin destinations unless a sign-in role rule overrides them.
 
 ## Captcha
 
@@ -285,7 +310,7 @@ Registration access currently supports:
 - **Auto approve**
 - **Require admin approval**
 
-Pending users cannot complete normal authentication until approved. Administrators can approve or reject registrations from **Users → All Users**. Older invitation-code/domain-restriction implementation has been removed from the active codebase.
+Pending users cannot complete normal authentication until approved. Administrators can approve or reject registrations from **Users → All Users**.
 
 ## Email Designer
 

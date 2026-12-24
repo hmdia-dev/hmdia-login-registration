@@ -54,16 +54,16 @@ final class HMDIA_Registration_Registration_Access {
         return true;
     }
 
-    public static function finalize_hmdia_registration( $user_id, $unused = array() ) {
-        return self::apply_approval_state( $user_id );
+    public static function finalize_hmdia_registration( $user_id, $pending = array() ) {
+        return self::apply_approval_state( $user_id, HMDIA_Registration_Forms::policy( $pending ) );
     }
 
-    private static function apply_approval_state( $user_id ) {
+    private static function apply_approval_state( $user_id, $mode = null ) {
         $user_id = absint( $user_id );
         if ( ! $user_id ) {
             return new WP_Error( 'hmdia_registration_approval_user', __( 'The registration could not be saved. Please try again.', 'hmdia-login-registration' ) );
         }
-        if ( 'admin_approval' === self::mode() ) {
+        if ( 'admin_approval' === ( $mode ?? self::mode() ) ) {
             if ( self::is_pending( $user_id ) ) {
                 if ( ! self::pending_notifications_finished( $user_id ) ) {
                     self::schedule_pending_notification( $user_id, 300 );
@@ -188,7 +188,7 @@ final class HMDIA_Registration_Registration_Access {
             'registration_decision|' . $user_id,
             static function () use ( $user_id ) {
                 wp_cache_delete( $user_id, 'user_meta' );
-                if ( ! self::is_pending( $user_id ) || 'admin_approval' !== self::mode() || self::pending_notifications_finished( $user_id ) ) {
+                if ( ! self::is_pending( $user_id ) || self::recovery_mode() || ( 'admin_approval' !== self::mode() && ! metadata_exists( 'user', $user_id, HMDIA_Registration_Forms::meta_key( 'form_id' ) ) ) || self::pending_notifications_finished( $user_id ) ) {
                     return;
                 }
                 $attempts = absint( get_user_meta( $user_id, self::META_PENDING_ATTEMPTS, true ) );
@@ -392,7 +392,7 @@ final class HMDIA_Registration_Registration_Access {
      * @param string $decision approve|reject.
      * @return string|WP_Error The resulting approved|rejected status.
      */
-    public static function apply_decision( $user_id, $decision ) {
+    public static function apply_decision( $user_id, $decision, $pending_only = false ) {
         $user_id = HMDIA_Registration_Security::positive_id( $user_id );
         if ( ! $user_id || ! current_user_can( 'manage_options' ) || ! current_user_can( 'edit_user', $user_id ) ) {
             return new WP_Error( 'hmdia_registration_decision_permission', __( 'You are not allowed to review this user.', 'hmdia-login-registration' ) );
@@ -405,11 +405,11 @@ final class HMDIA_Registration_Registration_Access {
 
         $status = HMDIA_Registration_Security::with_lock(
             'registration_decision|' . $user_id,
-            static function () use ( $user_id, $decision ) {
+            static function () use ( $user_id, $decision, $pending_only ) {
                 // Read the current decision after acquiring the shared user lock.
                 wp_cache_delete( $user_id, 'user_meta' );
                 $current = self::status( $user_id );
-                $allowed = 'approve' === $decision ? array( 'pending', 'rejected' ) : array( 'pending' );
+                $allowed = 'approve' === $decision && ! $pending_only ? array( 'pending', 'rejected' ) : array( 'pending' );
                 if ( ! in_array( $current, $allowed, true ) ) {
                     return new WP_Error( 'hmdia_registration_decision_stale', __( 'This registration has already been reviewed. Refresh the user list before taking another action.', 'hmdia-login-registration' ) );
                 }

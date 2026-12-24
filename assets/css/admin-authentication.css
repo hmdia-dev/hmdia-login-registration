@@ -303,7 +303,7 @@
     width:50%!important;
     max-width:50%!important;
   }
-  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>.sav-field{
+  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>:is(.sav-field,.sav-registration-role-control){
     width:100%!important;
     max-width:none!important;
     min-width:0!important;
@@ -337,16 +337,16 @@
 }
 
 
-/* v1.9.346 — keep Authentication stacked fields identical and add the requested breathing room. */
+/* Keep equal widths and consistent gaps between stacked authentication controls. */
 @media(min-width:901px){
-  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>.sav-field,
+  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>:is(.sav-field,.sav-registration-role-control),
   .sav-admin-wrap .sav-auth-signin-preview-layout .sav-default-signin-method-field{
     width:100%!important;
     max-width:none!important;
     min-width:0!important;
     box-sizing:border-box!important;
   }
-  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>.sav-field select,
+  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>:is(.sav-field,.sav-registration-role-control) select,
   .sav-admin-wrap .sav-auth-signin-preview-layout .sav-default-signin-method-field select{
     width:100%!important;
     max-width:none!important;
@@ -366,7 +366,7 @@
    component rules, so these dropdowns stayed taller than the rest of the plugin. */
 @media(min-width:901px){
   .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>.sav-field .sav-auth-choice-trigger,
-  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>.sav-field .sav-admin-select-trigger,
+  .sav-admin-wrap .sav-auth-registration-preview-layout .sav-registration-method-grid>:is(.sav-field,.sav-registration-role-control) .sav-admin-select-trigger,
   .sav-admin-wrap .sav-auth-signin-preview-layout .sav-default-signin-method-field .sav-admin-select-trigger{
     height:var(--sav-ui-control-height,36px)!important;
     min-height:var(--sav-ui-control-height,36px)!important;

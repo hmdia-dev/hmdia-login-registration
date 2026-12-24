@@ -1,0 +1,170 @@
+.sav-admin-wrap .sav-registration-pause {
+  margin-bottom: 18px;
+}
+
+.sav-admin-wrap .sav-registration-pause:has(input[type="checkbox"]:not(:checked)) .sav-field {
+  display: none !important;
+}
+
+.sav-admin-wrap [data-sav-forms-workbench] > [data-hmdia-reg-toolbar] {
+  display: none !important;
+}
+
+.sav-admin-wrap [data-sav-forms-workbench][data-active-form="reg"] > [data-hmdia-reg-toolbar] {
+  display: flex !important;
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--hmdia-builder-toolbar-gap, 10px);
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--hmdia-builder-toolbar-inset, 16px);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.sav-admin-wrap [data-active-form="reg"] > [data-hmdia-reg-toolbar] + .sav-form-accordion {
+  grid-row: 2 !important;
+}
+
+.sav-admin-wrap [data-hmdia-reg-toolbar] .hmdia-contact-forms-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--hmdia-builder-toolbar-gap, 10px);
+  font-weight: 600;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.sav-admin-wrap [data-hmdia-reg-toolbar] .hmdia-contact-forms-picker > :is(select, [data-sav-admin-select]) {
+  width: max(245px, var(--hmdia-builder-picker-width, 220px));
+  max-width: 100%;
+  min-width: 0;
+}
+
+.sav-admin-wrap [data-hmdia-reg-toolbar] .button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+.sav-admin-wrap [data-hmdia-reg-toolbar] .button .dashicons {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  line-height: 16px;
+}
+
+.sav-admin-wrap [data-hmdia-reg-toolbar] .button[data-reg-op="delete"] {
+  color: #b91c1c !important;
+  border-color: #fecaca !important;
+  background-color: #fff !important;
+}
+
+.sav-admin-wrap [data-hmdia-reg-toolbar] .button[data-reg-op="delete"]:hover {
+  background-color: #fef2f2 !important;
+}
+
+.sav-admin-wrap #hmdia-reg-create:not([hidden]) {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--hmdia-builder-toolbar-gap, 10px);
+  flex: 1 0 100%;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--sav-ui-border, #dbe4ff);
+}
+
+.sav-admin-wrap #hmdia-reg-create .sav-field {
+  flex: 0 1 340px;
+  min-width: 0;
+  margin: 0;
+}
+
+.sav-admin-wrap [data-hmdia-reg-toolbar] [data-reg-error] {
+  flex: 1 0 100%;
+  color: #b91c1c;
+  overflow-wrap: anywhere;
+}
+
+.sav-admin-wrap .sav-form-designer .hmdia-reg-options {
+  margin-block-end: 12px;
+}
+
+.sav-admin-wrap .hmdia-reg-options [data-sav-admin-select-label],
+.sav-admin-wrap [data-hmdia-reg-toolbar] [data-sav-admin-select-label] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container sav-preview-workspace (max-width: 800px) {
+  .sav-admin-wrap [data-sav-forms-workbench][data-active-form="reg"] > [data-hmdia-reg-toolbar] {
+    margin-bottom: 16px;
+    padding: 0;
+  }
+
+  .sav-admin-wrap [data-hmdia-reg-toolbar] .hmdia-contact-forms-picker,
+  .sav-admin-wrap #hmdia-reg-create .sav-field {
+    flex-basis: 100%;
+  }
+}
+
+.sav-admin-wrap [data-panel="emails"] .sav-email-template-actions > input[type="checkbox"][hidden],
+.sav-admin-wrap [data-hmdia-registration-emails][hidden],
+.sav-admin-wrap [data-hmdia-mail-shared][hidden] {
+    display: none !important;
+}
+
+.sav-admin-wrap [data-hmdia-registration-emails]:not([hidden]) {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 26px;
+    margin: 0 0 16px;
+    padding: 0 var(--hmdia-builder-toolbar-inset, 16px);
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.sav-admin-wrap [data-hmdia-registration-emails] :is(.sav-toggle-row, .hmdia-contact-forms-picker) {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    font-weight: 600;
+}
+
+.sav-admin-wrap [data-hmdia-registration-emails] .hmdia-contact-forms-picker > :is(select, [data-sav-admin-select]) {
+    width: 260px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.sav-admin-wrap [data-hmdia-mail-editor] [inert] {
+    opacity: .65;
+    pointer-events: none;
+}
+
+.sav-admin-wrap [data-hmdia-mail-shared]:not([hidden]) {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0 0 16px;
+}

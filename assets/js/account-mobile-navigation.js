@@ -45,7 +45,7 @@
             positionMenu();
             if (focusChoice) {
                 var items = choices();
-                var selected = nav.querySelector('[aria-current="page"], [aria-selected="true"]');
+                var selected = nav.querySelector('[aria-current="page"], [aria-current="true"]');
                 var next = last ? items[items.length - 1] : (selected || items[0]);
                 if (next) next.focus();
             }
@@ -74,7 +74,7 @@
                 root.style.setProperty('--ui-account-mobile-header-top', (headerBounds.top - cardBounds.top) + 'px');
                 root.style.setProperty('--ui-account-mobile-header-edge', window.getComputedStyle(root).paddingInlineEnd || window.getComputedStyle(root).paddingRight);
             }
-            var selected = nav.querySelector('[aria-current="page"], [data-ui-account-tab][aria-selected="true"], [data-ui-account-preview-tab][aria-selected="true"]');
+            var selected = nav.querySelector('[aria-current="page"], [data-ui-account-tab][aria-current="true"], [data-ui-account-preview-tab][aria-current="true"]');
             var label = selected ? selected.textContent.trim() : nav.getAttribute('aria-label');
             if (value.textContent !== label) value.textContent = label || '';
             toggle.setAttribute('aria-label', (toggle.getAttribute('data-ui-account-mobile-label') || '') + (label ? ': ' + label : ''));
@@ -134,7 +134,7 @@
         window.addEventListener('scroll', positionMenu, true);
         root.addEventListener('hmdia-account-mobile-navigation-change', refresh);
         if (window.MutationObserver) {
-            new MutationObserver(function () { synchronize(); }).observe(nav, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-selected', 'aria-current']});
+            new MutationObserver(function () { synchronize(); }).observe(nav, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-current']});
             new MutationObserver(function (changes) {
                 if (changes.some(function (change) { return change.oldValue !== root.getAttribute('data-ui-account-mobile-navigation'); })) refresh();
             }).observe(root, {attributes: true, attributeOldValue: true, attributeFilter: ['data-ui-account-mobile-navigation']});

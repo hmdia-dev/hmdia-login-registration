@@ -4,6 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 /** Encrypted registration documents with authenticated downloads and staged migration. */
 final class HMDIA_Registration_Private_Files {
     const META = '_hmdia_registration_private_file';
+    const OWNER = '_hmdia_registration_registration_user_id';
+    const RETRY_ERASURE = 'hmdia_registration_retry_deleted_user_files';
     const MAGIC = "HMDIAFILE1\n";
 
     public static function bootstrap() {
@@ -15,6 +17,8 @@ final class HMDIA_Registration_Private_Files {
         add_filter( 'rest_prepare_attachment', array( __CLASS__, 'rest_attachment' ), 100, 3 );
         add_filter( 'rest_attachment_query', array( __CLASS__, 'hide_rest_files' ) );
         add_action( 'delete_attachment', array( __CLASS__, 'delete_storage' ) );
+        add_action( 'deleted_user', array( __CLASS__, 'account_deleted' ) );
+        add_action( self::RETRY_ERASURE, array( __CLASS__, 'retry_deleted_user' ) );
     }
 
     private static function error( $message ) {
@@ -170,7 +174,168 @@ final class HMDIA_Registration_Private_Files {
         $dir = self::directory();
         if ( is_wp_error( $dir ) ) { return; }
         foreach ( $records as $record ) {
-            if ( is_array( $record ) && isset( $record['id'] ) && preg_match( '/\A[a-f0-9]{48}\z/', $record['id'] ) ) { wp_delete_file( $dir . '/' . $record['id'] . '.bin' ); }
+            if ( is_array( $record ) && is_string( $record['id'] ?? null ) && preg_match( '/\A[a-f0-9]{48}\z/', $record['id'] ) ) {
+                $path = $dir . '/' . $record['id'] . '.bin';
+                if ( file_exists( $path ) ) { wp_delete_file( $path ); }
+            }
+        }
+    }
+
+    private static function belongs_to_user( $id, $user_id ) {
+        if ( ! $user_id || 'attachment' !== get_post_type( $id )
+            || metadata_exists( 'post', $id, HMDIA_Registration_Contact_Uploads::META )
+            || ! get_post_meta( $id, self::META, true ) ) {
+            return false;
+        }
+        $owners = array_merge( get_post_meta( $id, self::OWNER ), get_post_meta( $id, '_sav_registration_user_id' ) );
+        foreach ( $owners as $owner ) {
+            if ( ! is_scalar( $owner ) || (string) $owner !== (string) $user_id ) {
+                return false;
+            }
+        }
+        return ! empty( $owners );
+    }
+
+    /** Find finalized private uploads independently of the current form and user metadata. */
+    public static function registration_documents( $user_id ) {
+        global $wpdb;
+        $user_id = absint( $user_id );
+        if ( ! $user_id ) {
+            return array();
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Include private and trashed attachments, even after the user and their metadata have been removed.
+        $ids = $wpdb->get_col( $wpdb->prepare(
+            "SELECT DISTINCT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID
+             WHERE p.post_type = 'attachment' AND m.meta_key IN (%s, %s) AND m.meta_value = %s",
+            self::OWNER, '_sav_registration_user_id', (string) $user_id
+        ) );
+        if ( $wpdb->last_error ) {
+            return self::error( __( 'Unable to retrieve registration documents.', 'hmdia-login-registration' ) );
+        }
+        $documents = array();
+        foreach ( $ids as $id ) {
+            if ( self::belongs_to_user( $id, $user_id ) ) {
+                $record = get_post_meta( $id, self::META, true );
+                $name = is_string( $record['name'] ?? null ) ? $record['name'] : '';
+                $documents[ (int) $id ] = sanitize_file_name( wp_basename( $name ) );
+            }
+        }
+        return $documents;
+    }
+
+    /** Keep the attachment and its owner available for retry if a file cannot be removed. */
+    private static function remove_document_files( $id, $user_id ) {
+        if ( ! self::belongs_to_user( $id, $user_id ) ) {
+            return false;
+        }
+        $pending = get_post_meta( $id, '_hmdia_registration_private_cleanup_pending', true );
+        if ( $pending && ( ! is_array( $pending ) || true !== self::retry_cleanup( $id, $pending ) ) ) {
+            return false;
+        }
+        $dir = self::directory();
+        if ( is_wp_error( $dir ) ) {
+            return false;
+        }
+        $record = get_post_meta( $id, self::META, true );
+        $archives = get_post_meta( $id, '_hmdia_registration_private_archives', true );
+        $paths = array();
+        foreach ( array_merge( array( $record ), $archives ? (array) $archives : array() ) as $file ) {
+            if ( ! is_array( $file ) || ! is_string( $file['id'] ?? null ) || ! preg_match( '/\A[a-f0-9]{48}\z/', $file['id'] ) ) {
+                return false;
+            }
+            $path = $dir . '/' . $file['id'] . '.bin';
+            if ( is_link( $path ) ) {
+                return false;
+            }
+            $paths[] = $path;
+        }
+        $attached = get_attached_file( $id, true );
+        if ( $attached && wp_normalize_path( $attached ) !== wp_normalize_path( $paths[0] ) ) {
+            return false;
+        }
+        global $wpdb;
+        // Do not remove an encrypted file shared with another Media Library attachment.
+        foreach ( $paths as $path ) {
+            $relative = 'hmdia-private/' . wp_basename( $path );
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Verify exclusive ownership before deleting the file.
+            $shared = $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value IN (%s, %s) AND post_id <> %d LIMIT 1", $relative, $path, $id ) );
+            if ( $wpdb->last_error || $shared ) {
+                return false;
+            }
+        }
+        foreach ( $paths as $path ) {
+            if ( file_exists( $path ) ) {
+                wp_delete_file( $path );
+                clearstatcache( true, $path );
+                if ( file_exists( $path ) ) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static function erase_document( $id, $user_id ) {
+        // Respect deletion vetoes before touching the encrypted data.
+        $guard = static function ( $delete, $post ) use ( $id, $user_id ) {
+            if ( null !== $delete || (int) $post->ID !== $id ) {
+                return $delete;
+            }
+            return self::remove_document_files( $id, $user_id ) ? null : false;
+        };
+        add_filter( 'pre_delete_attachment', $guard, PHP_INT_MAX, 2 );
+        try {
+            return wp_delete_attachment( $id, true ) && ! get_post( $id );
+        } finally {
+            remove_filter( 'pre_delete_attachment', $guard, PHP_INT_MAX );
+        }
+    }
+
+    public static function erase_registration_documents( $user_id, &$retained ) {
+        $documents = self::registration_documents( $user_id );
+        if ( is_wp_error( $documents ) ) {
+            $retained = true;
+            return false;
+        }
+        $removed = false;
+        foreach ( array_keys( $documents ) as $id ) {
+            $result = HMDIA_Registration_Security::with_lock( 'private_migrate_' . $id, static function () use ( $id, $user_id ) {
+                return self::erase_document( $id, $user_id );
+            } );
+            if ( true === $result ) {
+                $removed = true;
+            } else {
+                $retained = true;
+            }
+        }
+        return $removed;
+    }
+
+    public static function retry_deleted_user( $user_id ) {
+        $user_id = absint( $user_id );
+        if ( ! $user_id || ( get_userdata( $user_id ) && ( ! is_multisite() || is_user_member_of_blog( $user_id ) ) ) ) {
+            return;
+        }
+        $retained = false;
+        self::erase_registration_documents( $user_id, $retained );
+        if ( $retained && ! wp_next_scheduled( self::RETRY_ERASURE, array( $user_id ) ) ) {
+            wp_schedule_single_event( time() + DAY_IN_SECONDS, self::RETRY_ERASURE, array( $user_id ) );
+        }
+    }
+
+    public static function account_deleted( $user_id ) {
+        if ( ! is_multisite() || get_userdata( $user_id ) ) {
+            self::retry_deleted_user( $user_id );
+            return;
+        }
+        // Network deletion also removes uploads on sites the user previously left.
+        foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $site_id ) {
+            switch_to_blog( $site_id );
+            try {
+                self::retry_deleted_user( $user_id );
+            } finally {
+                restore_current_blog();
+            }
         }
     }
 
