@@ -56,6 +56,8 @@ class HMDIA_Registration_Frontend {
     public function __construct() {
         add_action( 'init', array( $this, 'shortcodes' ) );
         add_action( 'hmdia_registration_multilingual_register', array( $this, 'register_passwordless_button_text' ) );
+        // Run before legacy passwordless providers on mixed-version installations.
+        add_action( 'hmdia_passwordless_begin', array( $this, 'begin_magic_link_signin' ), 9, 6 );
         add_action( 'template_redirect', array( $this, 'handle_login_verification_link' ), -90 );
         add_action( 'template_redirect', array( $this, 'handle_registration_verification_link' ), 1 );
         add_action( 'template_redirect', array( $this, 'exchange_password_reset_link' ), 0 );
@@ -1937,7 +1939,7 @@ class HMDIA_Registration_Frontend {
                         <div class="ui-signin-method-switcher" data-ui-alternate-methods-display="open" data-ui-alternate-methods-per-row="<?php echo esc_attr( $alternate_methods_per_row ); ?>">
                             <div id="<?php echo esc_attr( $alternate_methods_id . '-heading' ); ?>" class="ui-auth-method-heading" data-ui-auth-method-heading><span><?php echo esc_html( $alternate_methods_label ); ?></span></div>
                             <div id="<?php echo esc_attr( $alternate_methods_id ); ?>" class="ui-auth-method-menu" data-ui-auth-method-menu role="group" aria-labelledby="<?php echo esc_attr( $alternate_methods_id . '-heading' ); ?>">
-                                <?php foreach ( array( 'password', 'email_code', 'sms_code', 'magic_link', 'passkey', 'providers' ) as $signin_method ) : ?>
+                                <?php foreach ( array( 'password', 'magic_link', 'email_code', 'sms_code', 'passkey', 'providers' ) as $signin_method ) : ?>
                                     <?php
                                     if ( 'providers' === $signin_method ) {
                                         $this->render_signin_provider_controls( $signin_provider_controls, $provider_context );
@@ -3432,6 +3434,79 @@ class HMDIA_Registration_Frontend {
         ) );
     }
 
+    public function begin_magic_link_signin( $api, $candidate, $method, $remember, $context, $landing_url ) {
+        if ( 'magic_link' !== $method ) {
+            return;
+        }
+        $raw_login = HMDIA_Registration_Security::post_scalar( 'login', 320 );
+        $login = null === $raw_login ? '' : sanitize_text_field( $raw_login );
+        $eligible = $candidate instanceof WP_User && ! is_wp_error( $this->registration_access_login_error( $candidate ) );
+        $limit = HMDIA_Registration_Delivery_Limiter::allow( 'email', $eligible ? $candidate->user_email : $login );
+        if ( $eligible && ! is_wp_error( $limit ) && HMDIA_Registration_Settings::get( 'signin_magic_link_enabled' ) ) {
+            if ( '0' === (string) get_user_meta( $candidate->ID, 'hmdia_registration_email_verified', true ) ) {
+                $this->send_registration_verification_link( $candidate, $context, true );
+            } else {
+                $this->send_signin_magic_link( $candidate, $remember, $context, $landing_url );
+            }
+        }
+
+        // Keep the public response independent of eligibility and delivery status.
+        wp_send_json_success( array(
+            'link_verification' => true,
+            'email'             => $this->passwordless_public_destination( 'magic_link', $login ),
+            'message'           => __( 'If an account matches that information, a secure sign-in link will be sent.', 'hmdia-login-registration' ),
+            'link_title'        => __( 'Check your email', 'hmdia-login-registration' ),
+            'link_prefix'       => __( 'If the account exists, we sent a secure sign-in link.', 'hmdia-login-registration' ),
+            'link_copy'         => __( 'Open the message and use the link to finish signing in.', 'hmdia-login-registration' ),
+        ) );
+    }
+
+    private function send_signin_magic_link( WP_User $user, $remember, $auth_context = '', $current_url = '' ) {
+        $expiry = min( 30, max( 2, absint( HMDIA_Registration_Settings::get( 'otp_expiry' ) ) ) );
+        $current_url = $current_url ? esc_url_raw( $current_url ) : home_url( '/' );
+        $base = wp_validate_redirect( $current_url, home_url( '/' ) );
+        $base = remove_query_arg( array( 'sav_login_verify', 'sav_token', 'sav_reset', 'key', 'login' ), $base );
+        $requested_redirect = $this->requested_redirect_from_current_url( $auth_context );
+        $token = HMDIA_Registration_OTP::create_login_link_flow(
+            $user,
+            $remember,
+            array_filter( array(
+                'return_url'     => $requested_redirect,
+                'login_page_url' => $base,
+                'sav_context'    => $auth_context,
+                'popup_origin'   => $this->popup_login_origin_from_request(),
+            ) ),
+            $expiry * MINUTE_IN_SECONDS
+        );
+        if ( is_wp_error( $token ) ) {
+            return $token;
+        }
+        $verification_link = add_query_arg(
+            array(
+                'sav_login_verify' => '1',
+                'sav_token'        => $token,
+            ),
+            $base
+        );
+        $sent = HMDIA_Registration_Mailer::send(
+            $user->user_email,
+            'login_link',
+            HMDIA_Registration_Mailer::user_vars(
+                $user,
+                array(
+                    'verification_link' => $verification_link,
+                    'expires_minutes'   => $expiry,
+                )
+            )
+        );
+        if ( ! $sent ) {
+            HMDIA_Registration_OTP::delete_flow( $token );
+            return new WP_Error( 'mail_failed', __( 'The verification-link email could not be sent. Please check the site email configuration.', 'hmdia-login-registration' ) );
+        }
+
+        return true;
+    }
+
     private function public_passwordless_begin( $candidate, $method, $remember, $context, $redirect, $popup_origin ) {
         $api = array(
             'registration_access_login_error' => function ( $user ) { return $this->registration_access_login_error( $user ); },
@@ -3441,8 +3516,7 @@ class HMDIA_Registration_Frontend {
             'popup_login_origin_from_request' => function () { return $this->popup_login_origin_from_request(); },
         );
         if ( 'magic_link' === $method ) {
-            // Pro's Magic Link bridge uses this argument as the email landing URL.
-            // It obtains the independent post-authentication return URL from the API.
+            // The email landing page is independent of the post-login destination.
             $shortcodes = array( 'hmdia_registration_login', 'hmdia_registration_auth' );
             $current = $this->local_auth_url( $this->request_fields['current_url'] ?? '' );
             $landing = $current ? $this->published_auth_form_url( url_to_postid( $current ), $shortcodes ) : '';

@@ -1,3 +1,8 @@
+# 2.4.1
+
+- Create individual pages or all missing pages, reuse existing pages, copy links and shortcodes, and open pages in the editor.
+- General improvements and bug fixes.
+
 # 2.4.0
 
 - Added multiple registration forms with individual settings, user roles and email templates.
@@ -33,9 +38,6 @@
 
 # 2.3.7
 
-- Made registration and sign-in redirects by role available in Core.
-- Added a WordPress login URL check in Diagnostics and a dismissible notice when a custom login URL is detected.
-- Updated the cache setup notice to appear below the login URL warning.
 - Added Advanced verification limits with configurable email and IP address limits.
 - Added remaining wait time to verification limit error messages.
 - Added Resend verification link to registration and login forms.
@@ -52,8 +54,6 @@
 - Improved performance and memory usage when searching, filtering and sorting large user directories.
 - Improved accessibility, color contrast and keyboard navigation.
 - Improved contact form submission reliability and private attachment retention.
-- Fixed mobile layout and form overflow issues.
-- Improved input validation, output escaping and translation support.
 
 ### Implementation notes
 

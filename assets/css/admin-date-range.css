@@ -1,0 +1,70 @@
+.sav-submission-date-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;margin:0;padding:6px 10px;border:1px solid #cfd6e1;border-radius:8px;background:#fff;color:#263244;font-family:inherit;font-size:14px;font-weight:500;line-height:1.3;text-align:start;cursor:pointer;box-sizing:border-box}
+.sav-submission-date-trigger .dashicons{flex:0 0 16px;width:16px;height:16px;font-size:16px;line-height:1}
+.sav-submission-date-trigger{color:#4f46e5;justify-content:initial;white-space:nowrap}
+.sav-submission-date-trigger>span:nth-child(2){flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sav-submission-date-trigger[aria-expanded=true],.sav-submission-date-trigger:focus-visible{border-color:#4f46e5;background:#f5f6ff;outline:0;box-shadow:0 0 0 1px rgba(79,70,229,.14)}
+.sav-submission-date-popup{position:fixed;z-index:100020;box-sizing:border-box;overflow:auto;border:1px solid #dbe4ff;border-radius:18px;background:#fff;box-shadow:0 18px 50px rgba(15,23,42,.14);font-family:inherit;color:#111827;font-size:14px;line-height:1.4}
+.sav-submission-date-popup[hidden]{display:none}
+.sav-submission-date-popup *{box-sizing:border-box}
+.sav-submission-range-controls{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid #e1e6ee;background:#fbfcff}
+.sav-submission-range-controls input{width:0;flex:1 1 140px;min-width:0;height:42px;margin:0;padding:7px 10px;border:1px solid #cfd6e1;border-radius:9px;background:#fff;color:#263244;font-family:inherit;font-size:15px;line-height:1.3}
+.sav-submission-range-controls .button{height:42px;min-height:42px;margin:0;padding:6px 18px;border:1px solid #4f46e5;border-radius:9px;background:#fff;color:#4f46e5;font-family:inherit;font-size:14px;font-weight:500;line-height:1.3;cursor:pointer}
+.sav-submission-range-controls .button-primary{background:#4f46e5;color:#fff}
+.sav-submission-range-controls .button:hover{background:#eef2ff}
+.sav-submission-range-controls .button-primary:hover{background:#4338ca}
+.sav-submission-calendars{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:22px 18px}
+.sav-submission-month{min-width:0}
+.sav-submission-month h3{margin:0 32px 16px;color:#111827;font-size:17px;font-weight:750;line-height:1.5;text-align:center}
+.sav-submission-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:5px}
+.sav-submission-days>span{display:grid;place-items:center;min-height:34px;font-size:13px;font-weight:600;color:#64748b}
+.sav-submission-days>button{appearance:none;display:grid;place-items:center;width:100%;height:37px;margin:0;padding:0;border:0;border-radius:8px;background:#fff;color:#111827;font-family:inherit;font-size:14px;line-height:1;cursor:pointer}
+.sav-submission-days>button:disabled{color:#c2c8d5;cursor:default}
+.sav-submission-days>button.is-in-range{border-radius:0;background:#f0edff}
+.sav-submission-days>button.is-start,.sav-submission-days>button.is-end{position:relative;border-radius:12px;background:#4f46e5;color:#fff}
+.sav-submission-days>button.is-start:after,.sav-submission-days>button.is-end:after{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:#fff;content:''}
+.sav-submission-days>button:hover:not(:disabled),.sav-submission-days>button:focus-visible{outline:1px solid #6366f1;outline-offset:-2px;background:#eef2ff;color:#4338ca}
+.sav-submission-calendar-prev,.sav-submission-calendar-next{position:absolute;top:18px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #dbe4ff;border-radius:8px;background:#fff;color:#263244;cursor:pointer}
+.sav-submission-calendar-prev{left:18px}
+.sav-submission-calendar-next{right:18px}
+.sav-submission-calendar-prev .dashicons,.sav-submission-calendar-next .dashicons{width:16px;height:16px;font-size:16px;line-height:1}
+.sav-submission-date-presets{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,1fr);grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:16px;border-top:1px solid #e1e6ee;background:#fbfcff}
+.sav-submission-date-presets button{min-width:0;min-height:42px;padding:8px 6px;border:1px solid #dde3ee;border-radius:9px;background:#fff;color:#374151;font-family:inherit;font-size:13px;font-weight:650;line-height:1.3;cursor:pointer}
+.sav-submission-date-presets button.is-active,.sav-submission-date-presets button:hover{border-color:#4f46e5;background:#eef2ff;color:#4338ca}
+.sav-submission-range-error{padding:0 16px 12px;margin:0;color:#b91c1c;font-size:13px}
+.sav-submission-range-error[hidden]{display:none}
+@media(max-width:782px){.sav-submission-date-popup{border-radius:13px}
+.sav-submission-calendars{gap:10px;padding:18px 10px}
+.sav-submission-month h3{font-size:14px;margin:0 22px 12px}
+.sav-submission-calendar-prev{left:10px}
+.sav-submission-calendar-next{right:10px}
+.sav-submission-range-controls{flex-wrap:wrap;gap:8px;padding:12px}
+.sav-submission-range-controls input{flex-basis:calc(50% - 20px);height:38px;font-size:13px}
+.sav-submission-range-controls .button{height:36px;min-height:36px}
+.sav-submission-days>button{height:32px;font-size:13px}
+.sav-submission-days>span{font-size:11px}
+.sav-submission-date-presets{padding:12px;gap:6px}
+.sav-submission-date-presets button{font-size:11px;min-height:40px}}
+@media(max-width:480px){.sav-submission-calendars{grid-template-columns:1fr}
+.sav-submission-month:nth-of-type(2){display:none}
+.sav-submission-date-presets{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(8,1fr)}
+.sav-submission-range-controls input{flex-basis:calc(50% - 20px)}}
+/* Compact calendar geometry retains native input and keyboard target sizing. */
+@media(min-width:783px){
+.sav-submission-date-popup{border-radius:14px;font-size:13px}
+.sav-submission-range-controls{gap:7.5px;padding:12px}
+.sav-submission-range-controls input[type=date]{flex-basis:105px;height:32px;min-height:32px;padding:5px 7.5px;border-radius:7px;font-size:13px}
+.sav-submission-range-controls .button{height:32px;min-height:32px;padding:4.5px 13.5px;border-radius:7px;font-size:13px}
+.sav-submission-calendars{gap:18px;padding:16.5px 13.5px}
+.sav-submission-month h3{margin:0 24px 12px;font-size:13px}
+.sav-submission-days{row-gap:3.75px}
+.sav-submission-days>span{min-height:25.5px;font-size:11px}
+.sav-submission-days>button{height:28px;border-radius:6px;font-size:12px}
+.sav-submission-days>button.is-start,.sav-submission-days>button.is-end{border-radius:9px}
+.sav-submission-days>button.is-in-range:not(.is-start):not(.is-end){border-radius:0}
+.sav-submission-calendar-prev,.sav-submission-calendar-next{top:13.5px;width:27px;height:27px;border-radius:6px}
+.sav-submission-calendar-prev{left:13.5px}
+.sav-submission-calendar-next{right:13.5px}
+.sav-submission-date-presets{gap:6.75px;padding:12px}
+.sav-submission-date-presets button{min-height:32px;padding:6px 4.5px;border-radius:7px;font-size:11px}
+.sav-submission-range-error{padding:0 12px 9px;font-size:12px}
+}

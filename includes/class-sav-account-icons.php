@@ -200,6 +200,7 @@ final class HMDIA_Registration_Account_Icons {
         $name  = self::sanitize( $name );
         $icons = self::choices();
         $class = trim( (string) $class );
-        return '<svg class="' . esc_attr( $class ) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $icons[ $name ]['svg'] . '</svg>';
+        $size = 'ui-account-lucide' === $class ? 18 : 24;
+        return '<svg class="' . esc_attr( $class ) . '" width="' . (int) $size . '" height="' . (int) $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $icons[ $name ]['svg'] . '</svg>';
     }
 }

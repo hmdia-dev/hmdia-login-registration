@@ -83,7 +83,7 @@ body.sav-wizard-active .sav-setup-wizard{position:absolute;top:0;left:0;right:0;
 .sav-wizard-progress{
   position:relative;
   display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-template-columns:repeat(5,minmax(0,1fr));
   gap:0;
   padding:20px 34px 18px;
   border-bottom:1px solid var(--sav-wizard-border);
@@ -450,3 +450,25 @@ body.sav-wizard-active .sav-setup-wizard{position:absolute;top:0;left:0;right:0;
 /* Wizard select menus retain their component styling in the body portal. */
 .sav-wizard-page-select-menu.is-portalled{--sav-wizard-primary:#4F46E5;position:fixed;z-index:100000;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:13px;line-height:1.45;text-align:start;direction:inherit}
 .sav-wizard-page-select-menu.is-portalled *{box-sizing:border-box}
+
+.sav-setup-wizard [hidden] { display: none !important; }
+.sav-setup-wizard .sav-wizard-page-state { flex-wrap: wrap; gap: 8px; }
+.sav-setup-wizard .hmdia-wizard-destination { display: grid; min-width: 0; flex: 1 1 0; gap: 2px; }
+.sav-setup-wizard .sav-wizard-page-title { white-space: normal; overflow-wrap: anywhere; }
+.sav-setup-wizard .sav-wizard-page-row.is-optional .sav-wizard-status,
+.sav-setup-wizard .sav-wizard-summary strong.is-optional { background: #f8fafc; color: #475569; border-color: #e2e8f0; }
+.sav-setup-wizard .sav-wizard-summary strong.is-optional::before { display: none; }
+.sav-setup-wizard .sav-wizard-page-row.is-missing .sav-wizard-page-icon { color: var(--sav-wizard-warning); }
+.sav-setup-wizard .hmdia-wizard-picker { display: flex; flex-wrap: wrap; align-items: center; grid-column: 2 / -1; gap: 8px; color: #475569; }
+.sav-setup-wizard .hmdia-wizard-picker .sav-wizard-page-select { max-width: 100%; min-width: 0; }
+.sav-setup-wizard .sav-wizard-page-list { overflow: visible; }
+.sav-setup-wizard .hmdia-wizard-verification { margin: 26px 0 12px; font-size: 16px; }
+.sav-setup-wizard .sav-wizard-summary { max-width: none; }
+.sav-setup-wizard .sav-wizard-summary strong { margin-inline-start: auto; white-space: normal; overflow-wrap: anywhere; }
+.sav-setup-wizard .sav-wizard-summary .button-link { color: #4338ca; font-weight: 600; }
+.sav-setup-wizard .hmdia-wizard-later { color: #475569; text-align: center; }
+@media (max-width: 780px) {
+    .sav-setup-wizard .hmdia-wizard-destination { flex-basis: auto; max-width: 100%; }
+    .sav-setup-wizard .sav-wizard-summary strong { margin-inline-start: 0; }
+    .sav-setup-wizard .sav-wizard-page-copy code { white-space: normal; overflow-wrap: anywhere; }
+}

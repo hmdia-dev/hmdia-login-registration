@@ -382,8 +382,9 @@ final class HMDIA_Registration_Form_Submissions {
         wp_enqueue_style( 'hmdia-registration-admin', HMDIA_REGISTRATION_URL . 'assets/css/admin.css', array(), HMDIA_REGISTRATION_VERSION );
         $style_version = HMDIA_REGISTRATION_VERSION . '.' . substr( (string) md5_file( HMDIA_REGISTRATION_DIR . 'assets/css/form-submissions.css' ), 0, 12 );
         $script_version = HMDIA_REGISTRATION_VERSION . '.' . substr( (string) md5_file( HMDIA_REGISTRATION_DIR . 'assets/js/form-submissions.js' ), 0, 12 );
-        wp_enqueue_style( 'hmdia-registration-form-submissions', HMDIA_REGISTRATION_URL . 'assets/css/form-submissions.css', array( 'hmdia-registration-admin' ), $style_version );
-        wp_enqueue_script( 'hmdia-registration-form-submissions', HMDIA_REGISTRATION_URL . 'assets/js/form-submissions.js', array(), $script_version, true );
+        HMDIA_Registration_Date_Range::enqueue();
+        wp_enqueue_style( 'hmdia-registration-form-submissions', HMDIA_REGISTRATION_URL . 'assets/css/form-submissions.css', array( HMDIA_Registration_Date_Range::HANDLE ), $style_version );
+        wp_enqueue_script( 'hmdia-registration-form-submissions', HMDIA_REGISTRATION_URL . 'assets/js/form-submissions.js', array( HMDIA_Registration_Date_Range::HANDLE ), $script_version, true );
         wp_localize_script( 'hmdia-registration-form-submissions', 'HMDIA_Form_Submissions_Text', array(
             'loading' => __( 'Loading submission…', 'hmdia-login-registration' ),
             'error' => __( 'The submission could not be loaded. Try again or open the full page.', 'hmdia-login-registration' ),
@@ -396,19 +397,7 @@ final class HMDIA_Registration_Form_Submissions {
             'column_preferences' => self::column_preferences(),
             'column_defaults' => self::COLUMN_DEFAULTS,
             'column_save_error' => __( 'The column preference could not be saved. Try again.', 'hmdia-login-registration' ),
-            'today' => current_datetime()->format( 'Y-m-d' ),
-            'week_start' => (int) get_option( 'start_of_week', 0 ),
-            'months' => array_map( static function ( $month ) { return wp_date( 'F', gmmktime( 12, 0, 0, $month, 15, 2020 ), new DateTimeZone( 'UTC' ) ); }, range( 1, 12 ) ),
-            'weekdays' => array( __( 'Sun', 'hmdia-login-registration' ), __( 'Mon', 'hmdia-login-registration' ), __( 'Tue', 'hmdia-login-registration' ), __( 'Wed', 'hmdia-login-registration' ), __( 'Thu', 'hmdia-login-registration' ), __( 'Fri', 'hmdia-login-registration' ), __( 'Sat', 'hmdia-login-registration' ) ),
-            'presets' => self::periods(),
-            'apply' => __( 'Apply', 'hmdia-login-registration' ),
-            'cancel' => __( 'Cancel', 'hmdia-login-registration' ),
             'from' => __( 'Start date', 'hmdia-login-registration' ),
-            'to' => __( 'End date', 'hmdia-login-registration' ),
-            'date_range' => __( 'Date range', 'hmdia-login-registration' ),
-            'previous_month' => __( 'Previous month', 'hmdia-login-registration' ),
-            'next_month' => __( 'Next month', 'hmdia-login-registration' ),
-            'select_date' => __( 'Select date', 'hmdia-login-registration' ),
             'search_loading' => __( 'Loading submissions…', 'hmdia-login-registration' ),
             'search_error' => __( 'Submissions could not be loaded. Please try again.', 'hmdia-login-registration' ),
             'line' => __( 'Line chart', 'hmdia-login-registration' ),
@@ -416,18 +405,7 @@ final class HMDIA_Registration_Form_Submissions {
             'submissions' => __( 'Submissions', 'hmdia-login-registration' ),
             'all_statuses' => __( 'All statuses', 'hmdia-login-registration' ),
             'chart_empty' => __( 'No submissions in this range.', 'hmdia-login-registration' ),
-            'range_error' => __( 'Choose a valid date range.', 'hmdia-login-registration' ),
-
         ) );
-    }
-
-    private static function periods() {
-        return array(
-            'today' => __( 'Today', 'hmdia-login-registration' ), '7' => __( 'Last 7 Days', 'hmdia-login-registration' ), 'this_month' => __( 'This Month', 'hmdia-login-registration' ), '12_months' => __( 'Last 12 Months', 'hmdia-login-registration' ),
-            'yesterday' => __( 'Yesterday', 'hmdia-login-registration' ), '30' => __( 'Last 30 Days', 'hmdia-login-registration' ), 'last_month' => __( 'Last Month', 'hmdia-login-registration' ), 'this_year' => __( 'This Year', 'hmdia-login-registration' ),
-            'this_week' => __( 'This Week', 'hmdia-login-registration' ), '60' => __( 'Last 60 Days', 'hmdia-login-registration' ), '3_months' => __( 'Last 3 Months', 'hmdia-login-registration' ), 'last_year' => __( 'Last Year', 'hmdia-login-registration' ),
-            'last_week' => __( 'Last Week', 'hmdia-login-registration' ), '90' => __( 'Last 90 Days', 'hmdia-login-registration' ), '6_months' => __( 'Last 6 Months', 'hmdia-login-registration' ), 'all' => __( 'All Available', 'hmdia-login-registration' ), 'custom' => __( 'Custom range', 'hmdia-login-registration' ),
-        );
     }
 
     /** Only reporting filters are accepted; this never changes a submission. */
@@ -442,7 +420,7 @@ final class HMDIA_Registration_Form_Submissions {
         $period = isset( $input['period'] ) ? (string) $input['period'] : 'all';
         $search = isset( $input['s'] ) ? (string) $input['s'] : '';
         $paged = isset( $input['paged'] ) ? (string) $input['paged'] : '1';
-        if ( ! in_array( $status, array( 'all', 'new', 'read', 'spam', 'trash' ), true ) || ! array_key_exists( $period, self::periods() ) || strlen( $search ) > 480 || false === preg_match( '/\A[\s\S]*\z/uD', $search ) || preg_match_all( '/./us', $search ) > 120 || ! preg_match( '/\A[1-9][0-9]{0,2}\z/D', $paged ) || (int) $paged > 200 ) {
+        if ( ! in_array( $status, array( 'all', 'new', 'read', 'spam', 'trash' ), true ) || ! array_key_exists( $period, HMDIA_Registration_Date_Range::periods() ) || strlen( $search ) > 480 || false === preg_match( '/\A[\s\S]*\z/uD', $search ) || preg_match_all( '/./us', $search ) > 120 || ! preg_match( '/\A[1-9][0-9]{0,2}\z/D', $paged ) || (int) $paged > 200 ) {
             return new WP_Error( 'invalid_filter', __( 'Choose valid submission filters.', 'hmdia-login-registration' ) );
         }
         if ( 'all' !== $form && ! isset( self::form_filter_choices()[ $form ] ) ) {
@@ -464,18 +442,7 @@ final class HMDIA_Registration_Form_Submissions {
             }
             if ( $start > $end ) { return new WP_Error( 'invalid_date', __( 'The start date must be before the end date.', 'hmdia-login-registration' ) ); }
         } elseif ( 'all' !== $period ) {
-            $first = $today; $last = $today;
-            if ( in_array( $period, array( '7', '30', '60', '90' ), true ) ) { $first = $today->modify( '-' . ( (int) $period - 1 ) . ' days' ); }
-            elseif ( 'yesterday' === $period ) { $first = $today->modify( '-1 day' ); $last = $first; }
-            elseif ( 'this_week' === $period || 'last_week' === $period ) {
-                $delta = ( (int) $today->format( 'w' ) - (int) get_option( 'start_of_week', 0 ) + 7 ) % 7;
-                $first = $today->modify( '-' . $delta . ' days' );
-                if ( 'last_week' === $period ) { $last = $first->modify( '-1 day' ); $first = $first->modify( '-7 days' ); }
-            } elseif ( 'this_month' === $period ) { $first = $today->modify( 'first day of this month' ); }
-            elseif ( 'last_month' === $period ) { $first = $today->modify( 'first day of last month' ); $last = $today->modify( 'last day of last month' ); }
-            elseif ( 'this_year' === $period ) { $first = $today->setDate( (int) $today->format( 'Y' ), 1, 1 ); }
-            elseif ( 'last_year' === $period ) { $first = $today->setDate( (int) $today->format( 'Y' ) - 1, 1, 1 ); $last = $first->setDate( (int) $first->format( 'Y' ), 12, 31 ); }
-            elseif ( preg_match( '/\A(3|6|12)_months\z/D', $period, $match ) ) { $first = $today->modify( 'first day of this month' )->modify( '-' . ( (int) $match[1] - 1 ) . ' months' ); }
+            list( $first, $last ) = HMDIA_Registration_Date_Range::preset( $period, $today );
             $start = $first->format( 'Y-m-d' ); $end = $last->format( 'Y-m-d' );
         }
         return array( 'status' => $status, 'period' => $period, 'search' => sanitize_text_field( $search ), 'start' => $start, 'end' => $end, 'paged' => (int) $paged, 'hmdia_form' => $form );
@@ -945,7 +912,7 @@ final class HMDIA_Registration_Form_Submissions {
                             <footer><button type="button" class="sav-submission-columns-reset"><?php esc_html_e( 'Reset columns', 'hmdia-login-registration' ); ?></button></footer>
                         </section>
                     </div>
-                    <span data-sav-submission-native-dates><select name="period" aria-label="<?php esc_attr_e( 'Period', 'hmdia-login-registration' ); ?>"><?php foreach ( self::periods() as $value => $label ) : ?><option value="<?php echo esc_attr( $value ); ?>" <?php selected( $filters['period'], $value ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select><input type="date" name="start" aria-label="<?php esc_attr_e( 'Start date', 'hmdia-login-registration' ); ?>" value="<?php echo esc_attr( $filters['start'] ); ?>"><input type="date" name="end" aria-label="<?php esc_attr_e( 'End date', 'hmdia-login-registration' ); ?>" value="<?php echo esc_attr( $filters['end'] ); ?>"></span>
+                    <span data-sav-submission-native-dates><select name="period" aria-label="<?php esc_attr_e( 'Period', 'hmdia-login-registration' ); ?>"><?php foreach ( HMDIA_Registration_Date_Range::periods() as $value => $label ) : ?><option value="<?php echo esc_attr( $value ); ?>" <?php selected( $filters['period'], $value ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select><input type="date" name="start" aria-label="<?php esc_attr_e( 'Start date', 'hmdia-login-registration' ); ?>" value="<?php echo esc_attr( $filters['start'] ); ?>"><input type="date" name="end" aria-label="<?php esc_attr_e( 'End date', 'hmdia-login-registration' ); ?>" value="<?php echo esc_attr( $filters['end'] ); ?>"></span>
                     <noscript><button type="submit" class="button"><?php esc_html_e( 'Apply filters', 'hmdia-login-registration' ); ?></button></noscript>
                 </form>
                 <p class="sav-submission-column-error" data-hmdia-submission-column-error role="alert" hidden></p>

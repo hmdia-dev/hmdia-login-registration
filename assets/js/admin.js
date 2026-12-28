@@ -1292,6 +1292,8 @@
     var checkPageStatusButton = document.querySelector('[data-sav-check-page-status]');
     var checkPageStatusLabel = checkPageStatusButton ? checkPageStatusButton.querySelector('[data-sav-check-page-status-label]') : null;
     var pageStatusPasswordProtected = (window.HMDIA_Registration_Admin && window.HMDIA_Registration_Admin.pageStatusPasswordProtected) || 'Password protected';
+    var pageText = window.HMDIA_Registration_Admin || {};
+    var unconfigured = pageText.pageNotConfigured || 'Not configured';
     function savMissingPageSelects() {
       return Array.prototype.slice.call(document.querySelectorAll('[data-sav-page-setup-row] [data-sav-auth-page-select]')).filter(function (select) {
         var option = select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
@@ -1303,14 +1305,19 @@
     // the button still submits the independent recovery form normally.
     if (createMissingPagesForm && createMissingPagesButton) {
       createMissingPagesForm.addEventListener('submit', function (event) {
-        var count = savMissingPageSelects().length || parseInt(createMissingPagesButton.getAttribute('data-sav-missing-page-count') || '0', 10) || 0;
+        var button = event.submitter || createMissingPagesButton;
+        if (createMissingPagesForm.hasAttribute('aria-busy')) {
+          event.preventDefault();
+          return;
+        }
+        var count = button.hasAttribute('data-hmdia-create-one') ? 1 : savMissingPageSelects().length;
         if (count > 0 && !window.confirm('Prepare ' + count + ' HMDIA page' + (count === 1 ? '' : 's') + '? Newly created pages will be public.')) {
           event.preventDefault();
           return;
         }
-        createMissingPagesButton.disabled = true;
-        createMissingPagesButton.setAttribute('aria-busy', 'true');
-        createMissingPagesButton.textContent = 'Creating…';
+        createMissingPagesForm.setAttribute('aria-busy', 'true');
+        button.setAttribute('aria-busy', 'true');
+        button.textContent = pageText.pageCreating || 'Creating…';
       });
     }
 
@@ -1357,6 +1364,8 @@
             option.setAttribute('data-sav-page-password-protected', item.password_protected ? '1' : '0');
             option.setAttribute('data-sav-page-ready', item.published && !item.password_protected && item.has_shortcode ? '1' : '0');
             option.setAttribute('data-sav-page-url', item.view_url || '');
+            option.setAttribute('data-sav-page-edit', item.edit_url || '');
+            option.setAttribute('data-sav-page-title', item.title || '');
             if (option.value !== '0') {
               var label = item.title || option.textContent.split(' — ')[0].trim();
               var requiredShortcode = row ? (row.getAttribute('data-sav-required-shortcode') || '') : '';
@@ -1483,64 +1492,76 @@
       link.hidden = !url;
     }
 
-    function savAuthPageReady(type, required) {
+    function savAuthPageReady(type) {
       var row = document.querySelector('[data-sav-auth-page-requirement="' + type + '"]');
       var select = document.querySelector('[data-sav-auth-page-select="' + type + '"]');
       var option = select && select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
       var message = row ? row.querySelector('[data-sav-auth-page-message]') : null;
-      var icon = row ? row.querySelector('.dashicons') : null;
-      var shortcode = row ? (row.getAttribute('data-sav-required-shortcode') || '') : '';
-      var ready = !required || !!(option && option.value !== '0' && option.getAttribute('data-sav-page-ready') === '1');
+      var icon = row ? row.querySelector('.sav-page-setup-status .dashicons') : null;
+      var assigned = !!(option && option.value !== '0');
+      var ready = assigned && option.getAttribute('data-sav-page-ready') === '1';
 
       if (row) {
-        row.classList.toggle('is-ready', required && ready);
-        row.classList.toggle('is-missing', required && !ready);
-        row.classList.toggle('is-optional', !required);
+        row.classList.toggle('is-ready', ready);
+        row.classList.toggle('is-missing', assigned && !ready);
+        row.classList.toggle('is-optional', !assigned);
       }
       if (icon) {
-        icon.className = 'dashicons ' + (!required ? 'dashicons-minus' : (ready ? 'dashicons-yes-alt' : 'dashicons-warning'));
+        icon.className = 'dashicons ' + (!assigned ? 'dashicons-minus' : (ready ? 'dashicons-yes-alt' : 'dashicons-warning'));
       }
       if (message) {
-        if (!required) message.textContent = 'Not required';
-        else if (!option || option.value === '0') message.textContent = 'Not assigned';
-        else if (option.getAttribute('data-sav-page-status') !== 'publish') message.textContent = 'Not published';
+        if (!assigned) message.textContent = unconfigured;
+        else if (option.getAttribute('data-sav-page-status') !== 'publish') message.textContent = pageText.pageUnpublished || 'Not published';
         else if (option.getAttribute('data-sav-page-password-protected') === '1') message.textContent = pageStatusPasswordProtected;
-        else if (option.getAttribute('data-sav-page-shortcode') !== '1') message.textContent = 'Missing shortcode';
-        else message.textContent = 'Ready';
+        else if (option.getAttribute('data-sav-page-shortcode') !== '1') message.textContent = pageText.pageNoShortcode || 'Missing shortcode';
+        else message.textContent = pageText.pageReady || 'Ready';
       }
       if (row) {
         var currentName = row.querySelector('[data-sav-page-current-name]');
         var pageLink = row.querySelector('[data-sav-page-view]');
         var changeButton = row.querySelector('[data-sav-page-change]');
         if (currentName) {
-          var optionName = option && option.value !== '0' ? option.textContent.split(' — ')[0].trim() : 'Not assigned';
+          var optionName = assigned ? (option.getAttribute('data-sav-page-title') || option.textContent.split(' — ')[0].trim()) : unconfigured;
           currentName.textContent = optionName;
         }
-        if (pageLink) updatePageSetupLink(pageLink, option ? option.getAttribute('data-sav-page-url') : '');
-        if (changeButton) changeButton.textContent = option && option.value !== '0' ? 'Change' : 'Choose page';
+        var url = assigned ? option.getAttribute('data-sav-page-url') : '';
+        if (pageLink) updatePageSetupLink(pageLink, url);
+        var copy = row.querySelector('[data-hmdia-copy="url"]');
+        if (copy) copy.hidden = !url;
+        var edit = row.querySelector('[data-hmdia-edit-page]');
+        var editUrl = assigned ? option.getAttribute('data-sav-page-edit') : '';
+        if (edit) {
+          edit.hidden = !editUrl;
+          if (editUrl) edit.href = editUrl;
+          else edit.removeAttribute('href');
+        }
+        var create = row.querySelector('[data-hmdia-create-one]');
+        if (create) create.hidden = assigned;
+        if (changeButton) changeButton.textContent = assigned ? (pageText.pageChange || 'Change') : (pageText.pageChoose || 'Choose page');
       }
       return ready;
     }
 
     function refreshAuthPageStatus() {
-      var passwordless = !!(authRedirectPasswordMethod && !authRedirectPasswordMethod.checked);
-      var loginReady = savAuthPageReady('login', true);
-      var registrationReady = savAuthPageReady('registration', true);
-      var resetReady = savAuthPageReady('password_reset', !passwordless);
-      var accountReady = savAuthPageReady('account', true);
-      var ready = loginReady && registrationReady && resetReady && accountReady;
+      var loginReady = savAuthPageReady('login');
+      ['registration', 'password_reset', 'account'].forEach(savAuthPageReady);
       var hasMissingPages = savMissingPageSelects().length > 0;
+      var hasIssue = !!document.querySelector('[data-sav-page-setup-row].is-missing');
 
       if (authRedirectMessage) {
-        authRedirectMessage.classList.toggle('is-ready', ready);
-        authRedirectMessage.classList.toggle('is-blocked', !ready);
-        authRedirectMessage.textContent = ready
-          ? 'All HMDIA pages are ready.'
-          : 'Some HMDIA pages still need attention.';
+        authRedirectMessage.classList.toggle('is-ready', !hasMissingPages);
+        authRedirectMessage.classList.toggle('is-blocked', hasIssue);
+        authRedirectMessage.classList.toggle('is-optional', hasMissingPages && !hasIssue);
+        authRedirectMessage.textContent = hasIssue ? (pageText.pagesWarning || 'Some HMDIA pages still need attention.')
+          : (hasMissingPages ? (pageText.pagesOptional || 'You can add more pages later.') : (pageText.pagesReady || 'All HMDIA pages are ready.'));
       }
       if (authRedirectCard) {
-        var toggle = authRedirectCard.querySelector('[data-sav-auth-redirect-toggle]');
-        var showLoginSwitch = loginReady || !!(toggle && toggle.defaultChecked);
+        var showLoginSwitch = loginReady;
+        var recovery = document.querySelector('[data-hmdia-redirect-recovery]');
+        if (recovery) {
+          recovery.hidden = loginReady;
+          recovery.querySelector('input').disabled = loginReady;
+        }
         authRedirectCard.hidden = !showLoginSwitch;
         authRedirectCard.querySelectorAll('input').forEach(function (input) {
           input.disabled = !showLoginSwitch;
@@ -1555,6 +1576,46 @@
     if (authRedirectPrimaryAuthentication) authRedirectPrimaryAuthentication.addEventListener('change', refreshAuthPageStatus);
     if (authRedirectPasswordMethod) authRedirectPasswordMethod.addEventListener('change', refreshAuthPageStatus);
     refreshAuthPageStatus();
+
+    document.querySelectorAll('[data-hmdia-copy]').forEach(function (button) {
+      var timer;
+      var label = button.getAttribute('aria-label');
+      var icon = button.querySelector('.dashicons');
+      function copied() {
+        clearTimeout(timer);
+        button.classList.add('is-copied');
+        button.title = pageText.pageCopied || 'Copied';
+        button.setAttribute('aria-label', button.title);
+        icon.className = 'dashicons dashicons-yes-alt';
+        timer = setTimeout(function () {
+          button.classList.remove('is-copied');
+          button.title = label;
+          button.setAttribute('aria-label', label);
+          icon.className = 'dashicons dashicons-clipboard';
+        }, 2000);
+      }
+      button.addEventListener('click', function () {
+        var target = button.parentNode.querySelector(button.dataset.hmdiaCopy === 'url' ? '[data-sav-page-view-text]' : 'code');
+        if (!target || !target.textContent) return;
+        function selectText() {
+          var range = document.createRange();
+          range.selectNodeContents(target);
+          var selection = window.getSelection();
+          if (!selection) return;
+          selection.removeAllRanges();
+          selection.addRange(range);
+          try {
+            if (document.execCommand('copy')) {
+              copied();
+              selection.removeAllRanges();
+            }
+          } catch (error) { /* Leave the text selected for manual copying. */ }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(target.textContent).then(copied, selectText);
+        } else selectText();
+      });
+    });
 
     function savBindCopyButton(btn) {
       btn.addEventListener('click', function () {

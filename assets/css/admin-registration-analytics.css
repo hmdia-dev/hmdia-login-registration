@@ -12,8 +12,6 @@
 }
 .sav-admin-wrap .hmdia-reg-stats-header,
 .hmdia-reg-stats-filters,
-.hmdia-reg-stats [data-stats-dates],
-.hmdia-reg-stats [data-stats-dates] label,
 .hmdia-reg-trend header,
 .hmdia-reg-trend header div {
   display: flex;
@@ -44,21 +42,8 @@
 }
 .hmdia-reg-stats [data-stats-range]:not(:empty) { margin-top: 4px; }
 .hmdia-reg-stats .hmdia-reg-stats-note { margin: 10px 0 0; }
-.hmdia-reg-stats-period { width: 174px; max-width: 100%; }
-.hmdia-reg-stats [data-stats-dates] label { gap: 7px; font-weight: 500; }
-.sav-admin-wrap .hmdia-reg-stats [data-stats-dates] input {
-  min-height: var(--sav-ui-control-height, 36px);
-  width: 150px;
-  max-width: 100%;
-  margin: 0;
-  padding: 4px 10px;
-  border: 1px solid #cfd6e1;
-  border-radius: var(--sav-ui-control-radius, 8px);
-  color: #263244;
-  background: #fff;
-  font: inherit;
-  box-sizing: border-box;
-}
+.hmdia-reg-stats-filters { min-width: min(200px, 100%); max-width: 100%; }
+.hmdia-reg-stats .sav-submission-date-trigger { min-width: min(174px, 100%); max-width: 100%; }
 .hmdia-reg-stats-status {
   display: flex;
   align-items: center;
@@ -211,9 +196,7 @@
   .sav-admin-wrap .hmdia-reg-stats { --stats-gap: 12px; }
   .sav-admin-wrap .hmdia-reg-stats .sav-card { padding: 15px; }
   .hmdia-reg-groups { grid-template-columns: 1fr; }
-  .hmdia-reg-stats-filters, .hmdia-reg-stats-period, .hmdia-reg-stats [data-stats-dates] { width: 100%; }
-  .hmdia-reg-stats [data-stats-dates] label { flex: 1 1 155px; }
-  .sav-admin-wrap .hmdia-reg-stats [data-stats-dates] input { flex: 1 1 auto; min-width: 0; }
+  .hmdia-reg-stats-filters { width: 100%; }
   .sav-admin-wrap .hmdia-reg-stats .sav-user-directory-metrics .sav-user-metric {
     gap: 9px !important;
     padding: 12px !important;
@@ -224,5 +207,4 @@
     align-items: flex-start !important;
     flex-direction: column;
   }
-  .hmdia-reg-stats [data-stats-dates] label, .hmdia-reg-stats [data-stats-dates] .button { flex-basis: 100%; }
 }

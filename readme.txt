@@ -4,17 +4,17 @@ Tags: user registration, passkeys, magic link, otp, passwordless
 Requires at least: 6.4
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 2.4.0
+Stable tag: 2.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Custom login, registration, account and contact forms. Free email code sign-in, authenticator app 2FA, and recovery codes.
+Custom login, registration, account and contact forms. Free Magic Link and Email OTP sign-in, authenticator app 2FA, and recovery codes.
 
 == Description ==
 
 HMDIA Login & Registration lets you build custom login, registration, password reset, and account pages using WordPress user accounts. Customize your forms and emails, verify new users with a one-time email code (OTP) or magic link, and manage redirects and page access. Built-in spam protection and optional CAPTCHA help protect your forms.
 
-The free plugin includes sign-in by email code, two-factor authentication (2FA) with Email OTP or an authenticator app, and recovery codes. Both 2FA methods and the main 2FA switch default to off on new installations. You can select roles and choose when those users must enroll. Core defaults to no enrollment deadline.
+The free plugin includes Magic Link and Email OTP sign-in, two-factor authentication (2FA) with Email OTP or an authenticator app, and recovery codes. New installations show the password form first, with Magic Link and Email OTP underneath. You can select roles and choose when those users must enroll. Core defaults to no enrollment deadline.
 
 Pro adds passkey sign-in, two-factor authentication with a passkey or SMS code, and session management tools. It also extends Form Builder so you can create additional multi-step contact forms, configure email and spam protection for each form, and filter submissions by form.
 
@@ -33,7 +33,7 @@ Separate add-ons extend traffic security, frontend content submission, and WooCo
 * Customizable email templates, branding, previews and test emails.
 * Settings import and export using portable JSON files.
 * Registration email verification using one-time codes or magic links.
-* Passwordless sign-in using Email OTP, with configurable alternative sign-in methods.
+* Passwordless sign-in using Magic Link or Email OTP, with a choice of default method and button layout.
 * Email OTP and authenticator app two-factor authentication with recovery codes, required roles and an enrollment grace period.
 * Approve or reject pending registrations individually or in bulk.
 * Configurable password requirements.
@@ -51,7 +51,7 @@ Separate add-ons extend traffic security, frontend content submission, and WooCo
 = Pro features =
 
 * Passwordless passkey login and passkey two-factor verification.
-* Passwordless login using magic links or SMS OTP.
+* Passwordless login using SMS OTP.
 * SMS OTP two-factor authentication.
 * Google Sign-In for login and registration.
 * Temporary Login Access.
@@ -78,7 +78,7 @@ Add-ons are installed as separate plugins. The free plugin works independently w
 == Installation ==
 
 1. Install and activate HMDIA Login & Registration in WordPress.
-2. Use the optional Setup Wizard or configure pages and forms in the plugin settings.
+2. Use the optional Setup Wizard to choose or create just the pages you need. You can also finish without pages and add them later under General → Setup.
 3. If purchased, install and activate the separate Pro add-on after Core.
 
 For setup guidance, see our [Documentation](https://hmdia.com/docs/getting-started/).
@@ -95,7 +95,7 @@ Yes. You can customize form fields, labels, buttons, colors, spacing and authent
 
 = Do I need Pro to use the plugin? =
 
-No. The free plugin works independently and includes custom forms, registration verification, Email OTP sign-in, Email OTP and authenticator app two-factor authentication, recovery codes, email customization, spam protection and contact forms. Pro adds passkeys, SMS OTP, Google Sign-In and advanced session management.
+No. The free plugin works independently and includes custom forms, registration verification, Magic Link and Email OTP sign-in, Email OTP and authenticator app two-factor authentication, recovery codes, email customization, spam protection and contact forms. Pro adds passkeys, SMS OTP, Google Sign-In and advanced session management.
 
 = Can existing WordPress users sign in? =
 
@@ -173,6 +173,12 @@ When an SMS code is requested, the plugin sends the recipient's phone number, co
 10. Traffic analytics.
 
 == Changelog ==
+
+= 2.4.1 =
+
+* Create individual pages or all missing pages, reuse existing pages, copy links and shortcodes, and open pages in the editor.
+* General improvements and bug fixes.
+
 
 = 2.4.0 =
 

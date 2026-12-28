@@ -182,6 +182,12 @@ final class HMDIA_Registration_Restrictions {
             self::message_field( 'pause_message', __( 'Pause message', 'hmdia-login-registration' ), $settings );
             ?>
         </div>
+        <?php if ( ! HMDIA_Registration_Forms::editor_id() && ! empty( HMDIA_Registration_Forms::record( 0 )['paused'] ) ) : ?>
+            <label class="sav-toggle-row">
+                <span><?php esc_html_e( 'Clear the existing pause on the default registration form when saving', 'hmdia-login-registration' ); ?></span>
+                <span class="sav-switch"><input type="checkbox" name="sav[registration_editor][resume_default]" value="1"><i></i></span>
+            </label>
+        <?php endif; ?>
         <?php
     }
 

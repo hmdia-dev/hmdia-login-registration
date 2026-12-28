@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: HMDIA Login & Registration
- * Description: Custom login, registration and account pages with Email OTP/Magic Link registration verification, spam protection, redirects and email customization. Extend with HMDIA Pro for advanced authentication and security.
- * Version: 2.4.0
+ * Description: Custom login, registration and account pages with email OTP and Magic Link sign-in and registration verification, spam protection, redirects and email customization. Extend with HMDIA Pro for advanced authentication and security.
+ * Version: 2.4.1
  * Author: HMDIA
  * Text Domain: hmdia-login-registration
  * Domain Path: /languages
@@ -48,7 +48,7 @@ if ( defined( 'HMDIA_REGISTRATION_FILE' ) || defined( 'SAV_FILE' ) ) {
     }
 }
 
-define( 'HMDIA_REGISTRATION_VERSION', '2.4.0' );
+define( 'HMDIA_REGISTRATION_VERSION', '2.4.1' );
 define( 'HMDIA_REGISTRATION_WOO_ACCOUNT_NAV_API_VERSION', 1 );
 define( 'HMDIA_REGISTRATION_FILE', __FILE__ );
 define( 'HMDIA_REGISTRATION_DIR', plugin_dir_path( __FILE__ ) );
@@ -199,6 +199,7 @@ require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-private-files.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-contact-uploads.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-form-design-templates.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-contact-form.php';
+require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-date-range.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-form-submissions.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-account-icons.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-addons-admin.php';

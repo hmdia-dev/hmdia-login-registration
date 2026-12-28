@@ -721,10 +721,10 @@ class HMDIA_Registration_Account {
         ?>
         <div class="ui-account-mobile-navigation-control" data-ui-account-mobile-control hidden>
             <button type="button" class="ui-account-mobile-navigation-toggle" data-ui-account-mobile-toggle aria-expanded="false" aria-controls="<?php echo esc_attr( $navigation_id ); ?>" aria-label="<?php esc_attr_e( 'Account sections', 'hmdia-login-registration' ); ?>" data-ui-account-mobile-label="<?php esc_attr_e( 'Account sections', 'hmdia-login-registration' ); ?>">
-                <svg class="ui-account-mobile-navigation-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                <svg class="ui-account-mobile-navigation-menu-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
                 <span class="ui-account-mobile-navigation-prefix"><?php esc_html_e( 'Menu', 'hmdia-login-registration' ); ?></span>
                 <span class="ui-account-mobile-navigation-value" data-ui-account-mobile-value></span>
-                <svg class="ui-account-mobile-navigation-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg>
+                <svg class="ui-account-mobile-navigation-chevron" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg>
             </button>
         </div>
         <?php

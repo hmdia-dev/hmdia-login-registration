@@ -19,11 +19,10 @@
   var redirectToggle = root.querySelector('[data-wizard-redirect-toggle]');
   var redirectCard = root.querySelector('[data-wizard-redirect-card]');
   var loginDestinationWarning = root.querySelector('[data-wizard-login-destination-warning]');
-  var wizardEmails = Array.prototype.slice.call(root.querySelectorAll('[data-wizard-email]'));
   var pagesReadyBox = root.querySelector('[data-wizard-pages-ready]');
   var pagesReadyText = root.querySelector('[data-wizard-pages-ready-text]');
   var current = parseInt(root.getAttribute('data-start-step') || '1', 10);
-  var maxStep = 6;
+  var maxStep = panels.length;
   var pagesReady = !!(pagesReadyBox && pagesReadyBox.classList.contains('is-ready'));
   var creatingPages = false;
   var firstRender = true;
@@ -242,7 +241,14 @@
     var role = root.querySelector('[data-wizard-summary-role]');
     var verification = root.querySelector('[data-wizard-summary-verification]');
     var captcha = root.querySelector('[data-wizard-summary-captcha]');
-    setSummaryValue(pages, pagesReady ? 'Ready' : 'Needs attention', !pagesReady);
+    var list = root.querySelector('[data-wizard-page-list]');
+    var total = list.querySelectorAll('[data-wizard-page-row]').length;
+    var count = list.querySelectorAll('[data-wizard-page-row].is-ready').length;
+    var attention = !!list.querySelector('[data-wizard-page-row].is-missing');
+    root.querySelector('[data-wizard-skipped]').hidden = !list.querySelector('[data-wizard-page-row].is-optional');
+    root.querySelector('[data-wizard-review-redirect]').hidden = !redirectCard || redirectCard.hidden;
+    setSummaryValue(pages, attention ? wizardSelectText.needsAttention : (count ? count + ' / ' + total : wizardSelectText.notConfigured), attention);
+    pages.classList.toggle('is-optional', !attention && count < total);
     var redirectOn = !!(redirectToggle && redirectToggle.checked);
     setSummaryValue(redirect, redirectOn ? 'On' : 'Off', !redirectOn);
     setSummaryValue(role, selectedText('wizard[registration_role]', wizardSelectText.choose || ''), false);
@@ -260,7 +266,7 @@
   }
 
   function validateCaptchaStep() {
-    if (current !== 5) return true;
+    if (current !== 4) return true;
     var provider = selectedValue('wizard[captcha_provider]', 'none');
     if (provider === 'none') return true;
     var prefix = provider === 'turnstile' ? 'turnstile' : 'recaptcha';
@@ -307,22 +313,36 @@
   }
 
   function updatePageRows(pageData) {
-    if (!pageData) return;
-    Object.keys(pageData).forEach(function (key) {
-      var row = root.querySelector('[data-wizard-page-row="' + key + '"]');
-      if (!row) return;
-      var item = pageData[key] || {};
-      var ready = !!item.ready;
-      row.classList.toggle('is-ready', ready);
-      row.classList.toggle('is-missing', !ready);
+    root.querySelectorAll('[data-wizard-page-row]').forEach(function (row) {
+      var item = pageData[row.dataset.wizardPageRow];
+      if (!item) return;
+      var assigned = !!item.page_id;
+      row.classList.toggle('is-ready', item.ready);
+      row.classList.toggle('is-missing', assigned && !item.ready);
+      row.classList.toggle('is-optional', !assigned);
       var title = row.querySelector('[data-wizard-page-title]');
-      var status = row.querySelector('[data-wizard-page-status]');
+      title.textContent = item.title;
+      title.hidden = !assigned;
+      row.querySelector('[data-wizard-page-status]').textContent = item.status;
       var icon = row.querySelector('.sav-wizard-page-icon .dashicons');
-      if (title) title.textContent = item.title || (ready ? item.label : 'Not configured');
-      if (status) status.textContent = ready ? 'Ready' : 'Missing';
-      if (icon) {
-        icon.classList.toggle('dashicons-yes-alt', ready);
-        icon.classList.toggle('dashicons-admin-page', !ready);
+      icon.classList.toggle('dashicons-yes-alt', item.ready);
+      icon.classList.toggle('dashicons-admin-page', !item.ready);
+      var view = row.querySelector('[data-sav-page-view]');
+      var edit = row.querySelector('[data-hmdia-edit-page]');
+      view.hidden = !item.view_url;
+      edit.hidden = !item.edit_url;
+      if (item.view_url) view.href = item.view_url;
+      else view.removeAttribute('href');
+      if (item.edit_url) edit.href = item.edit_url;
+      else edit.removeAttribute('href');
+      row.querySelector('[data-sav-page-view-text]').textContent = item.view_url;
+      row.querySelector('[data-hmdia-copy="url"]').hidden = !item.view_url;
+      var actions = row.querySelector('.hmdia-page-actions');
+      if (actions) {
+        actions.hidden = item.ready;
+        actions.querySelector('[data-wizard-create-one]').hidden = assigned;
+        actions.querySelector('[data-wizard-choose]').setAttribute('aria-expanded', 'false');
+        row.querySelector('[data-wizard-picker]').hidden = true;
       }
     });
   }
@@ -552,13 +572,17 @@
     });
   });
 
-  function validateEmailFields() {
-    return wizardEmails.every(function (field) { return field.reportValidity(); });
-  }
-
+  root.querySelectorAll('[data-wizard-edit]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      showStep(button.dataset.wizardEdit);
+      var heading = panels[current - 1].querySelector('h1');
+      heading.tabIndex = -1;
+      heading.focus();
+    });
+  });
   if (next) {
     next.addEventListener('click', function () {
-      if (current === 3 && !validateEmailFields()) return;
+      if (creatingPages) return;
       if (!validateCaptchaStep()) return;
       showStep(current + 1);
     });
@@ -573,7 +597,7 @@
   progress.forEach(function (item) {
     item.addEventListener('click', function () {
       var target = parseInt(item.getAttribute('data-wizard-progress'), 10);
-      if (target > 3 && !validateEmailFields()) return;
+      if (creatingPages) return;
       if (target > current && !validateCaptchaStep()) return;
       showStep(target);
     });
@@ -591,50 +615,77 @@
     honeypotToggle.addEventListener('change', updateSummary);
   }
 
-  wizardEmails.forEach(function (field) {
-    field.addEventListener('invalid', function () {
-      if (current !== 3) showStep(3);
-    });
-  });
   if (redirectToggle) redirectToggle.addEventListener('change', updateSummary);
 
-  if (createPages) {
-    createPages.addEventListener('click', function (event) {
-      creatingPages = true;
-      if (!window.fetch || !window.FormData) return;
-      event.preventDefault();
-      createPages.classList.add('is-loading');
-      createPages.disabled = true;
-      var label = createPages.querySelector('[data-wizard-create-pages-label]');
-      if (label) label.textContent = 'Creating…';
-      setMessage('', '');
+  root.querySelectorAll('[data-wizard-choose]').forEach(function (button) {
+    var row = button.closest('[data-wizard-page-row]');
+    var picker = row.querySelector('[data-wizard-picker]');
+    var select = picker.querySelector('select');
+    var source = document.querySelector('[data-sav-auth-page-select="' + row.dataset.wizardPageRow + '"]');
+    if (source) {
+      source.querySelectorAll('option[data-sav-page-ready="1"]').forEach(function (option) {
+        select.add(new Option(option.textContent, option.value));
+      });
+    }
+    picker.querySelector('[data-wizard-empty]').hidden = !!select.length;
+    picker.querySelector('[data-wizard-assign]').hidden = !select.length;
+    select.hidden = !select.length;
+    if (select.length) enhanceWizardRoleSelect(select);
+    button.addEventListener('click', function () {
+      picker.hidden = !picker.hidden;
+      button.setAttribute('aria-expanded', String(!picker.hidden));
+      if (!picker.hidden && select.length) picker.querySelector('.sav-wizard-page-select-trigger').focus();
+    });
+  });
+
+  var pageButtons = root.querySelectorAll('[data-wizard-create-one],[data-wizard-create-pages],[data-wizard-assign]');
+  pageButtons.forEach(function (button) {
+    if (!window.fetch || !window.FormData) return;
+    button.type = 'button';
+    button.addEventListener('click', function (event) {
+      if (creatingPages) return;
+      var keyboardActivation = event.detail === 0;
+      var row = button.closest('[data-wizard-page-row]');
+      var label = button.querySelector('span:last-child') || button;
+      var oldLabel = label.textContent;
       var data = new FormData();
       data.append('action', 'hmdia_registration_setup_wizard_create_pages');
       data.append('nonce', root.querySelector('[data-wizard-nonce]').value);
+      data.append('sav_wizard_create_pages', row ? row.dataset.wizardPageRow : '1');
+      if (button.hasAttribute('data-wizard-assign')) {
+        data.append('hmdia_existing_page', row.querySelector('[data-wizard-picker] select').value);
+      }
+      creatingPages = true;
+      pageButtons.forEach(function (item) { item.disabled = true; });
+      button.setAttribute('aria-busy', 'true');
+      label.textContent = wizardSelectText.preparing;
+      setMessage('', '');
       request(data).then(function (result) {
         if (!result || !result.success) {
-          throw new Error(result && result.data && result.data.message ? result.data.message : 'The pages could not be created.');
+          throw new Error(result && result.data && result.data.message || wizardSelectText.pageFailed);
         }
         updatePageRows(result.data.pages);
         setPagesReady(result.data.pagesReady, result.data.redirectReady, result.data.loginDestination);
-        setMessage(result.data.message || 'HMDIA pages are ready.', result.data.failed ? 'error' : 'success');
+        setMessage(result.data.message, result.data.failed ? 'error' : 'success');
+        if (keyboardActivation && row && row.classList.contains('is-ready')) row.querySelector('[data-sav-page-view]').focus();
       }).catch(function (error) {
-        setMessage(error && error.message ? error.message : 'The pages could not be created. Please try again.', 'error');
+        setMessage(error.message || wizardSelectText.pageFailed, 'error');
       }).then(function () {
         creatingPages = false;
-        createPages.classList.remove('is-loading');
-        createPages.disabled = false;
-        if (label) label.textContent = 'Create Missing Pages';
+        pageButtons.forEach(function (item) { item.disabled = false; });
+        button.removeAttribute('aria-busy');
+        label.textContent = oldLabel;
       });
     });
-  }
+  });
 
   if (form) {
     form.addEventListener('submit', function (event) {
-      if (creatingPages || (event.submitter && event.submitter.hasAttribute('data-wizard-create-pages'))) {
-        creatingPages = false;
+      if (creatingPages || finish.disabled) {
+        event.preventDefault();
         return;
       }
+      if (event.submitter && event.submitter.name === 'sav_wizard_create_pages') return;
       if (current !== maxStep) {
         event.preventDefault();
         setMessage('Finish Setup is available only on the final review step.', 'error');
@@ -654,11 +705,15 @@
       request(data).then(function (result) {
         if (!result || !result.success) {
           var errorCode = result && result.data && result.data.code;
-          if (errorCode === 'email_invalid') showStep(3);
-          if (errorCode === 'pages_required' || errorCode === 'login_destination_required') showStep(2);
+          if (errorCode === 'captcha_keys') showStep(4);
+          if (errorCode === 'login_destination_required') showStep(2);
           throw new Error(result && result.data && result.data.message ? result.data.message : 'The setup could not be saved.');
         }
-        if (result.data.redirect) window.location.href = result.data.redirect;
+        var destination = result.data && result.data.redirect;
+        if (!destination || new URL(destination, window.location.href).origin !== window.location.origin) {
+          destination = 'admin.php?page=hmdia-registration-settings&general_section=setup#general';
+        }
+        window.location.replace(destination);
       }).catch(function (error) {
         setMessage(error && error.message ? error.message : 'The setup could not be saved. Please try again.', 'error');
         if (finish) {

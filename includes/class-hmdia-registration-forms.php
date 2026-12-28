@@ -312,8 +312,11 @@ final class HMDIA_Registration_Forms {
             if ( '' !== $target && ! $item['redirect'] ) {
                 return new WP_Error( 'hmdia_registration_redirect', __( 'Enter a valid registration redirect URL for this site.', 'hmdia-login-registration' ) );
             }
+            $item['paused'] = ! empty( $editor['paused'] ) ? 1 : 0;
+        } elseif ( ! empty( $old['paused'] ) && '1' === ( $editor['resume_default'] ?? '' ) ) {
+            // Preserve a legacy pause until an administrator explicitly clears it.
+            unset( $item['paused'] );
         }
-        $item['paused'] = ! empty( $editor['paused'] ) ? 1 : 0;
         if ( $item !== $old ) {
             $item['revision'] = 1 + (int) ( $old['revision'] ?? 0 );
         }
@@ -440,10 +443,11 @@ final class HMDIA_Registration_Forms {
 
     public static function fields() {
         $id = self::active();
-        $row = self::record( $id );
-        if ( $id ) {
-            self::custom_form_options( $row );
+        if ( ! $id ) {
+            return;
         }
+        $row = self::record( $id );
+        self::custom_form_options( $row );
         ?>
         <label class="sav-toggle-row">
             <span><?php esc_html_e( 'Pause this form', 'hmdia-login-registration' ); ?></span>

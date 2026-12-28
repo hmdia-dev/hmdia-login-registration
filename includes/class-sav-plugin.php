@@ -31,6 +31,9 @@ final class HMDIA_Registration_Plugin {
                 'reg_required_icon_last_name'       => 1,
                 'signin_email_code_enabled'         => 1,
                 'signin_email_code_free_configured' => 1,
+                'signin_magic_link_free_configured' => 1,
+                'signin_magic_link_enabled'         => 1,
+                'login_alternate_methods_per_row'   => 2,
                 'woo_popup_login_redirect_type'     => 'reload',
                 'two_factor_enabled'                => 1,
                 'two_factor_totp_enabled'           => 1,
@@ -54,7 +57,7 @@ final class HMDIA_Registration_Plugin {
         }
         $settings = wp_parse_args( $seed, HMDIA_Registration_Settings::defaults() );
         if ( ! array_key_exists( 'email_from_email', $seed ) ) {
-            // Let the wizard suggest the admin address until a sender address is explicitly saved.
+            // Keep the WordPress or SMTP sender until an address is explicitly saved.
             unset( $settings['email_from_email'] );
         }
         update_option( 'hmdia_registration_settings', $settings );

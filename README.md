@@ -2,19 +2,19 @@
 
 HMDIA Login & Registration replaces the standard WordPress authentication experience with configurable Login, Registration, Password Reset, Account, email, security, and user-management tools.
 
-**Current version:** 2.4.0
+**Current version:** 2.4.1
 
 ## Registration forms
 
 In **Forms → Registration form**, choose **Add New Form** for a fresh form or **Duplicate** to copy a saved one. Copy the shortcode shown in the editor. Existing pages using `[hmdia_register]` keep the default form. Additional forms use an ID, for example `[hmdia_register id="1"]`.
 
-Each form has its own fields, steps, design selection, role, approval policy, redirect and pause switch. Blank overrides inherit the site settings. Use a role suitable for public sign-up. The server checks the role when it creates the account. Verification methods stay shared. External identity provider buttons are available on the default registration form. Deleting a form retires its shortcode and keeps existing accounts.
+Each form has its own fields, steps and design selection. The default form uses the site settings for role, approval, redirect and registration availability. Additional forms can override those settings. Blank overrides inherit the site settings. Use a role suitable for public sign-up. The server checks the role when it creates the account. Verification methods stay shared. External identity provider buttons are available on the default registration form. Deleting a form retires its shortcode and keeps existing accounts.
 
-Use **General → Authentication** to pause all HMDIA registrations and set the message visitors see. Under **General → Access Control → Registration Restrictions**, enter one email address or domain per line. Blocked domains include subdomains. Allowed domains require an exact match. A block overrides an allow entry. Disposable email filtering uses a local list of known domains. Email rules apply to submissions with an email address. These settings leave native WordPress and WooCommerce registration in place. Additional forms and restriction lists stay on the site when settings are exported.
+Use **General → Authentication** to pause all HMDIA registrations and set the message visitors see. **Pause this form** is available only on custom registration forms. If the default form was paused separately in an earlier version, select it under **Forms → Registration form**, then clear its pause in **General → Authentication** and save. The global pause still applies. Under **General → Access Control → Registration Restrictions**, enter one email address or domain per line. Blocked domains include subdomains. Allowed domains require an exact match. A block overrides an allow entry. Disposable email filtering uses a local list of known domains. Email rules apply to submissions with an email address. These settings leave native WordPress and WooCommerce registration in place. Additional forms and restriction lists stay on the site when settings are exported.
 
 In **Users → All Users**, select pending registrations to approve or reject them together. Use **Export CSV** for all accounts, selected accounts or a filtered list. Choose only the columns you need and store the file securely.
 
-**Users → Analytics** groups existing accounts by registration date, form, method, current role and approval status. Form and method history begins when the plugin starts recording that information. Missing history is marked **Not recorded**.
+**Users → Analytics** groups existing accounts by registration date, form, method, current role and approval status. Form and method history begins when the plugin starts recording that information. Missing history is marked **Not recorded**. Open **Last 30 Days** to choose a preset or select a start and end date and click **Apply**. **All Available** includes current site members whose WordPress registration dates predate plugin installation.
 
 **Forms → Design** includes a default contact template and reusable templates assigned only to contact forms. Free users can style the default contact form. With Pro 2.2.3 or newer, additional forms can share a template or use their own.
 
@@ -83,7 +83,7 @@ In **Forms → Account → General**, edit **Account title** and **Subtitle** si
 
 ## Registration role
 
-Administrators can choose Editor under General → Setup → User Role After Registration or in the setup wizard. This assigns content-management permissions to new registrants. Administrator remains excluded, and modified Editor roles are checked against the registration permission restrictions. The default role and existing users are unchanged.
+Administrators can choose Editor under General → Authentication → User Role After Registration or in the setup wizard. This assigns content-management permissions to new registrants. Administrator remains excluded, and modified Editor roles are checked against the registration permission restrictions. The default role and existing users are unchanged.
 
 ## Passkey sign-in and contact phone fields
 
@@ -111,7 +111,7 @@ The protection uses CSS cascade layers in current browsers. It does not override
 
 With Pro 2.0.45, **General → Authentication** shows active 2FA user counts beside each method. Turning off **Enable two-factor authentication** displays a confirmation when users have active 2FA methods. While it is off, users are not asked for these methods when signing in; their saved methods are retained. Save settings to apply the change. **View users** appears when at least one user uses the method and opens the HMDIA sidebar with search, pagination and dependency status. The sidebar is 40% narrower on desktop and tablet, with full width retained on small screens. Method changes are blocked when they would remove a user's only usable second factor. When site-wide Passkey sign-in is enabled, Passkey 2FA controls are disabled with an explanation. Turning off Passkey sign-in allows the administrator to enable Passkey 2FA again; enrolled keys are retained.
 
-The header shows **Feedback** immediately before **Documentation** and the version. **Documentation** opens in a new tab. **Passkey** appears beneath Magic link in **General → Authentication → Sign-in Methods**, and **Google Sign-In** has its own General section. Core alone displays both as disabled previews with the standard green Pro crown. These previews have no submitted names or save callbacks and do not load authentication services. Pro supplies the real settings and implementations, locks unavailable controls, and enforces entitlement in validation and saving. Stored Pro preferences survive while locked. Core authentication, email handlers and other settings are unchanged.
+The right side of the header shows **License & Add-ons**, **Feedback**, **Documentation** and the version. **Documentation** opens in a new tab. **Passkey** appears beneath SMS OTP in **General → Authentication → Sign-in Methods**, and **Google Sign-In** has its own General section. Core alone displays both as disabled previews with the standard green Pro crown. These previews have no submitted names or save callbacks and do not load authentication services. Pro supplies the real settings and implementations, locks unavailable controls, and enforces entitlement in validation and saving. Stored Pro preferences survive while locked. Core authentication, email handlers and other settings are unchanged.
 
 ## Requirements
 
@@ -150,15 +150,17 @@ The UI remains unified: Core owns the form/settings platform and the Pro add-on 
 
 ### Sign-in methods
 
-Free primary sign-in uses **Email & password**. HMDIA Pro can extend the same login form/settings with:
+Core includes **Email & password**, **Magic Link** and **Email OTP**. On a new site all three are enabled. The password form opens first, with two alternative methods per row where space permits. Choose a different default or turn individual methods off under **General → Authentication → Sign-in Methods**. Upgrades keep existing sign-in settings.
 
-- Email OTP
-- Magic link
+A Magic Link is a single-use sign-in link for an existing account. It expires after the configured interval. Account approval and applicable two-factor checks still apply. Registration verification is configured separately.
+
+Pro adds the following sign-in options.
+
 - SMS OTP for phone-number accounts
 - Optional Google Sign-In for login and registration
 - Optional primary passkey sign-in for existing users
 
-**Passkey** appears beneath **Magic Link** in **General → Authentication → Sign-in Methods** with Pro 2.0.41+ and requires Core 2.0.96+. It is off by default. Choosing **Passkey** under the alternative sign-in heading switches the login form to an email-only identity field. After entering the account email and submitting, the user confirms with their device, password manager or security key. Pro verifies the discoverable passkey and requires its account's current email to match the submitted email, including after required 2FA. This method does not create new accounts. With Pro 2.0.45, **Account → Security** lets users choose **Passkey sign-in** or **Use for 2FA**; enabling one turns off the other, and required additional verification uses an independent eligible factor. Older non-discoverable passkeys or records without the site's relying-party ID may need re-enrollment. See Pro's `docs/passkey-login.md` for setup and limitations.
+**Passkey** appears beneath **SMS OTP** in **General → Authentication → Sign-in Methods** with Pro 2.0.41+ and requires Core 2.0.96+. It is off by default. Choosing **Passkey** under the alternative sign-in heading switches the login form to an email-only identity field. After entering the account email and submitting, the user confirms with their device, password manager or security key. Pro verifies the discoverable passkey and requires its account's current email to match the submitted email, including after required 2FA. This method does not create new accounts. With Pro 2.0.45, **Account → Security** lets users choose **Passkey sign-in** or **Use for 2FA**; enabling one turns off the other, and required additional verification uses an independent eligible factor. Older non-discoverable passkeys or records without the site's relying-party ID may need re-enrollment. See Pro's `docs/passkey-login.md` for setup and limitations.
 
 Use Core 2.1.9 and Pro 2.1.9 together for the default-method selector and coordinated Passkey policy. Install Core first, then Pro. Existing enrolled keys are retained during the sequential update.
 
@@ -178,7 +180,7 @@ Authentication includes standalone subgroups for:
 
 ## Two-factor authentication
 
-**Email OTP, Authenticator app and recovery codes are available in Core.** Both 2FA methods default to off on new installations. Enable the main switch and choose the methods you want to offer under **General → Authentication → Two-factor Authentication**. Users manage their enrollment and single-use recovery codes in **Account → Security** or their WordPress profile. Native WordPress login and HMDIA login forms require the second factor for accounts with active 2FA.
+**Email OTP, Authenticator app and recovery codes are available in Core.** Choose the methods you want to offer under **General → Authentication → Two-factor Authentication**. Users manage their enrollment and single-use recovery codes in **Account → Security** or their WordPress profile. Native WordPress login and HMDIA login forms require the second factor for accounts with active 2FA.
 
 Pro adds these additional verification methods:
 
@@ -228,6 +230,10 @@ The **Account** admin tab includes a real Account preview with desktop/mobile mo
 ## Page Setup
 
 **General → Setup** assigns the HMDIA pages used for Login, Registration, Password Reset, and Account.
+
+The Setup Wizard has five steps. Welcome introduces the settings. Pages lets you choose an existing public page with the matching shortcode, create an individual page or prepare all missing pages. You can skip every page. Registration combines the role and email verification choices. CAPTCHA controls spam protection. Finish shows a summary with Edit links. After you save, the wizard returns to **General → Setup**.
+
+Page actions take effect immediately in the wizard. A page link opens in a new tab. Use the clipboard icons to copy a shortcode or URL and the pencil to open the WordPress editor. When choosing an existing page in General → Setup, save the settings to keep the assignment.
 
 **Check page status** re-checks the selected pages without saving. **Create all missing pages** keeps its no-JavaScript recovery path and can:
 

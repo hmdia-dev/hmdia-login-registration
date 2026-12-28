@@ -5,15 +5,12 @@
   max-width: calc(100vw - 24px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-auto-rows: 1fr;
+  grid-auto-rows: max-content;
   gap: 12px;
   overflow: auto;
   overscroll-behavior: contain;
   filter: drop-shadow(0 8px 14px rgba(15, 23, 42, .12));
   text-align: start;
-}
-.hmdia-registration-notices:has([data-hmdia-2fa-notice]:not([hidden])) {
-  grid-auto-rows: max-content;
 }
 .hmdia-registration-notices[hidden],
 .hmdia-registration-notices [hidden] {
@@ -27,7 +24,6 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 172px;
   padding: 20px;
   margin: 0;
   border: 1px solid var(--notice-accent);
@@ -39,6 +35,7 @@
 }
 .hmdia-registration-cache-notice[data-hmdia-login-notice],
 .hmdia-registration-cache-notice[data-hmdia-2fa-notice] {
+  min-height: 172px;
   --notice-accent: #bf0502;
   background: #fdf1f1;
 }

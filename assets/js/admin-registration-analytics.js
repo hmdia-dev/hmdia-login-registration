@@ -6,10 +6,12 @@
     if (!panel || !window.HMDIA_Registration_Admin) return;
     var users = panel.closest('[data-panel="users"]');
     if (!users) return;
-    var period = panel.querySelector('[data-stats-period]');
-    var dates = panel.querySelector('[data-stats-dates]');
-    var from = panel.querySelector('[data-stats-start]');
-    var to = panel.querySelector('[data-stats-end]');
+    var period = { value: '30' };
+    var from = { value: '' };
+    var to = { value: '' };
+    var calendar = window.HMDIARegistrationCalendar(panel.querySelector('[data-stats-calendar]'), {
+      period: period, start: from, end: to, onApply: load
+    });
     var range = panel.querySelector('[data-stats-range]');
     var results = panel.querySelector('[data-stats-results]');
     var message = panel.querySelector('[data-stats-message]');
@@ -154,7 +156,7 @@
       range.textContent = '';
       message.classList.remove('screen-reader-text');
       if (period.value === 'custom') {
-        if (!from.value || !to.value || from.value > to.value || !from.validity.valid || !to.validity.valid) {
+        if (!from.value || !to.value || from.value > to.value) {
           message.textContent = panel.dataset.dateError;
           return;
         }
@@ -178,6 +180,9 @@
           retry.hidden = false;
           return;
         }
+        from.value = response.data.start;
+        to.value = response.data.end;
+        calendar.sync();
         render(response.data);
         message.classList.add('screen-reader-text');
         message.textContent = response.data.status;
@@ -195,27 +200,13 @@
       if (active === open) return;
       active = open;
       if (open) load();
-      else cancel();
+      else {
+        calendar.close(false);
+        cancel();
+      }
     }
 
-    period.addEventListener('change', function () {
-      dates.hidden = period.value !== 'custom';
-      if (dates.hidden) load();
-      else from.focus();
-    });
-    panel.querySelector('[data-stats-apply]').addEventListener('click', load);
     retry.addEventListener('click', load);
-    var filter = document.getElementById('hmdia-analytics-filter');
-    if (filter) filter.addEventListener('submit', function (event) {
-      event.preventDefault();
-      load();
-    });
-    dates.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
-        event.preventDefault();
-        load();
-      }
-    });
     chartTypes.forEach(function (button) {
       button.addEventListener('click', function () {
         type = button.dataset.statsType;
@@ -233,7 +224,6 @@
     } else {
       window.addEventListener('resize', drawChart);
     }
-    dates.hidden = period.value !== 'custom';
     onViewChange();
   }
 

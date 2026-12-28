@@ -10,6 +10,66 @@ if ( ! defined( 'ABSPATH' ) ) {
  * workflow with its own validation/error-handling surface.
  */
 trait HMDIA_Registration_Settings_Pages {
+    /** Serialize creation across both admin screens and recheck stored assignments under the lock. */
+    private function prepare_requested_auth_pages( $requested, $existing_id = 0 ) {
+        $keys = array( 'login', 'registration', 'password_reset', 'account' );
+        if ( ! in_array( $requested, $keys, true ) && ( 'all' !== $requested || $existing_id ) ) {
+            HMDIA_Registration_Security::reject_input();
+        }
+        $result = array( 'created' => 0, 'existing' => 0, 'failed' => 0, 'selected' => 0 );
+        $lock = 'hmdia_registration_page_creation_lock';
+        $started = (int) get_option( $lock, 0 );
+        if ( $started && $started < time() - 300 ) {
+            delete_option( $lock );
+        }
+        if ( ! add_option( $lock, time(), '', false ) ) {
+            return array_merge( $result, array( 'failed' => 1, 'busy' => true ) );
+        }
+        try {
+            if ( $existing_id ) {
+                $settings = (array) get_option( 'hmdia_registration_settings', array() );
+                $field = $requested . '_page_id';
+                $settings[ $field ] = $existing_id;
+                $pages = self::admin_auth_page_status( $settings );
+                $page = $pages[ $requested ];
+                if ( empty( $page['published'] ) || ! empty( $page['password_protected'] ) || empty( $page['has_shortcode'] ) || ! current_user_can( 'read_post', $existing_id ) ) {
+                    $result['failed'] = 1;
+                    return $result;
+                }
+                $settings = self::connect_auth_page_urls( $settings );
+                update_option( 'hmdia_registration_settings', $settings );
+                self::clear_cache();
+                $saved = get_option( 'hmdia_registration_settings', array() );
+                if ( absint( $saved[ $field ] ?? 0 ) !== $existing_id ) {
+                    $result['assignments_failed'] = true;
+                    $result['failed'] = 1;
+                } else {
+                    $result['existing'] = 1;
+                }
+                $result['selected'] = 1;
+                return $result;
+            }
+            if ( 'all' === $requested ) {
+                self::persist_auth_page_defaults_after_authorization();
+            }
+            $missing = $this->missing_default_auth_page_keys();
+            if ( 'all' !== $requested ) {
+                $key = 'registration' === $requested ? 'register' : $requested;
+                $missing = array_intersect( $missing, array( $key ) );
+            }
+            if ( $missing ) {
+                $result = $this->create_default_auth_pages( $missing, 'publish' );
+            }
+            $result['selected'] = count( $missing );
+            if ( 'all' === $requested ) {
+                $this->enable_created_auth_page_prompts();
+            }
+            return $result;
+        } finally {
+            delete_option( $lock );
+        }
+    }
+
     private function create_default_auth_pages( $selected = array(), $post_status = 'draft' ) {
         $definitions = array(
             'login' => array(
@@ -120,6 +180,8 @@ trait HMDIA_Registration_Settings_Pages {
                 $found_page = get_post( $page_id );
                 if ( ! ( $found_page instanceof WP_Post ) || 'page' !== $found_page->post_type ) {
                     $page_result['message'] = __( 'The existing page could not be loaded.', 'hmdia-login-registration' );
+                } elseif ( ! current_user_can( 'edit_post', $page_id ) && ! HMDIA_Registration_Auth_Pages::has_shortcode( $found_page, $shortcode_tag ) ) {
+                    $page_result['message'] = __( 'You cannot edit this page.', 'hmdia-login-registration' );
                 } elseif ( $publishing && ( 'publish' !== get_post_status( $found_page ) || '' !== $found_page->post_password ) ) {
                     $page_result['message'] = __( 'The page is no longer public. Review its visibility or try again to create a new page.', 'hmdia-login-registration' );
                 } elseif ( HMDIA_Registration_Auth_Pages::is_elementor_page( $found_page ) && ! HMDIA_Registration_Auth_Pages::has_shortcode( $found_page, $shortcode_tag ) ) {
@@ -147,7 +209,9 @@ trait HMDIA_Registration_Settings_Pages {
                         }
                     }
                     if ( '' === $page_result['message'] ) {
-                        update_post_meta( $page_id, '_hmdia_registration_default_auth_page', $key );
+                        if ( current_user_can( 'edit_post', $page_id ) ) {
+                            update_post_meta( $page_id, '_hmdia_registration_default_auth_page', $key );
+                        }
                         $verified_page = get_post( $page_id );
                         $has_shortcode = $verified_page instanceof WP_Post && HMDIA_Registration_Auth_Pages::has_shortcode( $verified_page, $shortcode_tag );
                         $published_ok  = ! $publishing || ( $has_shortcode && 'publish' === get_post_status( $verified_page ) && '' === $verified_page->post_password );
@@ -161,6 +225,8 @@ trait HMDIA_Registration_Settings_Pages {
                         }
                     }
                 }
+            } elseif ( ! current_user_can( 'edit_pages' ) || ( $publishing && ! current_user_can( 'publish_pages' ) ) ) {
+                $page_result['message'] = __( 'You cannot create this page.', 'hmdia-login-registration' );
             } else {
                 $post_id = wp_insert_post(
                     array(
@@ -243,14 +309,38 @@ trait HMDIA_Registration_Settings_Pages {
         return $pages;
     }
 
-    private static function admin_auth_pages_ready( $settings = null ) {
-        return ! in_array( false, array_column( self::admin_auth_page_status( $settings ), 'ready' ), true );
-    }
-
     /** The other account pages do not control the login switch. */
     private static function admin_login_page_ready( $pages ) {
         return ! empty( $pages['login']['published'] ) && empty( $pages['login']['password_protected'] )
             && ! empty( $pages['login']['has_shortcode'] );
+    }
+
+    private static function admin_auth_page_edit_url( $page_id ) {
+        if ( ! $page_id || 'page' !== get_post_type( $page_id ) || 'trash' === get_post_status( $page_id ) || ! current_user_can( 'edit_post', $page_id ) ) {
+            return '';
+        }
+        return esc_url_raw( get_edit_post_link( $page_id, 'raw' ) ?: '' );
+    }
+
+    private static function page_shortcode_control( $shortcode ) {
+        ?>
+        <span class="hmdia-page-code">
+            <code><?php echo esc_html( $shortcode ); ?></code>
+            <button type="button" class="hmdia-page-icon" data-hmdia-copy="shortcode" title="<?php esc_attr_e( 'Copy shortcode', 'hmdia-login-registration' ); ?>" aria-label="<?php esc_attr_e( 'Copy shortcode', 'hmdia-login-registration' ); ?>"><span class="dashicons dashicons-clipboard" aria-hidden="true"></span></button>
+        </span>
+        <?php
+    }
+
+    private static function page_link_controls( $label, $view, $edit ) {
+        ?>
+        <span class="hmdia-page-links">
+            <a href="<?php echo esc_url( $view ); ?>" data-sav-page-view target="_blank" rel="noopener noreferrer" <?php echo $view ? '' : 'hidden'; ?>>
+                <span data-sav-page-view-text><?php echo esc_html( $view ); ?></span><span class="screen-reader-text"> <?php echo esc_html( sprintf( /* translators: %s: type of form page. */ __( '(%s, opens in a new tab)', 'hmdia-login-registration' ), $label ) ); ?></span>
+            </a>
+            <button type="button" class="hmdia-page-icon" data-hmdia-copy="url" title="<?php esc_attr_e( 'Copy URL', 'hmdia-login-registration' ); ?>" aria-label="<?php esc_attr_e( 'Copy URL', 'hmdia-login-registration' ); ?>" <?php echo $view ? '' : 'hidden'; ?>><span class="dashicons dashicons-clipboard" aria-hidden="true"></span></button>
+            <a href="<?php echo esc_url( $edit ); ?>" class="hmdia-page-icon" data-hmdia-edit-page target="_blank" rel="noopener noreferrer" title="<?php esc_attr_e( 'Edit page', 'hmdia-login-registration' ); ?>" aria-label="<?php esc_attr_e( 'Edit page in a new tab', 'hmdia-login-registration' ); ?>" <?php echo $edit ? '' : 'hidden'; ?>><span class="dashicons dashicons-edit" aria-hidden="true"></span></a>
+        </span>
+        <?php
     }
 
     private static function admin_auth_page_view_url( $page_id ) {
@@ -258,10 +348,8 @@ trait HMDIA_Registration_Settings_Pages {
         if ( ! ( $page instanceof WP_Post ) || 'page' !== $page->post_type || 'trash' === $page->post_status ) {
             return '';
         }
-        if ( is_post_publicly_viewable( $page ) || ( 'private' === $page->post_status && current_user_can( 'read_post', $page_id ) ) ) {
-            return esc_url_raw( get_permalink( $page ) ?: '' );
-        }
-        return current_user_can( 'edit_post', $page_id ) ? esc_url_raw( get_preview_post_link( $page ) ?: '' ) : '';
+        return 'publish' === $page->post_status && '' === $page->post_password && is_post_publicly_viewable( $page )
+            ? esc_url_raw( get_permalink( $page ) ?: '' ) : '';
     }
 
     /** Call before applying any unsaved Page Setup suggestions. */
@@ -373,33 +461,16 @@ trait HMDIA_Registration_Settings_Pages {
         }
 
 
-        $selected_pages = $this->missing_default_auth_page_keys();
-        if ( empty( $selected_pages ) ) {
-            $this->enable_created_auth_page_prompts();
-            $url = add_query_arg(
-                array(
-                    'page'           => 'hmdia-registration-settings',
-                    'pages_created'  => 0,
-                    'pages_existing' => 0,
-                    'pages_failed'   => 0,
-                    'pages_selected' => 0,
-                    'pages_status'   => 'publish',
-                ),
-                admin_url( 'admin.php' )
-            );
-            wp_safe_redirect( $url . '#general' );
-            exit;
-        }
-
-        $result = $this->create_default_auth_pages( $selected_pages, 'publish' );
-        $this->enable_created_auth_page_prompts();
+        $requested = HMDIA_Registration_Security::post_scalar( 'hmdia_create_page', 32 );
+        $result = $this->prepare_requested_auth_pages( $requested ?? 'all' );
         $url = add_query_arg(
             array(
                 'page'           => 'hmdia-registration-settings',
+                'general_section' => 'setup',
                 'pages_created'  => absint( $result['created'] ),
                 'pages_existing' => absint( $result['existing'] ),
                 'pages_failed'   => absint( $result['failed'] ),
-                'pages_selected' => absint( count( $selected_pages ) ),
+                'pages_selected' => absint( $result['selected'] ),
                 'pages_status'   => 'publish',
             ),
             admin_url( 'admin.php' )

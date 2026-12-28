@@ -16,14 +16,9 @@ final class HMDIA_Registration_Analytics {
         if ( 'toplevel_page_hmdia-registration-settings' !== $hook || ! current_user_can( 'manage_options' ) ) {
             return;
         }
-        wp_enqueue_style( 'hmdia-registration-analytics', HMDIA_REGISTRATION_URL . 'assets/css/admin-registration-analytics.css', array( 'hmdia-registration-admin-components' ), HMDIA_REGISTRATION_VERSION );
-        wp_enqueue_script( 'hmdia-registration-analytics', HMDIA_REGISTRATION_URL . 'assets/js/admin-registration-analytics.js', array( 'hmdia-registration-admin' ), HMDIA_REGISTRATION_VERSION, true );
-        // Date filters are independent of the surrounding settings form and its validation.
-        add_action( 'admin_footer', array( __CLASS__, 'filter_form' ) );
-    }
-
-    public static function filter_form() {
-        echo '<form id="hmdia-analytics-filter" hidden></form>';
+        HMDIA_Registration_Date_Range::enqueue();
+        wp_enqueue_style( 'hmdia-registration-analytics', HMDIA_REGISTRATION_URL . 'assets/css/admin-registration-analytics.css', array( 'hmdia-registration-admin-components', HMDIA_Registration_Date_Range::HANDLE ), HMDIA_REGISTRATION_VERSION );
+        wp_enqueue_script( 'hmdia-registration-analytics', HMDIA_REGISTRATION_URL . 'assets/js/admin-registration-analytics.js', array( 'hmdia-registration-admin', HMDIA_Registration_Date_Range::HANDLE ), HMDIA_REGISTRATION_VERSION, true );
     }
 
     public static function render_tab() {
@@ -32,18 +27,7 @@ final class HMDIA_Registration_Analytics {
         <?php
     }
 
-    private static function periods() {
-        return array(
-            '1'      => __( 'Today', 'hmdia-login-registration' ),
-            '7'      => __( 'Last 7 days', 'hmdia-login-registration' ),
-            '30'     => __( 'Last 30 days', 'hmdia-login-registration' ),
-            '90'     => __( 'Last 90 days', 'hmdia-login-registration' ),
-            'custom' => __( 'Custom range', 'hmdia-login-registration' ),
-        );
-    }
-
     public static function render_panel() {
-        $today = current_datetime();
         $cards = array(
             'total'    => array( 'groups', __( 'New registrations', 'hmdia-login-registration' ) ),
             'approved' => array( 'yes-alt', __( 'Approved', 'hmdia-login-registration' ) ),
@@ -68,24 +52,7 @@ final class HMDIA_Registration_Analytics {
                     <h2><?php esc_html_e( 'Registration analytics', 'hmdia-login-registration' ); ?></h2>
                     <span data-stats-range></span>
                 </div>
-                <div class="hmdia-reg-stats-filters">
-                    <div class="hmdia-reg-stats-period">
-                        <select data-stats-period aria-label="<?php esc_attr_e( 'Date range', 'hmdia-login-registration' ); ?>" form="hmdia-analytics-filter">
-                            <?php foreach ( self::periods() as $value => $label ) : ?>
-                                <option value="<?php echo esc_attr( $value ); ?>" <?php selected( $value, '30' ); ?>><?php echo esc_html( $label ); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div data-stats-dates hidden>
-                        <label><?php esc_html_e( 'From', 'hmdia-login-registration' ); ?>
-                            <input type="date" form="hmdia-analytics-filter" data-stats-start value="<?php echo esc_attr( $today->modify( '-29 days' )->format( 'Y-m-d' ) ); ?>" min="1900-01-01" max="<?php echo esc_attr( $today->format( 'Y-m-d' ) ); ?>">
-                        </label>
-                        <label><?php esc_html_e( 'To', 'hmdia-login-registration' ); ?>
-                            <input type="date" form="hmdia-analytics-filter" data-stats-end value="<?php echo esc_attr( $today->format( 'Y-m-d' ) ); ?>" min="1900-01-01" max="<?php echo esc_attr( $today->format( 'Y-m-d' ) ); ?>">
-                        </label>
-                        <button type="button" class="button button-primary" data-stats-apply><?php esc_html_e( 'Apply', 'hmdia-login-registration' ); ?></button>
-                    </div>
-                </div>
+                <div class="hmdia-reg-stats-filters" data-stats-calendar></div>
             </header>
             <div class="hmdia-reg-stats-status">
                 <span role="status" data-stats-message></span>
@@ -142,12 +109,34 @@ final class HMDIA_Registration_Analytics {
 
     private static function date_range() {
         $today  = current_datetime()->setTime( 0, 0 );
-        $period = HMDIA_Registration_Security::post_scalar( 'period', 8 );
-        if ( ! isset( self::periods()[ $period ] ) ) {
+        $period = HMDIA_Registration_Security::post_scalar( 'period', 16 );
+        if ( '1' === $period ) {
+            $period = 'today';
+        }
+        if ( ! isset( HMDIA_Registration_Date_Range::periods()[ $period ] ) ) {
             return false;
         }
+        if ( 'all' === $period ) {
+            // Use the same site membership and UTC registration timestamps as the report.
+            $earliest = get_users( array(
+                'blog_id'     => get_current_blog_id(),
+                'fields'      => array( 'ID', 'user_registered' ),
+                'orderby'     => 'registered',
+                'order'       => 'ASC',
+                'number'      => 1,
+                'count_total' => false,
+                'date_query'  => array( array(
+                    'column'    => 'user_registered',
+                    'after'     => self::utc_parts( $today->setDate( 1900, 1, 1 )->getTimestamp() ),
+                    'before'    => self::utc_parts( $today->modify( '+1 day' )->getTimestamp() - 1 ),
+                    'inclusive' => true,
+                ) ),
+            ) );
+            $first = $earliest ? DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', $earliest[0]->user_registered, new DateTimeZone( 'UTC' ) ) : false;
+            return array( $first ? $first->setTimezone( $today->getTimezone() )->setTime( 0, 0 ) : $today, $today );
+        }
         if ( 'custom' !== $period ) {
-            return array( $today->modify( '-' . ( (int) $period - 1 ) . ' days' ), $today );
+            return HMDIA_Registration_Date_Range::preset( $period, $today );
         }
 
         $range = array();
@@ -336,6 +325,8 @@ final class HMDIA_Registration_Analytics {
 
         return array(
             'range'  => $range,
+            'start'  => $start->format( 'Y-m-d' ),
+            'end'    => $end->format( 'Y-m-d' ),
             'status' => sprintf(
                 /* translators: 1: Localized account count, 2: Date range. */
                 _n( '%1$s registration · %2$s', '%1$s registrations · %2$s', $total, 'hmdia-login-registration' ),
