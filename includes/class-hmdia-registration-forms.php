@@ -373,13 +373,16 @@ final class HMDIA_Registration_Forms {
             esc_html__( 'WordPress settings', 'hmdia-login-registration' )
         );
         ?>
-        <span class="sav-role-mismatch" data-sav-role-mismatch role="status" hidden><?php
-            printf(
-                /* translators: %s: Link to the WordPress general settings screen. */
-                esc_html__( 'Some security plugins or firewalls may block registration if the selected role differs from the WordPress default. To help prevent this, consider matching both roles in %s.', 'hmdia-login-registration' ),
-                wp_kses( $link, array( 'a' => array( 'href' => true, 'target' => true, 'rel' => true ), 'span' => array( 'aria-hidden' => true ) ) )
-            );
-        ?></span>
+        <div class="sav-role-mismatch" data-sav-role-mismatch role="status" hidden>
+            <p><?php
+                printf(
+                    /* translators: %s: Link to the WordPress general settings screen. */
+                    esc_html__( 'Some security plugins may block registration with this role. If new users can’t register, choose the same role in %s.', 'hmdia-login-registration' ),
+                    wp_kses( $link, array( 'a' => array( 'href' => true, 'target' => true, 'rel' => true ), 'span' => array( 'aria-hidden' => true ) ) )
+                );
+            ?></p>
+            <button type="button" data-sav-role-mismatch-close aria-label="<?php esc_attr_e( 'Close', 'hmdia-login-registration' ); ?>"><span aria-hidden="true">&times;</span></button>
+        </div>
         <?php
     }
 

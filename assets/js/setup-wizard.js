@@ -208,13 +208,25 @@
       var itemStep = parseInt(item.getAttribute('data-wizard-progress'), 10);
       item.classList.toggle('is-active', itemStep === current);
       item.classList.toggle('is-complete', itemStep < current);
+      if (itemStep === current) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
     });
     if (back) back.hidden = current === 1;
     if (next) next.hidden = current === maxStep;
     if (finish) finish.hidden = current !== maxStep;
     if (currentStepInput) currentStepInput.value = String(current);
     if (current === maxStep) updateSummary();
-    if (!firstRender) setMessage('', '');
+    if (!firstRender) {
+      setMessage('', '');
+      var panel = panels[current - 1];
+      var heading = panel.querySelector('h1');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      var bounds = heading.getBoundingClientRect();
+      if (bounds.top < 60 || bounds.bottom > window.innerHeight) {
+        panel.scrollIntoView({ block: 'start' });
+      }
+    }
     firstRender = false;
   }
 
@@ -248,7 +260,14 @@
     root.querySelector('[data-wizard-skipped]').hidden = !list.querySelector('[data-wizard-page-row].is-optional');
     root.querySelector('[data-wizard-review-redirect]').hidden = !redirectCard || redirectCard.hidden;
     setSummaryValue(pages, attention ? wizardSelectText.needsAttention : (count ? count + ' / ' + total : wizardSelectText.notConfigured), attention);
+    pages.classList.toggle('is-attention', attention);
     pages.classList.toggle('is-optional', !attention && count < total);
+    var dashboard = root.querySelector('[data-wizard-summary-dashboard]');
+    var allowedRoles = Array.prototype.map.call(root.querySelectorAll('[data-wizard-dashboard-role]:checked'), function (input) { return input.getAttribute('data-label'); });
+    if (dashboard) dashboard.textContent = allowedRoles.length ? allowedRoles.join(', ') : wizardSelectText.adminsOnly;
+    var destination = root.querySelector('[data-wizard-after-login]:checked');
+    var destinationSummary = root.querySelector('[data-wizard-summary-after-login]');
+    if (destination && destinationSummary) destinationSummary.textContent = destination.getAttribute('data-label');
     var redirectOn = !!(redirectToggle && redirectToggle.checked);
     setSummaryValue(redirect, redirectOn ? 'On' : 'Off', !redirectOn);
     setSummaryValue(role, selectedText('wizard[registration_role]', wizardSelectText.choose || ''), false);
@@ -360,8 +379,11 @@
     }
     if (createPages) createPages.hidden = pagesReady;
     if (redirectCard) {
-      redirectCard.hidden = !redirectReady;
-      redirectCard.disabled = !redirectReady;
+      var showRedirect = redirectReady || redirectCard.hasAttribute('data-redirect-saved');
+      var loginMissing = redirectCard.querySelector('[data-wizard-login-missing]');
+      redirectCard.hidden = !showRedirect;
+      redirectCard.disabled = !showRedirect;
+      if (loginMissing) loginMissing.hidden = redirectReady || !!(loginDestination && loginDestination.ready);
     }
     if (loginDestinationWarning) {
       loginDestinationWarning.hidden = !loginDestination || !loginDestination.ready || !!loginDestination.has_login_shortcode;
@@ -575,9 +597,6 @@
   root.querySelectorAll('[data-wizard-edit]').forEach(function (button) {
     button.addEventListener('click', function () {
       showStep(button.dataset.wizardEdit);
-      var heading = panels[current - 1].querySelector('h1');
-      heading.tabIndex = -1;
-      heading.focus();
     });
   });
   if (next) {
@@ -617,16 +636,44 @@
 
   if (redirectToggle) redirectToggle.addEventListener('change', updateSummary);
 
+  var roles = root.querySelector('[data-wizard-roles]');
+  if (roles) {
+    var roleToggle = roles.querySelector('[data-wizard-role-toggle]');
+    var roleOptions = roles.querySelector('[data-wizard-role-options]');
+    var setRole = function (key, selected) {
+      var chip = roles.querySelector('[data-wizard-role="' + key + '"]');
+      chip.hidden = !selected;
+      chip.querySelector('input').checked = selected;
+      roleOptions.querySelector('[data-wizard-role-option="' + key + '"]').hidden = selected;
+      var left = roleOptions.querySelectorAll('button:not([hidden])').length;
+      roles.querySelector('[data-wizard-role-count]').textContent = '(' + left + ')';
+      roleToggle.hidden = !left;
+      if (!left) openRoles(false);
+      updateSummary();
+    };
+    var openRoles = function (open) {
+      roleOptions.hidden = !open;
+      roleToggle.setAttribute('aria-expanded', String(open));
+    };
+    roleToggle.addEventListener('click', function () { openRoles(roleOptions.hidden); });
+    roles.addEventListener('click', function (event) {
+      var remove = event.target.closest('[data-wizard-role-remove]');
+      var option = event.target.closest('[data-wizard-role-option]');
+      if (remove) {
+        setRole(remove.closest('[data-wizard-role]').getAttribute('data-wizard-role'), false);
+        roleToggle.focus();
+      } else if (option) {
+        var key = option.getAttribute('data-wizard-role-option');
+        setRole(key, true);
+        roles.querySelector('[data-wizard-role="' + key + '"] button').focus();
+      }
+    });
+  }
+
   root.querySelectorAll('[data-wizard-choose]').forEach(function (button) {
     var row = button.closest('[data-wizard-page-row]');
     var picker = row.querySelector('[data-wizard-picker]');
     var select = picker.querySelector('select');
-    var source = document.querySelector('[data-sav-auth-page-select="' + row.dataset.wizardPageRow + '"]');
-    if (source) {
-      source.querySelectorAll('option[data-sav-page-ready="1"]').forEach(function (option) {
-        select.add(new Option(option.textContent, option.value));
-      });
-    }
     picker.querySelector('[data-wizard-empty]').hidden = !!select.length;
     picker.querySelector('[data-wizard-assign]').hidden = !select.length;
     select.hidden = !select.length;
@@ -666,7 +713,7 @@
         }
         updatePageRows(result.data.pages);
         setPagesReady(result.data.pagesReady, result.data.redirectReady, result.data.loginDestination);
-        setMessage(result.data.message, result.data.failed ? 'error' : 'success');
+        if (result.data.failed) setMessage(result.data.message, 'error');
         if (keyboardActivation && row && row.classList.contains('is-ready')) row.querySelector('[data-sav-page-view]').focus();
       }).catch(function (error) {
         setMessage(error.message || wizardSelectText.pageFailed, 'error');

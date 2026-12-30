@@ -1741,6 +1741,9 @@ class HMDIA_Registration_Frontend {
                                 continue;
                             }
                             $description = (string) HMDIA_Registration_Settings::get( 'reg_description_' . $field_token );
+                            if ( 'password' === $field_token && '' === trim( $description ) ) {
+                                $description = HMDIA_Registration_Password_Policy::hint();
+                            }
                             ?>
                             <?php if ( 'username' === $field_token && $show_username ) : ?>
                                 <?php $this->input( 'username', __( 'Username', 'hmdia-login-registration' ), 'text', 'username', $show_labels, 0, true, true, $show_placeholders ? HMDIA_Registration_Settings::display_text( 'reg_placeholder_username' ) : '', '', $description ); ?>
@@ -1864,6 +1867,9 @@ class HMDIA_Registration_Frontend {
                 <div class="ui-view <?php echo ( $has_reset_link || $has_2fa_flow ) ? '' : 'active'; ?>" data-view="login">
                     <?php if ( HMDIA_Registration_Security::get_flag_alias( array( 'hmdia_registration_approval_pending', 'sav_approval_pending' ) ) ) : ?>
                         <div class="ui-notice ui-notice-info"><?php esc_html_e( 'Your registration is verified and waiting for administrator approval. We will email you when you can sign in.', 'hmdia-login-registration' ); ?></div>
+                    <?php endif; ?>
+                    <?php if ( ! $popup && HMDIA_Registration_Security::get_flag( 'hmdia_registration_signed_out' ) ) : ?>
+                        <div class="ui-notice ui-notice-success hmdia-closable" role="status"><span><?php esc_html_e( 'You are signed out.', 'hmdia-login-registration' ); ?></span><button type="button" class="hmdia-close-message" data-hmdia-close-message aria-label="<?php esc_attr_e( 'Close', 'hmdia-login-registration' ); ?>"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.5 3.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
                     <?php endif; ?>
                     <?php if ( HMDIA_Registration_Security::get_flag_alias( array( 'hmdia_registration_native_auth_redirected', 'sav_native_auth_redirected' ) ) ) : ?>
                         <div class="ui-notice ui-notice-info"><?php esc_html_e( 'For your security, complete authentication on this secure sign-in page.', 'hmdia-login-registration' ); ?></div>
@@ -2272,7 +2278,7 @@ class HMDIA_Registration_Frontend {
         <div class="ui-view" data-view="verify-link">
             <div class="ui-head"><div class="ui-icon" aria-hidden="true">↗</div><h2 data-ui-link-title><?php esc_html_e( 'Check your email', 'hmdia-login-registration' ); ?></h2><p><span data-ui-link-prefix><?php esc_html_e( 'We sent a secure Magic Link to', 'hmdia-login-registration' ); ?></span> <strong data-ui-link-email></strong>. <span data-ui-link-copy><?php esc_html_e( 'Open that email and click the Magic Link to continue.', 'hmdia-login-registration' ); ?></span></p></div>
             <?php if ( $is_registration ) : ?>
-                <div class="ui-notice ui-notice-success ui-magic-link-waiting"><?php esc_html_e( 'Your registration is not complete yet. Use the Magic Link in your email to verify your address and finish creating your account.', 'hmdia-login-registration' ); ?></div>
+                <div class="ui-notice ui-notice-success ui-magic-link-waiting"><?php esc_html_e( 'Already verified your email in another tab or browser? Continue there. You can close this tab without requesting another link.', 'hmdia-login-registration' ); ?></div>
             <?php endif; ?>
             <div class="ui-center" data-ui-link-actions hidden>
                 <div class="ui-status" role="status" aria-live="polite"></div>
@@ -3457,7 +3463,7 @@ class HMDIA_Registration_Frontend {
             'message'           => __( 'If an account matches that information, a secure sign-in link will be sent.', 'hmdia-login-registration' ),
             'link_title'        => __( 'Check your email', 'hmdia-login-registration' ),
             'link_prefix'       => __( 'If the account exists, we sent a secure sign-in link.', 'hmdia-login-registration' ),
-            'link_copy'         => __( 'Open the message and use the link to finish signing in.', 'hmdia-login-registration' ),
+            'link_copy'         => __( 'Open the link in your email. If it opens in another tab or browser, finish signing in there.', 'hmdia-login-registration' ),
         ) );
     }
 
@@ -3616,11 +3622,7 @@ class HMDIA_Registration_Frontend {
         }
         $purpose = is_array( $flow ) && isset( $flow['purpose'] ) ? sanitize_key( $flow['purpose'] ) : '';
         if ( ! is_array( $flow ) || ! in_array( $purpose, $purposes, true ) ) {
-            wp_die(
-                esc_html__( 'This Magic Link is invalid or has expired. Please return to the registration page and request a new Magic Link.', 'hmdia-login-registration' ),
-                esc_html__( 'Magic Link expired', 'hmdia-login-registration' ),
-                array( 'response' => 403 )
-            );
+            $this->show_registration_link_unavailable();
         }
 
         HMDIA_Registration_Verification_Links::finish( $flow );
@@ -3704,11 +3706,28 @@ class HMDIA_Registration_Frontend {
         $this->finish_login_verification_link( $flow );
     }
 
+    /** Use the same text for every visitor, so the page never confirms that an account exists. */
+    private function show_registration_link_unavailable() {
+        $login_url = $this->local_auth_url( HMDIA_Registration_Settings::auth_page_url( 'login' ) ) ?: wp_login_url();
+        $register_url = $this->local_auth_url( $this->registration_magic_landing_url() ) ?: home_url( '/' );
+        $this->show_link_unavailable(
+            __( 'This link no longer works', 'hmdia-login-registration' ),
+            '<p>' . esc_html__( 'It has expired or was already used. If you confirmed before, you can sign in.', 'hmdia-login-registration' ) . '</p>'
+                . '<p><a class="button" href="' . esc_url( $login_url ) . '">' . esc_html__( 'Sign in', 'hmdia-login-registration' ) . '</a></p>'
+                . '<p><a href="' . esc_url( $register_url ) . '">' . esc_html__( 'Register again', 'hmdia-login-registration' ) . '</a></p>'
+        );
+    }
+
     private function show_login_link_unavailable() {
         $login_url = $this->local_auth_url( HMDIA_Registration_Settings::auth_page_url( 'login' ) ) ?: wp_login_url();
-        $message = '<p>' . esc_html__( 'This sign-in link has expired, was already used, or is unavailable.', 'hmdia-login-registration' ) . '</p>'
-            . '<p><a class="button" href="' . esc_url( $login_url ) . '">' . esc_html__( 'Request a new sign-in link', 'hmdia-login-registration' ) . '</a></p>';
-        $heading = __( 'Sign-in link unavailable', 'hmdia-login-registration' );
+        $this->show_link_unavailable(
+            __( 'Sign-in link unavailable', 'hmdia-login-registration' ),
+            '<p>' . esc_html__( 'This sign-in link has expired, was already used, or is unavailable.', 'hmdia-login-registration' ) . '</p>'
+                . '<p><a class="button" href="' . esc_url( $login_url ) . '">' . esc_html__( 'Request a new sign-in link', 'hmdia-login-registration' ) . '</a></p>'
+        );
+    }
+
+    private function show_link_unavailable( $heading, $message ) {
         wp_die(
             wp_kses( $this->login_link_notice_stylesheet(), self::LOGIN_LINK_STYLESHEET_HTML )
             . '<main class="hmdia-magic-link-notice"><h1>' . esc_html( $heading ) . '</h1>'
@@ -4200,6 +4219,7 @@ class HMDIA_Registration_Frontend {
         if ( is_wp_error( $auth_result ) ) {
             return $auth_result;
         }
+        set_transient( HMDIA_Registration_Account::WELCOME . $user->ID, 1, 10 * MINUTE_IN_SECONDS );
         do_action( 'hmdia_registration_completed', $user );
         return true;
     }

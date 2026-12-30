@@ -202,14 +202,12 @@ class HMDIA_Registration_Mailer {
     private static function translate_login_link_body( $text, $default ) {
         $original = HMDIA_Registration_Settings::LOGIN_LINK_BODY;
         if ( $original === $text || $default === $text || wp_kses_post( $default ) === $text ) {
-            // Preserve the gettext ID for the stock body used before the hint became editable.
             $translation = HMDIA_Registration_Multilingual::stock_text( $original );
             if ( $original !== $translation && self::preserves_template_variables( $original, $translation ) ) {
                 $text = str_replace( $original, $translation, $text );
             }
         }
-        $tip = __( 'For one-click sign-in, open this link in the same browser you used to request it.', 'hmdia-login-registration' );
-        return str_replace( '>' . HMDIA_Registration_Settings::LOGIN_LINK_BROWSER_HINT . '<', '>' . esc_html( $tip ) . '<', $text );
+        return $text;
     }
 
     /** Keep verification codes and links available even if a translation is incomplete. */

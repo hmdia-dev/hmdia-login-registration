@@ -2,7 +2,7 @@
 /**
  * Plugin Name: HMDIA Login & Registration
  * Description: Custom login, registration and account pages with email OTP and Magic Link sign-in and registration verification, spam protection, redirects and email customization. Extend with HMDIA Pro for advanced authentication and security.
- * Version: 2.4.1
+ * Version: 2.4.2
  * Author: HMDIA
  * Text Domain: hmdia-login-registration
  * Domain Path: /languages
@@ -48,7 +48,29 @@ if ( defined( 'HMDIA_REGISTRATION_FILE' ) || defined( 'SAV_FILE' ) ) {
     }
 }
 
-define( 'HMDIA_REGISTRATION_VERSION', '2.4.1' );
+// A new installation waits while the site has too little memory to load it.
+$hmdia_login_memory = wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) );
+if ( $hmdia_login_memory > 0 && $hmdia_login_memory < 48 * MB_IN_BYTES && ! filter_var( ini_get( 'opcache.enable' ), FILTER_VALIDATE_BOOLEAN ) && get_option( 'hmdia_registration_memory_guard' ) ) {
+    add_action( 'admin_notices', static function () use ( $hmdia_login_memory ) {
+        if ( current_user_can( 'activate_plugins' ) ) {
+            /* translators: %s: PHP memory limit, for example 40 MB. */
+            $message = sprintf( __( 'HMDIA Login & Registration is waiting because this site has only %s of PHP memory. Ask your host to raise the limit to at least 64 MB. The plugin then starts by itself.', 'hmdia-login-registration' ), size_format( $hmdia_login_memory ) );
+            echo '<div class="notice notice-error"><p>' . esc_html( $message ) . '</p></div>';
+        }
+    } );
+    // The setup and settings screens are not registered yet. Show the notice instead.
+    add_action( 'admin_menu', static function () {
+        $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if ( 0 === strpos( $page, 'hmdia-registration' ) && ! wp_doing_ajax() ) {
+            wp_safe_redirect( admin_url( 'plugins.php' ) );
+            exit;
+        }
+    } );
+    return;
+}
+unset( $hmdia_login_memory );
+
+define( 'HMDIA_REGISTRATION_VERSION', '2.4.2' );
 define( 'HMDIA_REGISTRATION_WOO_ACCOUNT_NAV_API_VERSION', 1 );
 define( 'HMDIA_REGISTRATION_FILE', __FILE__ );
 define( 'HMDIA_REGISTRATION_DIR', plugin_dir_path( __FILE__ ) );
@@ -60,11 +82,6 @@ HMDIA_Registration_Compatibility::bootstrap();
 
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-admin-routes.php';
 HMDIA_Registration_Admin_Routes::bootstrap();
-
-require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-deactivation-feedback.php';
-HMDIA_Registration_Deactivation_Feedback::bootstrap();
-require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-general-feedback.php';
-HMDIA_Registration_General_Feedback::bootstrap();
 
 /**
  * Register the shared responsive Turnstile script and enqueue its layout stylesheet.
@@ -96,8 +113,12 @@ function hmdia_registration_turnstile_layout_handle( $in_footer = true ) {
 function hmdia_registration_enqueue_browser_compat() {
     $notice_version = HMDIA_REGISTRATION_VERSION . '.' . substr( (string) md5_file( HMDIA_REGISTRATION_DIR . 'assets/js/form-notice.js' ), 0, 12 );
     wp_enqueue_script( 'hmdia-registration-form-notice', HMDIA_REGISTRATION_URL . 'assets/js/form-notice.js', array(), $notice_version, true );
+    if ( wp_script_is( 'hmdia-registration-browser-compat', 'enqueued' ) ) {
+        return;
+    }
     $version = HMDIA_REGISTRATION_VERSION . '.' . substr( (string) md5_file( HMDIA_REGISTRATION_DIR . 'assets/js/compat.js' ), 0, 12 );
     wp_enqueue_script( 'hmdia-registration-browser-compat', HMDIA_REGISTRATION_URL . 'assets/js/compat.js', array( 'wp-polyfill' ), $version, true );
+    wp_localize_script( 'hmdia-registration-browser-compat', 'HMDIA_Registration_Compat', array( 'offline' => __( 'No connection. Check your internet and try again.', 'hmdia-login-registration' ) ) );
 }
 
 /** Share password feedback between the frontend authentication and Account forms. */
@@ -181,6 +202,35 @@ function hmdia_registration_emergency_recovery_mode() {
     return defined( 'HMDIA_LOGIN_RECOVERY_MODE' ) && true === HMDIA_LOGIN_RECOVERY_MODE;
 }
 
+// Load dashboard helpers on demand, including direct calls from extensions and cron.
+spl_autoload_register( static function ( $class ) {
+    static $helpers = array(
+        'hmdia_registration_addons_admin'       => 'class-sav-addons-admin.php',
+        'hmdia_registration_analytics'          => 'class-hmdia-registration-analytics.php',
+        'hmdia_registration_cache_guidance'     => 'class-hmdia-registration-cache-guidance.php',
+        'hmdia_registration_connection_status'  => 'class-hmdia-registration-connection-status.php',
+        'hmdia_registration_date_range'         => 'class-hmdia-registration-date-range.php',
+        'hmdia_registration_deactivation_feedback' => 'class-hmdia-deactivation-feedback.php',
+        'hmdia_registration_form_builder_admin' => 'class-hmdia-registration-form-builder-admin.php',
+        'hmdia_registration_form_submissions'   => 'class-sav-form-submissions.php',
+        'hmdia_registration_general_feedback'   => 'class-hmdia-general-feedback.php',
+        'hmdia_registration_user_actions'       => 'class-hmdia-user-actions.php',
+    );
+    $key = strtolower( $class );
+    if ( isset( $helpers[ $key ] ) ) {
+        require_once HMDIA_REGISTRATION_DIR . 'includes/' . $helpers[ $key ];
+    }
+} );
+
+if ( is_admin() ) {
+    HMDIA_Registration_Deactivation_Feedback::bootstrap();
+    HMDIA_Registration_General_Feedback::bootstrap();
+    if ( ! wp_doing_ajax() ) {
+        require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-memory-notice.php';
+        HMDIA_Registration_Memory_Notice::bootstrap();
+    }
+}
+
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-features.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-extension-api.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-secrets.php';
@@ -199,24 +249,17 @@ require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-private-files.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-contact-uploads.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-form-design-templates.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-contact-form.php';
-require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-date-range.php';
-require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-form-submissions.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-account-icons.php';
-require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-addons-admin.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-auth-pages.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-cache-compatibility.php';
-require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-cache-guidance.php';
-require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-connection-status.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/trait-sav-settings-migrations.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/trait-sav-settings-pages.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/trait-sav-settings-wizard.php';
-require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-form-builder-admin.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-restrictions.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-forms.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-form-emails.php';
-require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-analytics.php';
-require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-user-actions.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-settings.php';
+require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-dashboard-roles.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-role-redirects.php';
 require_once HMDIA_REGISTRATION_DIR . 'includes/class-sav-multilingual.php';
 HMDIA_Registration_Multilingual::bootstrap();
@@ -294,6 +337,7 @@ function hmdia_login_registration_activate( $network_wide = false ) {
         HMDIA_Registration_Form_Design_Templates::install_defaults();
     }
     if ( $fresh_install ) {
+        update_option( 'hmdia_registration_memory_guard', '1' );
         HMDIA_Registration_Settings::prepare_setup_wizard_activation_redirect( $network_wide );
     }
 }

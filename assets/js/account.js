@@ -337,7 +337,7 @@
             if (extra) Object.keys(extra).forEach(function (key) {
                 if (extra[key] !== undefined && extra[key] !== null) body.append(key, String(extra[key]));
             });
-            return fetch(HMDIA_Login_Account.ajaxUrl, {
+            return HMDIA_Registration_Compat.request(HMDIA_Login_Account.ajaxUrl, {
                 method: 'POST', credentials: 'same-origin', headers: {
                     'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
                 }, body: body.toString()
@@ -457,8 +457,8 @@
                                 return;
                             }
                             fail(res && res.data && res.data.message ? res.data.message: HMDIA_Login_Account.strings.generic);
-                        }).catch (function () {
-                            fail(HMDIA_Login_Account.strings.generic);
+                        }).catch(function (error) {
+                            fail(HMDIA_Registration_Compat.failureText(error, HMDIA_Login_Account.strings.generic));
                         });
                     });
                     window.setTimeout(function () {
@@ -692,7 +692,7 @@
                     var timer = controller ? window.setTimeout(function () { controller.abort(); }, 30000): null;
                     var options = { method: 'POST', credentials: 'same-origin', body: body };
                     if (controller) options.signal = controller.signal;
-                    fetch(HMDIA_Login_Account.ajaxUrl, options).then(function (response) { return response.json(); }).then(function (res) {
+                    HMDIA_Registration_Compat.request(HMDIA_Login_Account.ajaxUrl, options).then(function (response) { return response.json(); }).then(function (res) {
                         if (res && res.success && res.data) {
                             savedUrl = safeImageUrl(res.data.avatar_url);
                             revokePreview();
@@ -702,8 +702,8 @@
                             removeButton.hidden = !res.data.has_custom_avatar;
                         }
                         showImageMessage(res && res.data && res.data.message ? res.data.message: (res && res.success ? (remove ? HMDIA_Login_Account.strings.imageRemoved: HMDIA_Login_Account.strings.imageSaved): HMDIA_Login_Account.strings.generic), !!(res && res.success));
-                    }).catch(function () {
-                        showImageMessage(HMDIA_Login_Account.strings.generic, false);
+                    }).catch(function (error) {
+                        showImageMessage(HMDIA_Registration_Compat.failureText(error, HMDIA_Login_Account.strings.generic), false);
                     }).finally(function () {
                         if (timer !== null) window.clearTimeout(timer);
                         busy = false;
@@ -821,8 +821,8 @@
                             hidePasswordFields(profileForm);
                         }
                         message(msg, res && res.data && res.data.message ? res.data.message:(res.success ? HMDIA_Login_Account.strings.saved: HMDIA_Login_Account.strings.generic), !!res.success);
-                    }).catch (function () {
-                        message(msg, HMDIA_Login_Account.strings.generic, false);
+                    }).catch(function (error) {
+                        message(msg, HMDIA_Registration_Compat.failureText(error, HMDIA_Login_Account.strings.generic), false);
                     }).finally(function () {
                         btn.disabled = false;
                         btn.textContent = old;
@@ -870,8 +870,8 @@
                                 window.location.reload();
                             }
                         }
-                    }).catch (function () {
-                        message(msg, HMDIA_Login_Account.strings.generic, false);
+                    }).catch(function (error) {
+                        message(msg, HMDIA_Registration_Compat.failureText(error, HMDIA_Login_Account.strings.generic), false);
                     }).finally(function () {
                         btn.disabled = false;
                         btn.textContent = old;
@@ -892,8 +892,8 @@
                         if (res.success) window.setTimeout(function () {
                             window.location.reload();
                         }, 650);
-                    }).catch (function () {
-                        message(msg, HMDIA_Login_Account.strings.generic, false);
+                    }).catch(function (error) {
+                        message(msg, HMDIA_Registration_Compat.failureText(error, HMDIA_Login_Account.strings.generic), false);
                     }).finally(function () {
                         logoutOthers.disabled = false;
                         logoutOthers.textContent = old;

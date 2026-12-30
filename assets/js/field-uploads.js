@@ -188,7 +188,7 @@
                 finish();
                 resolve({ text: function () { return Promise.resolve(xhr.responseText); } });
             };
-            xhr.onerror = xhr.onabort = xhr.ontimeout = function () { finish(); reject(new Error('Upload failed')); };
+            xhr.onerror = xhr.onabort = xhr.ontimeout = function () { finish(); reject(new Error((window.HMDIA_Registration_Compat || {}).offline || 'Upload failed')); };
             try { xhr.send(body); } catch (error) { finish(); reject(error); }
         });
     }

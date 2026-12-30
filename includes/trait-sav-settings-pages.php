@@ -17,6 +17,7 @@ trait HMDIA_Registration_Settings_Pages {
             HMDIA_Registration_Security::reject_input();
         }
         $result = array( 'created' => 0, 'existing' => 0, 'failed' => 0, 'selected' => 0 );
+        $forms_were_ready = self::auth_forms_ready();
         $lock = 'hmdia_registration_page_creation_lock';
         $started = (int) get_option( $lock, 0 );
         if ( $started && $started < time() - 300 ) {
@@ -45,6 +46,9 @@ trait HMDIA_Registration_Settings_Pages {
                     $result['failed'] = 1;
                 } else {
                     $result['existing'] = 1;
+                    if ( ! $forms_were_ready ) {
+                        $this->enable_created_auth_page_prompts();
+                    }
                 }
                 $result['selected'] = 1;
                 return $result;
@@ -61,7 +65,8 @@ trait HMDIA_Registration_Settings_Pages {
                 $result = $this->create_default_auth_pages( $missing, 'publish' );
             }
             $result['selected'] = count( $missing );
-            if ( 'all' === $requested ) {
+            // Leave links alone when an administrator turned them off for a finished pair.
+            if ( 'all' === $requested || ! $forms_were_ready ) {
                 $this->enable_created_auth_page_prompts();
             }
             return $result;
@@ -384,7 +389,32 @@ trait HMDIA_Registration_Settings_Pages {
         return $status;
     }
 
-    /** Enable form navigation only after a bulk page action has valid destinations. */
+    private static function auth_forms_ready( $settings = null ) {
+        $pages = self::admin_auth_page_status( $settings ?? wp_parse_args( (array) get_option( 'hmdia_registration_settings', array() ), self::defaults() ) );
+        return ! empty( $pages['login']['ready'] ) && ! empty( $pages['registration']['ready'] );
+    }
+
+    public function link_auth_forms() {
+        if ( ! current_user_can( 'manage_options' ) || ! wp_verify_nonce( HMDIA_Registration_Security::nonce_value(), 'hmdia_registration_link_forms' ) ) {
+            wp_die( esc_html__( 'Security verification expired. Refresh the page and try again.', 'hmdia-login-registration' ), '', array( 'response' => 403 ) );
+        }
+        $this->enable_created_auth_page_prompts();
+        wp_safe_redirect( admin_url( 'admin.php?page=hmdia-registration-settings&updated=1&general_section=setup#general' ) );
+        exit;
+    }
+
+    /** Point out a missing link between two finished forms. The administrator may have turned it off. */
+    private function render_auth_forms_link_hint( $pages ) {
+        $login_links = (bool) self::get( 'login_show_register_prompt' );
+        if ( empty( $pages['login']['ready'] ) || empty( $pages['registration']['ready'] ) || ( $login_links && self::get( 'reg_show_login_prompt' ) ) ) {
+            return;
+        }
+        ?>
+        <p class="hmdia-link-forms-hint" data-hmdia-link-forms><?php echo $login_links ? esc_html__( 'Your registration page has no link to Login.', 'hmdia-login-registration' ) : esc_html__( 'Your login page has no link to Register.', 'hmdia-login-registration' ); ?> <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=hmdia_registration_link_forms' ), 'hmdia_registration_link_forms' ) ); ?>"><?php esc_html_e( 'Turn it on', 'hmdia-login-registration' ); ?></a></p>
+        <?php
+    }
+
+    /** Link the two forms once both pages have valid destinations. */
     private function enable_created_auth_page_prompts() {
         $settings = get_option( 'hmdia_registration_settings', array() );
         $settings = is_array( $settings ) ? $settings : array();

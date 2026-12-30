@@ -61,6 +61,12 @@ final class HMDIA_Registration_Plugin {
             unset( $settings['email_from_email'] );
         }
         update_option( 'hmdia_registration_settings', $settings );
+        if ( $fresh_install ) {
+            HMDIA_Registration_Dashboard_Roles::remember_roles( true );
+        } else {
+            // Copies saved while the plugin was off show the shortcodes as text.
+            HMDIA_Registration_Cache_Compatibility::pages_changed( array(), $settings );
+        }
 
         if ( $seed_sender ) {
             add_option( 'hmdia_registration_email_sender_suggestion', '1', '', false );
@@ -103,9 +109,12 @@ final class HMDIA_Registration_Plugin {
             add_action( 'wp_ajax_hmdia_registration_manage_form', array( 'HMDIA_Registration_Forms', 'manage' ) );
             HMDIA_Registration_User_Actions::init();
             HMDIA_Registration_Analytics::init();
+            HMDIA_Registration_Dashboard_Roles::bootstrap();
         }
         new HMDIA_Registration_Settings();
-        new HMDIA_Registration_Form_Submissions();
+        if ( is_admin() ) {
+            new HMDIA_Registration_Form_Submissions();
+        }
         new HMDIA_Registration_Registration_Access();
         new HMDIA_Registration_Password_Policy();
         new HMDIA_Registration_Diagnostics();
@@ -157,7 +166,7 @@ final class HMDIA_Registration_Plugin {
             return $show;
         }
 
-        return $this->user_matches_restricted_admin_role( $user ) ? false : $show;
+        return HMDIA_Registration_Dashboard_Roles::user_is_restricted( $user ) ? false : $show;
     }
 
 
@@ -172,17 +181,6 @@ final class HMDIA_Registration_Plugin {
             || ( function_exists( 'is_super_admin' ) && is_super_admin( $user->ID ) );
     }
 
-
-    private function user_matches_restricted_admin_role( WP_User $user ) {
-        $hidden_roles = HMDIA_Registration_Settings::get( 'hide_admin_bar_roles' );
-        if ( ! is_array( $hidden_roles ) || empty( $hidden_roles ) ) {
-            return false;
-        }
-
-        $user_roles   = array_map( 'sanitize_key', (array) $user->roles );
-        $hidden_roles = array_map( 'sanitize_key', $hidden_roles );
-        return ! empty( array_intersect( $user_roles, $hidden_roles ) );
-    }
 
 
     /**
@@ -245,8 +243,8 @@ final class HMDIA_Registration_Plugin {
 
 
     /**
-     * Block normal wp-admin screens for every selected role. This is an access
-     * routing guard, not a replacement for WordPress capability/nonces.
+     * Block normal wp-admin screens for every role that is not selected. This is
+     * an access routing guard, not a replacement for WordPress capability/nonces.
      */
     public function restrict_admin_access_by_role() {
         if ( ! is_admin() || ! is_user_logged_in()
@@ -258,7 +256,7 @@ final class HMDIA_Registration_Plugin {
         $user = wp_get_current_user();
         if ( ! ( $user instanceof WP_User ) || ! $user->exists()
             || $this->protected_administrator( $user )
-            || ! $this->user_matches_restricted_admin_role( $user )
+            || ! HMDIA_Registration_Dashboard_Roles::user_is_restricted( $user )
             || $this->is_required_enrollment_profile( $user ) ) {
             return;
         }
@@ -395,6 +393,9 @@ final class HMDIA_Registration_Plugin {
         if ( '' === $target ) {
             return;
         }
+        if ( 'login' === $action && isset( $_GET['loggedout'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            $target = self::signed_out_url( $target );
+        }
         $redirect_to = $this->safe_requested_redirect();
         if ( $redirect_to ) {
             $target = add_query_arg( 'redirect_to', $redirect_to, $target );
@@ -426,7 +427,13 @@ final class HMDIA_Registration_Plugin {
         if ( ! $configured ) {
             return $redirect_to;
         }
-        return $configured;
+        return self::signed_out_url( $configured );
+    }
+
+    /** Let the login page confirm that signing out worked. */
+    private static function signed_out_url( $url ) {
+        $login = (string) HMDIA_Registration_Settings::auth_page_url( 'login' );
+        return $login && untrailingslashit( $login ) === untrailingslashit( $url ) ? add_query_arg( 'hmdia_registration_signed_out', '1', $url ) : $url;
     }
 
     public function login_redirect( $redirect_to, $requested_redirect_to, $user ) {

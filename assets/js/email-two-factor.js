@@ -8,7 +8,7 @@
     body.append('action', action);
     body.append('nonce', accountNonce || (profile ? config.profileNonce : config.nonce));
     Object.keys(values || {}).forEach(function (key) { body.append(key, values[key]); });
-    return fetch(config.ajaxUrl, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' }, body: body.toString() }).then(function (response) { return response.json(); });
+    return HMDIA_Registration_Compat.request(config.ajaxUrl, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' }, body: body.toString() }).then(function (response) { return response.json(); });
   }
   function message(element, value, error) {
     if (!element) return;

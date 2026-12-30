@@ -802,18 +802,44 @@ body.toplevel_page_hmdia-registration-settings #wpbody-content > :is(.notice, .u
     max-width: 100%;
     margin: 0;
 }
-.sav-role-mismatch[hidden] { display: none !important; }
-.sav-role-mismatch {
-    display: block;
+.sav-admin-wrap :is(.sav-role-mismatch,.hmdia-redirect-note)[hidden] { display: none !important; }
+.sav-admin-wrap :is(.sav-role-mismatch,.hmdia-redirect-note) {
     width: 100%;
     min-width: 0;
-    margin-top: 8px;
+    margin: 8px 0 0;
     color: #b64d00;
     font-size: 12px;
     font-weight: 400;
     line-height: 1.55;
     overflow-wrap: anywhere;
 }
+.sav-admin-wrap .sav-role-mismatch {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+.sav-role-mismatch p {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    font: inherit;
+}
+.sav-role-mismatch button {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    margin: -3px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+.sav-role-mismatch button:hover { background: rgba(182, 77, 0, .1); }
+.sav-role-mismatch button:focus-visible { outline: 2px solid #b64d00; outline-offset: 1px; }
 .sav-role-mismatch a {
     color: #4f46e5;
     font: inherit;
@@ -948,7 +974,7 @@ body.toplevel_page_hmdia-registration-settings #wpbody-content > :is(.notice, .u
 .sav-admin-wrap .sav-page-setup-row.is-optional .sav-page-setup-selected { display: none; }
 .sav-admin-wrap .sav-page-setup-row.is-optional .sav-page-setup-assignment { justify-content: flex-end; }
 .sav-admin-wrap .sav-auth-redirect-message.is-optional { background: #f8fafc; color: #475569; border-color: #e2e8f0; }
-.sav-admin-wrap :is(.sav-page-setup-row [hidden],[data-hmdia-redirect-recovery][hidden]) { display: none !important; }
+.sav-admin-wrap .sav-page-setup-row [hidden] { display: none !important; }
 @media (max-width: 1100px) {
     .sav-admin-wrap .sav-page-setup-row { grid-template-columns: minmax(0,1fr) auto; }
     .sav-admin-wrap .sav-page-setup-assignment { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; }

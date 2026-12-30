@@ -48,6 +48,26 @@ final class HMDIA_Registration_Password_Policy {
         return $rules;
     }
 
+    /** Describe the current rules in one sentence. */
+    public static function hint() {
+        $rules = self::rules();
+        $needs = array_values( array_intersect_key(
+            array(
+                'uppercase' => __( 'an uppercase letter', 'hmdia-login-registration' ),
+                'lowercase' => __( 'a lowercase letter', 'hmdia-login-registration' ),
+                'number'    => __( 'a number', 'hmdia-login-registration' ),
+                'special'   => __( 'a special character', 'hmdia-login-registration' ),
+            ),
+            array_filter( $rules )
+        ) );
+        if ( ! $needs ) {
+            /* translators: %d: minimum password length. */
+            return sprintf( __( 'At least %d characters', 'hmdia-login-registration' ), $rules['min_length'] );
+        }
+        /* translators: 1: minimum password length, 2: list of required character types. */
+        return sprintf( __( 'At least %1$d characters, with %2$s', 'hmdia-login-registration' ), $rules['min_length'], wp_sprintf( '%l', $needs ) );
+    }
+
     /**
      * Validate a password against the selected strength preset. Basic keeps
      * HMDIA's historical eight-character baseline.

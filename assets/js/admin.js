@@ -1482,6 +1482,7 @@
     }
 
     var authRedirectCard = document.querySelector('[data-sav-wordpress-auth-redirect]');
+    var authRedirectToggle = document.querySelector('[data-sav-auth-redirect-toggle]');
     var authRedirectMessage = document.querySelector('[data-sav-auth-redirect-message]');
     var authRedirectPrimaryAuthentication = document.querySelector('[data-sav-primary-authentication]');
     var authRedirectPasswordMethod = document.querySelector('[name="sav[signin_password_enabled]"]');
@@ -1556,16 +1557,20 @@
           : (hasMissingPages ? (pageText.pagesOptional || 'You can add more pages later.') : (pageText.pagesReady || 'All HMDIA pages are ready.'));
       }
       if (authRedirectCard) {
-        var showLoginSwitch = loginReady;
-        var recovery = document.querySelector('[data-hmdia-redirect-recovery]');
-        if (recovery) {
-          recovery.hidden = loginReady;
-          recovery.querySelector('input').disabled = loginReady;
-        }
+        // A saved redirect can always be turned off, even after its page was removed.
+        var showLoginSwitch = loginReady || authRedirectCard.hasAttribute('data-redirect-saved');
+        var redirectNote = authRedirectCard.querySelector('[data-hmdia-redirect-note]');
         authRedirectCard.hidden = !showLoginSwitch;
         authRedirectCard.querySelectorAll('input').forEach(function (input) {
           input.disabled = !showLoginSwitch;
         });
+        if (redirectNote) {
+          var loginSelect = document.querySelector('[data-sav-auth-page-select="login"]');
+          var loginOption = loginSelect && loginSelect.options[loginSelect.selectedIndex];
+          var loginStatus = loginOption && loginOption.value !== '0' ? loginOption.getAttribute('data-sav-page-status') : '';
+          redirectNote.textContent = redirectNote.getAttribute(loginStatus && loginStatus !== 'trash' ? 'data-not-ready' : 'data-missing');
+          redirectNote.hidden = loginReady || !authRedirectToggle.checked;
+        }
       }
       if (createMissingPagesButton) createMissingPagesButton.hidden = !hasMissingPages;
     }
@@ -1573,49 +1578,10 @@
     document.querySelectorAll('[data-sav-auth-page-select]').forEach(function (select) {
       select.addEventListener('change', refreshAuthPageStatus);
     });
+    if (authRedirectToggle) authRedirectToggle.addEventListener('change', refreshAuthPageStatus);
     if (authRedirectPrimaryAuthentication) authRedirectPrimaryAuthentication.addEventListener('change', refreshAuthPageStatus);
     if (authRedirectPasswordMethod) authRedirectPasswordMethod.addEventListener('change', refreshAuthPageStatus);
     refreshAuthPageStatus();
-
-    document.querySelectorAll('[data-hmdia-copy]').forEach(function (button) {
-      var timer;
-      var label = button.getAttribute('aria-label');
-      var icon = button.querySelector('.dashicons');
-      function copied() {
-        clearTimeout(timer);
-        button.classList.add('is-copied');
-        button.title = pageText.pageCopied || 'Copied';
-        button.setAttribute('aria-label', button.title);
-        icon.className = 'dashicons dashicons-yes-alt';
-        timer = setTimeout(function () {
-          button.classList.remove('is-copied');
-          button.title = label;
-          button.setAttribute('aria-label', label);
-          icon.className = 'dashicons dashicons-clipboard';
-        }, 2000);
-      }
-      button.addEventListener('click', function () {
-        var target = button.parentNode.querySelector(button.dataset.hmdiaCopy === 'url' ? '[data-sav-page-view-text]' : 'code');
-        if (!target || !target.textContent) return;
-        function selectText() {
-          var range = document.createRange();
-          range.selectNodeContents(target);
-          var selection = window.getSelection();
-          if (!selection) return;
-          selection.removeAllRanges();
-          selection.addRange(range);
-          try {
-            if (document.execCommand('copy')) {
-              copied();
-              selection.removeAllRanges();
-            }
-          } catch (error) { /* Leave the text selected for manual copying. */ }
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(target.textContent).then(copied, selectText);
-        } else selectText();
-      });
-    });
 
     function savBindCopyButton(btn) {
       btn.addEventListener('click', function () {
@@ -2736,13 +2702,28 @@
       }
     }
 
+    // Show only the placeholders used by the current sign-in fields.
+    function savSyncLoginPlaceholders(loginIdentity, phoneRegistration) {
+      var identity = phoneRegistration ? 'phone' : (loginIdentity ? loginIdentity.value : 'username_email');
+      var emailMethods = !!((signinEmailCodeEnabled && signinEmailCodeEnabled.checked) || (signinMagicLinkEnabled && signinMagicLinkEnabled.checked) || (signinPasskeyEnabled && signinPasskeyEnabled.checked));
+      var used = {
+        email: identity === 'email' || emailMethods,
+        username: identity === 'username',
+        username_email: identity === 'username_email',
+        phone: identity === 'phone' || !!(signinSmsEnabled && signinSmsEnabled.checked)
+      };
+      Object.keys(used).forEach(function (name) {
+        var input = document.querySelector('[name="sav[login_placeholder_' + name + ']"]');
+        var field = input ? input.closest('.sav-field') : null;
+        if (field) field.style.display = used[name] ? '' : 'none';
+      });
+    }
+
     function savSyncAuthenticationLocks() {
       var method = registrationMethod ? (registrationMethod.value || 'password') : 'password';
       var phoneRegistration = method === 'sms_code';
       var emailRegistration = !phoneRegistration;
-      var identityReason = phoneRegistration
-        ? 'Phone number registration uses the phone number as the login identity.'
-        : 'Email registration uses the email address as the login identity.';
+      var identityReason = 'Phone number registration uses the phone number as the login identity.';
       var smsReason = 'Phone number is required while Phone number registration is active.';
 
       var phone = document.querySelector('[name="sav[reg_show_phone]"]');
@@ -2765,8 +2746,12 @@
       savLockControl(phoneRequired, phoneRegistration, smsReason);
 
       var loginIdentity = document.querySelector('[name="sav[login_identity]"]');
-      if (loginIdentity) loginIdentity.value = phoneRegistration ? 'phone' : 'email';
-      savLockControl(loginIdentity, true, identityReason);
+      if (loginIdentity) {
+        if (phoneRegistration) loginIdentity.value = 'phone';
+        else if (!loginIdentity.value) loginIdentity.value = 'username_email';
+      }
+      savLockControl(loginIdentity, phoneRegistration, identityReason);
+      savSyncLoginPlaceholders(loginIdentity, phoneRegistration);
 
       if (registrationVerificationWrap) {
         registrationVerificationWrap.hidden = false;
@@ -3174,6 +3159,10 @@
       document.dispatchEvent(new CustomEvent('sav:password-rules-updated', { detail: { prefix: 'reg' } }));
       document.dispatchEvent(new CustomEvent('sav:password-rules-updated', { detail: { prefix: 'login' } }));
     }
+    var loginIdentityField = document.querySelector('[name="sav[login_identity]"]');
+    if (loginIdentityField) loginIdentityField.addEventListener('change', function () {
+      savSyncLoginPlaceholders(loginIdentityField, !!registrationMethod && registrationMethod.value === 'sms_code');
+    });
     [signinPasswordEnabled, signinEmailCodeEnabled, signinMagicLinkEnabled, signinSmsEnabled, signinPasskeyEnabled].forEach(function (toggle) {
       if (!toggle) return;
       toggle.addEventListener('change', function () {
@@ -6956,138 +6945,7 @@
 
     if (document.querySelector('[data-panel="emails"].active')) savRenderActiveEmailPreview();
 
-  // Reusable option help popovers across settings fields.
   (function () {
-    var toggles = [];
-    var helpIndex = 0;
-    // Other settings modules below must initialize even when no help buttons render.
-
-    function getPopover(toggle) {
-      var id = toggle.getAttribute('aria-controls');
-      return id ? document.getElementById(id) : null;
-    }
-
-    function positionHelp(toggle, popover) {
-      if (!toggle || !popover || popover.hidden) return;
-      var viewportPadding = 12;
-      var gap = 8;
-      var width = Math.min(430, Math.max(240, window.innerWidth - (viewportPadding * 2)));
-      popover.style.width = width + 'px';
-      popover.style.maxHeight = Math.max(80, window.innerHeight - (viewportPadding * 2)) + 'px';
-      var toggleRect = toggle.getBoundingClientRect();
-      var popoverRect = popover.getBoundingClientRect();
-      var left = Math.min(Math.max(viewportPadding, toggleRect.left), window.innerWidth - popoverRect.width - viewportPadding);
-      var top = toggleRect.bottom + gap;
-      if (top + popoverRect.height > window.innerHeight - viewportPadding) {
-        top = toggleRect.top - popoverRect.height - gap;
-      }
-      if (top < viewportPadding) top = viewportPadding;
-      popover.style.left = Math.round(left) + 'px';
-      popover.style.top = Math.round(top) + 'px';
-    }
-
-    function closeHelp(toggle, restoreFocus) {
-      var popover = getPopover(toggle);
-      if (!popover) return;
-      popover.hidden = true;
-      toggle.setAttribute('aria-expanded', 'false');
-      if (restoreFocus) toggle.focus();
-    }
-
-    function closeOthers(exceptToggle) {
-      toggles.forEach(function (item) {
-        if (item !== exceptToggle) closeHelp(item, false);
-      });
-    }
-
-    function bindHelp(toggle) {
-      if (toggle.hasAttribute('data-sav-info-bound')) return;
-      var wrapper = toggle.closest('[data-sav-info-help]');
-      var popover = wrapper ? wrapper.querySelector('[data-sav-info-popover]') : getPopover(toggle);
-      if (!popover) return;
-      toggle.setAttribute('data-sav-info-bound', '1');
-      // Dynamic designers and drawers may clone markup or load another PHP response.
-      // Give each live popover a unique ID before moving it out of clipped panels.
-      helpIndex++;
-      popover.id = 'sav-live-info-' + helpIndex;
-      toggle.setAttribute('aria-controls', popover.id);
-      toggles.push(toggle);
-      // Keep help inside a modal's active surface rather than its inert background.
-      var helpModal = toggle.closest('[data-hmdia-user-create]');
-      (helpModal || document.body).appendChild(popover);
-
-      toggle.addEventListener('keydown', function (event) {
-        if (toggle.tagName === 'BUTTON' || (event.key !== 'Enter' && event.key !== ' ')) return;
-        event.preventDefault();
-        event.stopPropagation();
-        toggle.click();
-      });
-
-      toggle.addEventListener('click', function (event) {
-        // Help buttons can live inside setting labels; do not toggle the setting itself.
-        event.preventDefault();
-        event.stopPropagation();
-        var willOpen = popover.hidden;
-        closeOthers(toggle);
-        popover.hidden = !willOpen;
-        toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-        if (willOpen) positionHelp(toggle, popover);
-      });
-
-      popover.addEventListener('click', function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-      });
-    }
-
-    document.querySelectorAll('[data-sav-info-toggle]').forEach(bindHelp);
-    new MutationObserver(function (mutations) {
-      mutations.forEach(function (mutation) {
-        mutation.addedNodes.forEach(function (node) {
-          if (node.nodeType !== 1) return;
-          if (node.matches('[data-sav-info-toggle]')) bindHelp(node);
-          node.querySelectorAll('[data-sav-info-toggle]').forEach(bindHelp);
-        });
-      });
-      toggles = toggles.filter(function (toggle) {
-        if (toggle.isConnected) return true;
-        var popover = getPopover(toggle);
-        if (popover) popover.remove();
-        return false;
-      });
-    }).observe(document.body, { childList: true, subtree: true });
-
-    document.addEventListener('click', function (event) {
-      toggles.forEach(function (toggle) {
-        var popover = getPopover(toggle);
-        if (!popover || popover.hidden) return;
-        if (popover.contains(event.target) || toggle.contains(event.target)) return;
-        closeHelp(toggle, false);
-      });
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key !== 'Escape') return;
-      for (var i = 0; i < toggles.length; i++) {
-        var popover = getPopover(toggles[i]);
-        if (popover && !popover.hidden) {
-          event.preventDefault();
-          event.stopPropagation();
-          closeHelp(toggles[i], true);
-          break;
-        }
-      }
-    }, true);
-
-    function repositionOpenHelp() {
-      toggles.forEach(function (toggle) {
-        var popover = getPopover(toggle);
-        if (popover && !popover.hidden) positionHelp(toggle, popover);
-      });
-    }
-    window.addEventListener('resize', repositionOpenHelp);
-    window.addEventListener('scroll', repositionOpenHelp, true);
-
     // Account designer navigation and the real, isolated Account preview.
     // The reusable-template manager calls this request scheduler after a
     // template or Account assignment changes.
@@ -10850,13 +10708,16 @@
   var globalRole = document.querySelector('select[name="sav[registration_role]"]');
   var formRole = document.querySelector('select[data-reg-option="role"]');
   var siteRole = config.siteRole;
+  var storageKey = 'hmdia_registration_role_note_closed';
+  var closedRoles = [];
+  try { closedRoles = JSON.parse(window.localStorage.getItem(storageKey)) || []; } catch (ignore) {}
 
   function updateNotices() {
     notices.forEach(function (notice) {
       var select = notice.parentElement.querySelector('select');
       if (!select) return;
       var choice = select.value;
-      notice.hidden = !choice || choice === config.defaultChoice || choice === siteRole;
+      notice.hidden = !choice || choice === config.defaultChoice || choice === siteRole || closedRoles.indexOf(choice) !== -1;
     });
   }
 
@@ -10884,6 +10745,13 @@
     if (!select) return;
     select.addEventListener('change', updateNotices);
     if (select.form) select.form.addEventListener('reset', function () { window.setTimeout(updateNotices, 0); });
+    // A closed note stays closed for this role. Another role can show it again.
+    notice.querySelector('[data-sav-role-mismatch-close]').addEventListener('click', function () {
+      closedRoles.push(select.value);
+      try { window.localStorage.setItem(storageKey, JSON.stringify(closedRoles)); } catch (ignore) {}
+      updateNotices();
+      (notice.parentElement.querySelector('.sav-admin-select-trigger') || select).focus();
+    });
   });
   updateNotices();
 
@@ -10911,75 +10779,3 @@
   document.addEventListener('visibilitychange', refreshSiteRole);
   window.addEventListener('pageshow', function (event) { if (event.persisted) refreshSiteRole(); });
 }(window.HMDIA_Registration_Admin));
-
-// Confirm only an off-to-on click. Keep the real setting off until approval.
-(function () {
-  'use strict';
-  document.querySelectorAll('[data-sav-redirect-confirm]').forEach(function (panel) {
-    var card = panel.previousElementSibling;
-    var toggle = card.querySelector('[data-sav-auth-redirect-toggle], [data-wizard-redirect-toggle]');
-    if (!toggle) return;
-    var wizard = panel.closest('[data-sav-setup-wizard]');
-    var next = wizard && wizard.querySelector('[data-wizard-next]');
-    var cancel = panel.querySelector('[data-sav-redirect-cancel]');
-    var enable = panel.querySelector('[data-sav-redirect-enable]');
-    toggle.setAttribute('aria-controls', panel.id);
-    toggle.setAttribute('aria-expanded', 'false');
-
-    function closeWarning() {
-      if (panel.hidden) return;
-      panel.hidden = true;
-      toggle.setAttribute('aria-expanded', 'false');
-      if (next) next.disabled = false;
-    }
-
-    toggle.addEventListener('click', function (event) {
-      // A native checkbox already reflects the proposed state during click.
-      if (!toggle.checked) return;
-      event.preventDefault();
-      panel.hidden = false;
-      toggle.setAttribute('aria-expanded', 'true');
-      if (next) next.disabled = true;
-      cancel.focus();
-    });
-    cancel.addEventListener('click', function () {
-      closeWarning();
-      toggle.focus();
-    });
-    enable.addEventListener('click', function () {
-      if (panel.hidden || toggle.matches(':disabled')) return;
-      closeWarning();
-      toggle.checked = true;
-      toggle.dispatchEvent(new Event('input', { bubbles: true }));
-      toggle.dispatchEvent(new Event('change', { bubbles: true }));
-      toggle.focus();
-    });
-    panel.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-        cancel.click();
-      }
-    });
-    if (wizard) {
-      wizard.addEventListener('click', function (event) {
-        if (panel.hidden) return;
-        var step = event.target.closest('[data-wizard-progress]');
-        if (step && Number(step.getAttribute('data-wizard-progress')) > 2) {
-          event.preventDefault();
-          event.stopPropagation();
-          cancel.focus();
-        } else if (event.target.closest('[data-wizard-back]') || (step && step.getAttribute('data-wizard-progress') === '1')) {
-          closeWarning();
-        }
-      }, true);
-      wizard.addEventListener('submit', function (event) {
-        if (panel.hidden) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        cancel.focus();
-      }, true);
-    }
-    if (toggle.form) toggle.form.addEventListener('reset', closeWarning);
-  });
-}());

@@ -39,7 +39,7 @@ final class HMDIA_Registration_Verification_Links {
             'message'           => $sent ? __( 'We sent a secure, single-use Magic Link.', 'hmdia-login-registration' ) : __( 'Your account still needs email verification.', 'hmdia-login-registration' ),
             'link_title'        => __( 'Verify your email', 'hmdia-login-registration' ),
             'link_prefix'       => $sent ? __( 'We sent a Magic Link to', 'hmdia-login-registration' ) : __( 'Check your inbox for the verification link sent to', 'hmdia-login-registration' ),
-            'link_copy'         => $sent ? __( 'Open that email and use the Magic Link to verify your email and activate your account.', 'hmdia-login-registration' ) : __( 'Use the latest link to finish registration, or request a new one below.', 'hmdia-login-registration' ),
+            'link_copy'         => $sent ? __( 'Open the link in that email to verify your address.', 'hmdia-login-registration' ) : __( 'Use the latest link to finish registration, or request a new one below.', 'hmdia-login-registration' ),
         );
     }
 

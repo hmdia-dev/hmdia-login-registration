@@ -6,6 +6,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Target full-page caching without changing authentication or cache settings. */
 class HMDIA_Registration_Cache_Compatibility {
     private static $bootstrapped = false;
+    private static $skip_page_cache = false;
+    const PROTECTED_CHECK = 'hmdia_registration_protected_page_check';
+    const LATER_PURGE = 'hmdia_registration_later_page_purge';
 
     public static function bootstrap() {
         if ( self::$bootstrapped ) {
@@ -17,6 +20,10 @@ class HMDIA_Registration_Cache_Compatibility {
         add_action( 'login_init', array( __CLASS__, 'mark_no_cache' ), -100 );
         add_filter( 'rocket_cache_reject_uri', array( __CLASS__, 'rocket_excluded_urls' ) );
         add_filter( 'swcfpc_cache_bypass', array( __CLASS__, 'bypass_page_cache' ) );
+        add_filter( 'wpfc_buffer_callback_filter', array( __CLASS__, 'filter_cache_write' ), 99, 2 );
+        add_action( 'update_option_hmdia_registration_settings', array( __CLASS__, 'pages_changed' ), 10, 2 );
+        add_action( 'add_option_hmdia_registration_settings', array( __CLASS__, 'pages_added' ), 10, 2 );
+        add_action( 'admin_init', array( __CLASS__, 'refresh_existing_pages' ) );
     }
 
     private static function settings() {
@@ -44,7 +51,10 @@ class HMDIA_Registration_Cache_Compatibility {
 
     /** Configured pages only; no database content scan is performed on visits. */
     public static function configured_pages() {
-        $settings = self::settings();
+        return self::pages_for_settings( self::settings() );
+    }
+
+    private static function pages_for_settings( $settings ) {
         $definitions = array(
             'login_page_id'          => array( 'login', __( 'Login', 'hmdia-login-registration' ) ),
             'registration_page_id'   => array( 'registration', __( 'Registration', 'hmdia-login-registration' ) ),
@@ -221,10 +231,22 @@ class HMDIA_Registration_Cache_Compatibility {
     public static function protect_request() {
         if ( self::is_sensitive_request() ) {
             self::mark_no_cache();
+            if ( ! is_user_logged_in() ) {
+                add_action( 'wp_head', array( __CLASS__, 'cache_render_marker' ), 1 );
+            }
         }
     }
 
+    /** An opaque render ID lets diagnostics distinguish repeated HTML from a fresh response. */
+    public static function cache_render_marker() {
+        echo '<meta name="hmdia-cache-render" content="' . esc_attr( wp_generate_uuid4() ) . '">' . "\n";
+    }
+
     public static function mark_no_cache() {
+        self::$skip_page_cache = true;
+        if ( class_exists( 'HyperCache', false ) ) {
+            $GLOBALS['hyper_cache_stop'] = true;
+        }
         if ( ! defined( 'DONOTCACHEPAGE' ) ) {
             define( 'DONOTCACHEPAGE', true );
         }
@@ -233,6 +255,136 @@ class HMDIA_Registration_Cache_Compatibility {
             header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private', true );
         }
         do_action( 'litespeed_control_set_nocache', 'HMDIA authentication or protected page' );
+    }
+
+    /** WP Fastest Cache retains the response but skips the disk write on an empty cache buffer. */
+    public static function filter_cache_write( $buffer, $phase = '' ) {
+        return self::$skip_page_cache && 'cache' === $phase ? '' : $buffer;
+    }
+
+    public static function pages_added( $option, $settings ) {
+        self::pages_changed( array(), $settings );
+    }
+
+    /** Only compare page assignments. Other preferences must not evict cached pages. */
+    public static function pages_changed( $before, $after ) {
+        $keys = array_flip( array( 'login_page_id', 'registration_page_id', 'password_reset_page_id', 'account_page_id', 'protected_page_ids', 'redirect_wordpress_auth_to_hmdia', 'wordpress_login_redirect_target' ) );
+        $before = array_intersect_key( (array) $before, $keys );
+        $after  = array_intersect_key( (array) $after, $keys );
+        if ( $before === $after ) {
+            return;
+        }
+        $groups = array();
+        foreach ( array( $before, $after ) as $settings ) {
+            if ( empty( $settings['redirect_wordpress_auth_to_hmdia'] ) ) {
+                unset( $settings['wordpress_login_redirect_target'] );
+            }
+            $pages = array();
+            foreach ( self::pages_for_settings( $settings ) as $page ) {
+                $pages[ $page['role'] . '|' . $page['url'] ] = $page;
+            }
+            $groups[] = $pages;
+        }
+        $changed = array_diff_key( $groups[0], $groups[1] ) + array_diff_key( $groups[1], $groups[0] );
+        self::purge_pages( $changed );
+        foreach ( array_unique( array_filter( array_column( $changed, 'id' ) ) ) as $id ) {
+            self::announce_update( $id );
+        }
+        $protected = array_column( array_filter( array_diff_key( $groups[1], $groups[0] ), static function ( $page ) {
+            return 'protected' === $page['role'];
+        } ), 'id' );
+        if ( $protected ) {
+            set_transient( self::PROTECTED_CHECK, array_values( array_unique( array_merge( (array) get_transient( self::PROTECTED_CHECK ), $protected ) ) ), DAY_IN_SECONDS );
+        }
+    }
+
+    /** Run the normal page update, so cache plugins and hosts drop their saved copy. */
+    private static function announce_update( $id ) {
+        // The content does not change and must not be filtered for users without unfiltered_html.
+        $filtered = false !== has_filter( 'content_save_pre', 'wp_filter_post_kses' );
+        if ( $filtered ) {
+            kses_remove_filters();
+        }
+        wp_update_post( array( 'ID' => $id ) );
+        if ( $filtered ) {
+            kses_init_filters();
+        }
+    }
+
+    /** Pages protected in the last day. The settings page checks them as a signed-out visitor. */
+    public static function recently_protected_pages() {
+        $recent = array_map( 'absint', (array) get_transient( self::PROTECTED_CHECK ) );
+        $pages  = array();
+        foreach ( self::configured_pages() as $page ) {
+            if ( 'protected' === $page['role'] && in_array( $page['id'], $recent, true ) ) {
+                $pages[] = array( 'url' => $page['url'], 'title' => self::page_title( $page['id'] ) );
+            }
+        }
+        return $pages;
+    }
+
+    public static function page_title( $id ) {
+        $title = html_entity_decode( wp_strip_all_tags( get_the_title( $id ) ), ENT_QUOTES, 'UTF-8' );
+        return '' !== trim( $title ) ? $title : sprintf( /* translators: %d: page ID. */ __( '(no title) #%d', 'hmdia-login-registration' ), $id );
+    }
+
+    /** Retire pre-existing HTML once after adding support for either disk cache. */
+    public static function refresh_existing_pages() {
+        if ( wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        if ( function_exists( 'sg_cachepress_purge_cache' ) ) {
+            $later = array_filter( (array) get_transient( self::LATER_PURGE ) );
+            delete_transient( self::LATER_PURGE );
+            array_map( 'sg_cachepress_purge_cache', $later );
+        }
+        $layers = (int) has_action( 'wpfc_clear_cache_by_url' ) + ( class_exists( 'HyperCache', false ) ? 2 : 0 );
+        $key = 'hmdia_registration_cache_layers_v1';
+        if ( (int) get_option( $key, 0 ) === $layers ) {
+            return;
+        }
+        if ( $layers ) {
+            self::purge_pages( self::configured_pages() );
+        }
+        update_option( $key, $layers, false );
+    }
+
+    /** Use per-page provider APIs. A URL with a query must never purge the whole host. */
+    private static function purge_pages( $pages ) {
+        foreach ( array_column( $pages, null, 'url' ) as $page ) {
+            $url = $page['url'];
+            $id  = $page['id'];
+            $path = (string) wp_parse_url( $url, PHP_URL_PATH );
+            if ( ! wp_parse_url( $url, PHP_URL_QUERY ) && ! preg_match( '~(?:^|/)[.]{1,2}(?:/|$)|[\\\\*?\[\]]~', urldecode( $path ) ) ) {
+                do_action( 'wpfc_clear_cache_by_url', $url );
+                do_action( 'litespeed_purge_url', $url );
+                do_action( 'swcfpc_purge_cache', array( $url ) );
+                if ( function_exists( 'sg_cachepress_purge_cache' ) ) {
+                    // Speed Optimizer ignores purge requests during AJAX.
+                    if ( wp_doing_ajax() ) {
+                        set_transient( self::LATER_PURGE, array_unique( array_merge( array_filter( (array) get_transient( self::LATER_PURGE ) ), array( $url ) ) ), HOUR_IN_SECONDS );
+                    } else {
+                        sg_cachepress_purge_cache( $url );
+                    }
+                }
+                if ( function_exists( 'rocket_clean_files' ) ) {
+                    rocket_clean_files( array( $url ) );
+                }
+                if ( class_exists( 'HyperCache', false ) && isset( HyperCache::$instance ) && function_exists( 'hyper_cache_sanitize_uri' ) && function_exists( 'hyper_cache_sanitize_host' ) ) {
+                    $cache = HyperCache::$instance;
+                    $host  = hyper_cache_sanitize_host( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+                    if ( $host && is_callable( array( $cache, 'remove_page' ) ) && is_callable( array( $cache, 'get_folder' ) ) ) {
+                        $cache->remove_page( trailingslashit( $cache->get_folder() ) . $host . hyper_cache_sanitize_uri( $path ) );
+                    }
+                }
+            }
+            if ( $id && function_exists( 'wpsc_delete_post_cache' ) ) {
+                wpsc_delete_post_cache( $id );
+            }
+            if ( $id && function_exists( 'w3tc_pgcache_flush_post' ) ) {
+                w3tc_pgcache_flush_post( $id );
+            }
+        }
     }
 
     /** WP Rocket builds its exclusion configuration from this URL array. */
@@ -259,14 +411,31 @@ class HMDIA_Registration_Cache_Compatibility {
         return in_array( $file, $active, true ) || isset( $network[ $file ] );
     }
 
+    public static function cache_found() {
+        return ( defined( 'WP_CACHE' ) && WP_CACHE ) || self::status()['layers'];
+    }
+
     /** Read-only diagnostics; the caller must escape strings and check access. */
     public static function status() {
+        $shared_instructions = __( 'HMDIA asks this cache to drop a page when you assign or protect it. Exclude the listed pages in its settings as well, then clear the cache.', 'hmdia-login-registration' );
         $definitions = array(
+            'wp-fastest-cache' => array( 'WP Fastest Cache', 'wp-fastest-cache/wpFastestCache.php', true, __( 'Core skips page cache writes for sensitive requests. If a saved page persists, add the listed paths under Exclude and clear the old entries.', 'hmdia-login-registration' ) ),
+            'hyper-cache' => array( 'Hyper Cache', 'hyper-cache/plugin.php', true, __( 'Core stops page caching on sensitive requests. If saved pages persist, enable the URL bypass list for the listed paths and purge the old entries.', 'hmdia-login-registration' ) ),
             'breeze' => array( 'Breeze', 'breeze/breeze.php', false, __( 'Add the listed URLs to Breeze Never Cache URL(s), then purge the old page cache.', 'hmdia-login-registration' ) ),
             'rocket' => array( 'WP Rocket', 'wp-rocket/wp-rocket.php', true, __( 'Configured pretty-permalink pages are added through the exclusion filter. Save WP Rocket settings and clear its cache so existing configuration and cached files are refreshed. Verify host-level exclusions separately.', 'hmdia-login-registration' ) ),
             'super-cache' => array( 'WP Super Cache', 'wp-super-cache/wp-cache.php', false, __( 'Add the listed paths to WP Super Cache rejected URL strings and clear existing cached pages. Check any web-server cache rules separately.', 'hmdia-login-registration' ) ),
             'litespeed' => array( 'LiteSpeed Cache', 'litespeed-cache/litespeed-cache.php', true, __( 'HMDIA marks matching PHP responses as non-cacheable through the LiteSpeed API. Purge existing entries and verify Do Not Cache URIs and query rules at the server or CDN.', 'hmdia-login-registration' ) ),
             'super-page-cache' => array( 'Super Page Cache', 'wp-cloudflare-page-cache/wp-cloudflare-super-page-cache.php', true, __( 'HMDIA uses the documented bypass filter for matching PHP requests. Add matching URL and authentication-query bypass rules at Cloudflare when edge rules can serve cached HTML before PHP.', 'hmdia-login-registration' ) ),
+            'w3-total-cache' => array( 'W3 Total Cache', 'w3-total-cache/w3-total-cache.php', false, $shared_instructions ),
+            'wp-optimize' => array( 'WP-Optimize', 'wp-optimize/wp-optimize.php', false, $shared_instructions ),
+            'hummingbird' => array( 'Hummingbird', 'hummingbird-performance/wp-hummingbird.php', false, $shared_instructions ),
+            'speed-optimizer' => array( 'Speed Optimizer', 'sg-cachepress/sg-cachepress.php', false, $shared_instructions ),
+            'speedycache' => array( 'SpeedyCache', 'speedycache/speedycache.php', false, $shared_instructions ),
+            'solid-performance' => array( 'Kadence Performance', 'solid-performance/solid-performance.php', false, $shared_instructions ),
+            'surge' => array( 'Surge', 'surge/surge.php', false, $shared_instructions ),
+            'cache-enabler' => array( 'Cache Enabler', 'cache-enabler/cache-enabler.php', false, $shared_instructions ),
+            'powered-cache' => array( 'Powered Cache', 'powered-cache/powered-cache.php', false, $shared_instructions ),
+            'cachify' => array( 'Cachify', 'cachify/cachify.php', false, $shared_instructions ),
         );
         $layers = array();
         foreach ( $definitions as $id => $definition ) {

@@ -160,22 +160,24 @@
     function position() {
       if (!portal) return;
       var rect = trigger.getBoundingClientRect();
-      var width = window.innerWidth || document.documentElement.clientWidth;
-      var height = window.innerHeight || document.documentElement.clientHeight;
+      var viewport = window.visualViewport;
+      var width = viewport ? viewport.width : window.innerWidth || document.documentElement.clientWidth;
+      var height = viewport ? viewport.height : window.innerHeight || document.documentElement.clientHeight;
+      var x = viewport ? viewport.offsetLeft : 0, y = viewport ? viewport.offsetTop : 0;
       var padding = 12, gap = 7;
       var popupWidth = Math.min(360 * scale.x, Math.max(1, width - padding * 2));
       var left = portal.dir === 'rtl' ? rect.right - popupWidth : rect.left;
-      left = Math.max(padding, Math.min(left, width - popupWidth - padding));
-      var below = Math.max(0, height - rect.bottom - gap - padding);
-      var above = Math.max(0, rect.top - gap - padding);
-      var preferred = Math.min(popup.scrollHeight * scale.y, height - padding * 2);
-      var useAbove = below < Math.min(preferred, 300 * scale.y) && above > below;
-      var available = Math.max(1, Math.min(height - padding * 2, useAbove ? above : below));
+      left = Math.max(x + padding, Math.min(left, x + width - popupWidth - padding));
       portal.style.setProperty('--ui-date-width', (popupWidth / scale.x) + 'px');
-      portal.style.setProperty('--ui-date-max-height', (available / scale.y) + 'px');
-      var actualHeight = Math.min(popup.scrollHeight * scale.y, available);
-      var top = useAbove ? rect.top - gap - actualHeight : rect.bottom + gap;
-      top = Math.max(padding, Math.min(top, height - actualHeight - padding));
+      portal.style.setProperty('--ui-date-max-height', (Math.max(1, height - padding * 2) / scale.y) + 'px');
+      // Let the calendar overlap the field when neither side can fit the full dialog.
+      var actualHeight = popup.getBoundingClientRect().height;
+      var top = rect.bottom + gap;
+      if (top + actualHeight > y + height - padding) {
+        top = rect.top - gap - actualHeight;
+        if (top < y + padding) top = y + (height - actualHeight) / 2;
+      }
+      top = Math.max(y + padding, Math.min(top, y + height - actualHeight - padding));
       portal.style.setProperty('--ui-date-left', ((left - scale.left) / scale.x) + 'px');
       portal.style.setProperty('--ui-date-top', ((top - scale.top) / scale.y) + 'px');
     }
@@ -403,6 +405,13 @@
       yearNext.addEventListener('click', function () { yearInput.value = String(Math.min(Number(yearInput.max), Number(yearInput.value) + 1)); renderMonths(); });
       clear.addEventListener('click', function () { if (!disabled()) setValue(null); });
       now.addEventListener('click', function () { if (!disabled() && allowed(today())) setValue(today()); });
+      // WebKit can blur the current day before dispatching a calendar button click.
+      popup.addEventListener('mousedown', function (event) {
+        var button = event.target.closest('button');
+        if (event.button !== 0 || !button || button.disabled) return;
+        event.preventDefault();
+        button.focus();
+      });
       popup.addEventListener('keydown', popupKeydown);
       popup.addEventListener('focusout', function (event) { if (!suppressFocus && portal && !owns(event.relatedTarget)) close(false); });
       trigger.setAttribute('aria-expanded', 'true'); control.classList.add('is-open'); render(); focusCursor();
@@ -437,8 +446,20 @@
     document.addEventListener('pointerdown', function (event) { if (active && !active.owns(event.target)) active.close(false); });
     document.addEventListener('focusin', function (event) { if (active && !active.owns(event.target)) active.close(false); });
     document.addEventListener('reset', function (event) { var form = event.target; window.setTimeout(function () { instances.forEach(function (instance) { if (instance.native.form === form) { instance.close(false); instance.update(); } }); }, 0); }, true);
-    window.addEventListener('resize', function () { if (active) active.position(); });
-    window.addEventListener('scroll', function () { if (active) active.position(); }, true);
+    function reposition(event) {
+      if (!active) return;
+      active.position();
+      var focused = document.activeElement;
+      if (event.type === 'resize' && focused && active.owns(focused) && focused.classList.contains('ui-date-day')) {
+        focused.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    }
+    window.addEventListener('resize', reposition);
+    window.addEventListener('scroll', reposition, true);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', reposition);
+      window.visualViewport.addEventListener('scroll', reposition);
+    }
     window.addEventListener('pageshow', function () { instances.forEach(function (instance) { instance.update(); }); });
     if (window.MutationObserver && document.body) new window.MutationObserver(function (records) {
       instances = instances.filter(function (instance) { if (contains(instance.native)) return true; instance.destroy(); return false; });

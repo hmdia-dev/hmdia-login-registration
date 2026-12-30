@@ -848,3 +848,15 @@ body .hmdia-account-image-help-popover>span{display:block!important;margin:0!imp
 .ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible] .ui-account-mobile-navigation-control{position:absolute;top:var(--ui-account-mobile-header-top,24px);inset-inline-end:var(--ui-account-mobile-header-edge,24px);width:44px;height:44px;z-index:31}
 .ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible] .ui-account-content{grid-row:1!important}
 .ui-account-shell[data-ui-account-mobile-ready].ui-account-mobile-navigation-small[data-ui-account-mobile-navigation=collapsible].ui-account-mobile-navigation-open .ui-account-nav{top:var(--ui-account-mobile-menu-top,76px)!important;bottom:auto!important;inset-inline-start:auto;inset-inline-end:auto;left:var(--ui-account-mobile-menu-left,12px);right:auto;width:var(--ui-account-mobile-menu-width,320px);max-width:calc(100% - 24px)}
+
+.ui-account-shell .ui-account-welcome{
+  margin:0 0 16px;padding:11px 14px;border:1px solid #bbf7d0;border-radius:10px;
+  background:#f0fdf4;color:#166534;font-size:14px;line-height:1.5;
+}
+.ui-account-shell .hmdia-closable{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ui-account-shell .hmdia-closable .hmdia-close-message{
+  all:unset;box-sizing:border-box;flex:0 0 28px;width:28px;height:28px;margin-block:-4px;margin-inline-end:-4px;
+  border-radius:7px;color:#166534;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.ui-account-shell .hmdia-closable .hmdia-close-message:hover{background:rgba(22,101,52,.09)}
+.ui-account-shell .hmdia-closable .hmdia-close-message:focus-visible{outline:2px solid #166534;outline-offset:1px}

@@ -179,7 +179,8 @@
   left:var(--ui-date-left,12px)!important;
   right:auto!important;
   bottom:auto!important;
-  display:block!important;
+  display:flex!important;
+  flex-direction:column!important;
   width:var(--ui-date-width,340px)!important;
   min-width:0!important;
   max-width:calc(100vw - 24px)!important;
@@ -197,12 +198,21 @@
   text-align:start!important;
   box-sizing:border-box!important;
   box-shadow:0 18px 50px rgba(15,23,42,.20)!important;
-  overflow:auto!important;
+  overflow:hidden!important;
   overscroll-behavior:contain!important;
   pointer-events:auto!important;
   outline:none!important;
 }
-.ui-date-portal .ui-date-popup[hidden],.ui-date-portal .ui-date-month-year[hidden]{display:none!important}
+.ui-date-portal .ui-date-popup[hidden],.ui-date-portal .ui-date-month-year[hidden],
+.ui-date-portal .ui-date-grid[hidden],.ui-date-portal .ui-date-weekdays[hidden]{display:none!important}
+/* Only the selectable dates or months scroll on short screens. */
+.ui-date-portal .ui-date-header,.ui-date-portal .ui-date-weekdays,.ui-date-portal .ui-date-footer{flex:none!important}
+.ui-date-portal .ui-date-grid,.ui-date-portal .ui-date-month-year{
+  min-height:0!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+}
+.ui-date-portal .ui-date-grid{grid-auto-rows:max-content!important}
 .ui-date-portal .ui-date-header{display:grid!important;grid-template-columns:34px minmax(0,1fr) 34px!important;align-items:center!important;gap:8px!important;margin:0 0 12px!important;padding:0!important;border:0!important;background:transparent!important}
 .ui-date-portal .ui-date-nav,
 .ui-date-portal .ui-date-heading,
@@ -270,5 +280,12 @@
 .ui-date-portal .ui-date-nav::before,.ui-date-portal .ui-date-nav::after,.ui-date-portal .ui-date-heading::before,.ui-date-portal .ui-date-heading::after,.ui-date-portal .ui-date-day::before,.ui-date-portal .ui-date-day::after,.ui-date-portal .ui-date-month::before,.ui-date-portal .ui-date-month::after,.ui-date-portal .ui-date-clear::before,.ui-date-portal .ui-date-clear::after,.ui-date-portal .ui-date-today::before,.ui-date-portal .ui-date-today::after,.ui-date-portal .ui-date-year-prev::before,.ui-date-portal .ui-date-year-prev::after,.ui-date-portal .ui-date-year-next::before,.ui-date-portal .ui-date-year-next::after{content:none!important;display:none!important}
 .ui-date-portal:dir(rtl) .ui-date-nav svg,.ui-date-portal:dir(rtl) .ui-date-year-prev svg,.ui-date-portal:dir(rtl) .ui-date-year-next svg{transform:rotate(180deg)!important}
 @media(max-width:380px){.ui-date-portal .ui-date-popup{padding:12px!important}.ui-date-portal .ui-date-day{min-height:36px!important;padding:7px 1px!important}}
+@media(max-height:460px){
+  .ui-date-portal .ui-date-popup{padding:8px 12px!important}
+  .ui-date-portal .ui-date-header{margin-bottom:4px!important}
+  .ui-date-portal .ui-date-weekdays>span{min-height:21px!important}
+  .ui-date-portal .ui-date-day{min-height:32px!important;padding:6px 1px!important}
+  .ui-date-portal .ui-date-footer{margin-top:6px!important;padding-top:6px!important}
+}
 @media(prefers-reduced-motion:reduce){.ui-wrap .ui-date-trigger{transition:none!important}}
 @media(forced-colors:active){.ui-wrap .ui-date-trigger,.ui-date-portal .ui-date-popup,.ui-date-portal .ui-date-year-input{border-color:ButtonText!important}.ui-date-portal .ui-date-day.is-selected,.ui-date-portal .ui-date-month.is-selected{forced-color-adjust:none!important;background:Highlight!important;color:HighlightText!important}.ui-date-portal .ui-date-nav:disabled,.ui-date-portal .ui-date-day:disabled,.ui-date-portal .ui-date-month:disabled,.ui-date-portal .ui-date-today:disabled,.ui-date-portal .ui-date-clear:disabled{color:GrayText!important}.ui-date-portal .ui-date-day.is-today:not(.is-selected){outline:1px solid Highlight!important}.ui-date-portal .ui-date-day:focus-visible,.ui-date-portal .ui-date-month:focus-visible,.ui-date-portal .ui-date-heading:focus-visible,.ui-date-portal .ui-date-nav:focus-visible,.ui-date-portal .ui-date-clear:focus-visible,.ui-date-portal .ui-date-today:focus-visible{outline-color:Highlight!important}.ui-date-portal .ui-date-day.is-selected:focus-visible,.ui-date-portal .ui-date-month.is-selected:focus-visible{outline-color:HighlightText!important}}

@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class HMDIA_Registration_Account {
     /** Provider-owned Account navigation, settings and rendering contract. */
     const EXTENSION_API_VERSION = 1;
+    const WELCOME = 'hmdia_registration_welcome_';
     private const LOGOUT_MARKER_COOKIE = 'hmdia_registration_account_logout';
     private static $assets_loaded = false;
 
@@ -588,6 +589,7 @@ class HMDIA_Registration_Account {
             'use_saved_navigation_order' => ! empty( $separator_tokens ),
         );
         $structure = (array) apply_filters( 'hmdia_account_structure', $structure, $settings, $mandatory_enrollment );
+        $structure['items'] = $this->add_shop_orders_link( (array) $structure['items'], (array) $structure['sections'], $settings );
         // Enrollment restrictions remain authoritative after extension callbacks.
         if ( $mandatory_enrollment ) {
             $structure['items'] = array_values( array_filter( (array) $structure['items'], static function ( $item ) {
@@ -597,6 +599,28 @@ class HMDIA_Registration_Account {
             $structure['custom_sections'] = array();
         }
         return $structure;
+    }
+
+    /** WooCommerce keeps orders on its own account page. Link to them unless an add-on already shows them. */
+    private function add_shop_orders_link( $items, $sections, $settings ) {
+        $page_id = HMDIA_Registration_WooCommerce::is_active() && function_exists( 'wc_get_page_id' ) ? absint( max( 0, wc_get_page_id( 'myaccount' ) ) ) : 0;
+        if ( ! $page_id || 'publish' !== get_post_status( $page_id ) || absint( $settings['account_page_id'] ?? 0 ) === $page_id ) {
+            return $items;
+        }
+        foreach ( array_keys( $sections ) as $section ) {
+            if ( 0 === strpos( (string) $section, 'hmdia_wc_customer_' ) ) {
+                return $items;
+            }
+        }
+        $position = count( $items );
+        foreach ( $items as $index => $item ) {
+            if ( 'logout' === ( $item['type'] ?? '' ) ) {
+                $position = $index;
+                break;
+            }
+        }
+        array_splice( $items, $position, 0, array( array( 'type' => 'link', 'label' => __( 'Orders', 'hmdia-login-registration' ), 'url' => wc_get_account_endpoint_url( 'orders' ), 'icon' => 'shopping-bag' ) ) );
+        return $items;
     }
 
     /**
@@ -851,6 +875,10 @@ class HMDIA_Registration_Account {
         $active_section = isset( $section_urls[ $requested_section ] ) ? $requested_section : (string) array_key_first( $sections );
         $keep_initial_section = '' !== $requested_section || ! empty( $model['use_requested_section'] );
         $layout = 'horizontal' === $settings['account_navigation_layout'] ? 'horizontal' : 'vertical';
+        $welcome = (bool) get_transient( self::WELCOME . $user->ID );
+        if ( $welcome ) {
+            add_action( 'shutdown', static function () use ( $user ) { delete_transient( self::WELCOME . $user->ID ); } );
+        }
         $display_name = $user->display_name ? $user->display_name : $user->user_login;
         $subtitle = $this->account_subtitle( $settings, $display_name );
         ob_start();
@@ -860,6 +888,7 @@ class HMDIA_Registration_Account {
                 <h2><?php echo esc_html( HMDIA_Registration_Settings::localize_stock_text( 'account_title', $settings['account_title'] ) ); ?></h2>
                 <?php $this->render_account_identity( $display_name, $subtitle, $this->profile_image_url( $user->ID ) ); ?>
             </div>
+            <?php if ( $welcome ) : ?><div class="ui-account-welcome hmdia-closable" role="status"><span><?php echo esc_html( sprintf( /* translators: %s: name of the new user. */ __( 'Welcome, %s! Your account is ready.', 'hmdia-login-registration' ), $user->first_name ? $user->first_name : $display_name ) ); ?></span><button type="button" class="hmdia-close-message" data-hmdia-close-message aria-label="<?php esc_attr_e( 'Close', 'hmdia-login-registration' ); ?>"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.5 3.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div><?php endif; ?>
             <?php if ( $mandatory_enrollment ) : ?><div class="ui-account-enrollment-notice" role="alert"><strong><?php esc_html_e( 'Two-factor setup is required.', 'hmdia-login-registration' ); ?></strong> <?php esc_html_e( 'Your grace period has ended. Set up an authenticator app or passkey to restore normal account access.', 'hmdia-login-registration' ); ?></div><?php endif; ?>
             <div class="ui-account-workspace">
                 <?php $mobile_navigation_id = wp_unique_id( 'hmdia-account-navigation-' ); $this->render_mobile_navigation_control( $mobile_navigation_id ); ?>

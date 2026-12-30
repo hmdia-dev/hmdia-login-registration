@@ -76,6 +76,8 @@
     var defaultTab = root.getAttribute('data-hmdia-auth-default');
     var login = root.querySelector('.ui-login');
     if (root.getAttribute('data-hmdia-auth-preview') !== '1' && login && !login.querySelector('[data-view="login"].active') && login.querySelector('.ui-view.active')) defaultTab = 'login';
+    var openCodeStep = panels.filter(function (panel) { return panel.querySelector('[data-view="verify"].active'); })[0];
+    if (openCodeStep) defaultTab = openCodeStep.getAttribute('data-hmdia-auth-panel');
     root.setAttribute('data-hmdia-auth-ready', '1');
     select(defaultTab, false);
     nav.hidden = false;

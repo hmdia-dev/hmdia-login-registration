@@ -284,7 +284,7 @@ trait HMDIA_Registration_Settings_Migrations {
             }
         }
 
-        if ( $current < 20041 && ! self::maybe_upgrade_20041() ) {
+        if ( $current < 20042 && ! self::maybe_upgrade_20042() ) {
             return;
         }
 
@@ -304,26 +304,34 @@ trait HMDIA_Registration_Settings_Migrations {
         }
     }
 
-    /** Move the existing rendered sign-in guidance into the editable email body. */
-    private static function maybe_upgrade_20041() {
-        $settings = get_option( 'hmdia_registration_settings', array() );
-        $body = is_array( $settings ) ? ( $settings['login_link_body'] ?? null ) : null;
-        if ( ! is_string( $body ) || '' === trim( $body ) ) {
-            return true;
+    /**
+     * Accept usernames at sign-in, remove the browser sentence from the Magic Link
+     * email and keep the dashboard access of every existing role.
+     */
+    private static function maybe_upgrade_20042() {
+        $stored   = get_option( 'hmdia_registration_settings', array() );
+        $settings = is_array( $stored ) ? $stored : array();
+
+        if ( 'sms_code' !== ( $settings['registration_method'] ?? '' ) && 'email' === ( $settings['login_identity'] ?? 'email' ) ) {
+            $settings['login_identity']      = 'username_email';
+            $settings['login_show_username'] = 1;
+        }
+        if ( isset( $settings['login_link_body'] ) && is_string( $settings['login_link_body'] ) ) {
+            $settings['login_link_body'] = self::remove_login_link_browser_hint( $settings['login_link_body'] );
         }
 
-        $plain = html_entity_decode( wp_strip_all_tags( $body ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-        $plain = preg_replace( '/\s+/u', ' ', $plain );
-        if ( false !== strpos( (string) $plain, self::LOGIN_LINK_BROWSER_HINT ) ) {
-            return true;
-        }
-
-        $settings['login_link_body'] = $body . "\n\n" . self::login_link_browser_hint_markup();
-        if ( ! update_option( 'hmdia_registration_settings', $settings ) && get_option( 'hmdia_registration_settings' ) !== $settings ) {
+        if ( $settings !== $stored && ! update_option( 'hmdia_registration_settings', $settings ) && get_option( 'hmdia_registration_settings' ) !== $settings ) {
             return false;
         }
         self::clear_cache();
+        HMDIA_Registration_Dashboard_Roles::remember_roles( false );
         return true;
+    }
+
+    private static function remove_login_link_browser_hint( $body ) {
+        $hint    = preg_quote( self::LOGIN_LINK_BROWSER_HINT, '~' );
+        $cleaned = preg_replace( '~\s*<p\b[^>]*>\s*(?:<(?:strong|b|span|em)\b[^>]*>\s*)*' . $hint . '\s*(?:</(?:strong|b|span|em)>\s*)*</p>~u', '', $body );
+        return str_replace( self::LOGIN_LINK_BROWSER_HINT, '', is_string( $cleaned ) ? $cleaned : $body );
     }
 
     /**
@@ -1062,7 +1070,7 @@ trait HMDIA_Registration_Settings_Migrations {
         sort( $saved_hidden_roles );
         sort( $old_comparison );
         if ( ! array_key_exists( 'hide_admin_bar_roles', $settings ) || $saved_hidden_roles === $old_comparison ) {
-            $settings['hide_admin_bar_roles'] = self::default_hidden_admin_bar_roles();
+            $settings['hide_admin_bar_roles'] = array_keys( HMDIA_Registration_Dashboard_Roles::roles() );
         }
 
         update_option( 'hmdia_registration_settings', $settings );

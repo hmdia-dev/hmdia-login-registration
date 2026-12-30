@@ -49,7 +49,7 @@
       else body.append(key, value);
     });
     addGTranslateLocale(action, body);
-    return fetch(endpoint, {
+    return HMDIA_Registration_Compat.request(endpoint, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
@@ -180,7 +180,7 @@
     body.set('current_url', window.location.href);
     addGTranslateLocale(action, body);
     var upload = window.HMDIAFieldUploads && window.HMDIAFieldUploads.send(form, HMDIA_Login_Frontend.ajaxUrl, body);
-    return (upload || fetch(HMDIA_Login_Frontend.ajaxUrl, {
+    return (upload || HMDIA_Registration_Compat.request(HMDIA_Login_Frontend.ajaxUrl, {
       method: 'POST',
       credentials: 'same-origin',
       body: body
@@ -205,6 +205,21 @@
     return (HMDIA_Login_Frontend.strings && HMDIA_Login_Frontend.strings.turnstileError) || 'Cloudflare Turnstile could not complete verification. Please refresh and try again.';
   }
 
+  // Keep sign-in errors and success messages when the next check finishes.
+  function clearTurnstileMessage(form) {
+    var el = form.querySelector('.ui-status, .ui-native-captcha-status');
+    if (!el || !el.textContent) return;
+    if ([
+      frontendString('captchaRequired', 'Please complete the security verification.'),
+      frontendString('captchaLoading', 'Security verification is still loading. Please try again.'),
+      frontendString('captchaLoadError', 'Security verification could not load. Please refresh and try again.'),
+      'Cloudflare Turnstile could not load. Please refresh and try again.',
+      turnstileErrorMessage('110200'),
+      turnstileErrorMessage('110100'),
+      turnstileErrorMessage('')
+    ].indexOf(el.textContent) !== -1) status(form, '', '');
+  }
+
   function renderTurnstileWidgets() {
     if (window.HMDIA_Registration_Turnstile) return window.HMDIA_Registration_Turnstile.render();
     if (!window.HMDIA_Login_Frontend || !window.turnstile || typeof window.turnstile.render !== 'function') return false;
@@ -226,7 +241,7 @@
           'refresh-timeout': 'auto',
           callback: function () {
             el.dataset.uiCaptchaState = 'ready';
-            if (form) status(form, '', '');
+            if (form) clearTurnstileMessage(form);
           },
           'before-interactive-callback': function () { el.dataset.uiCaptchaState = 'interactive'; },
           'expired-callback': function () {
@@ -434,7 +449,7 @@
     var body = new URLSearchParams();
     body.set('action', 'hmdia_registration_popup_login_nonces');
     body.set('page_url', window.location.href);
-    return fetch(HMDIA_Login_Frontend.ajaxUrl, {
+    return HMDIA_Registration_Compat.request(HMDIA_Login_Frontend.ajaxUrl, {
       method: 'POST',
       mode: 'same-origin',
       credentials: 'same-origin',
@@ -588,9 +603,56 @@
     }
   }
 
-  function beginVerification(root, data) {
+  // Keep the open code step in this tab, so a reload can show it again.
+  var verificationStorageKey = 'hmdia_registration_code_step';
+
+  function verificationPlace(root) {
+    return window.location.pathname + window.location.search + '|' + Array.prototype.indexOf.call(document.querySelectorAll('[data-ui-root]'), root);
+  }
+
+  function savedVerification() {
+    try { return JSON.parse(window.sessionStorage.getItem(verificationStorageKey) || 'null'); } catch (e) { return null; }
+  }
+
+  function saveVerification(root, data) {
+    try {
+      window.sessionStorage.setItem(verificationStorageKey, JSON.stringify({
+        place: verificationPlace(root),
+        sent: Date.now(),
+        data: { token: data.token, email: data.email, channel: data.channel, restart_view: data.restart_view }
+      }));
+    } catch (e) {}
+  }
+
+  function forgetVerification() {
+    try { window.sessionStorage.removeItem(verificationStorageKey); } catch (e) {}
+  }
+
+  function restoreVerification(root) {
+    var saved = savedVerification();
+    var view = root.querySelector('[data-view="verify"]');
+    if (!view || !saved || !saved.data || !saved.data.token || saved.place !== verificationPlace(root)) return;
+    beginVerification(root, saved.data, saved.sent);
+    var popup = root.closest('[data-ui-woo-popup]');
+    var popupView = root.closest('[data-ui-woo-popup-view]');
+    if (popup && popupView) popup.setAttribute('data-hmdia-popup-default-tab', popupView.getAttribute('data-ui-woo-popup-view'));
+    requestVerificationStatus(saved.data.token).then(function (state) {
+      var result = state.data || {};
+      if (state.success && result.completed) {
+        forgetVerification();
+        if (result.response && result.response.approval_pending === true) completePendingRegistration(root, view.querySelector('form'), result.response.message);
+        else finish(result.response);
+      } else if (result.code === 'invalid_flow' || result.code === 'email_code_restart_required') {
+        forgetVerification();
+        switchView(root, saved.data.restart_view || 'login');
+      }
+    }).catch(function () { /* The code box still works once the connection is back. */ });
+  }
+
+  function beginVerification(root, data, sentAt) {
     var view = root.querySelector('[data-view="verify"]');
     if (!view) return;
+    if (!sentAt) saveVerification(root, data);
     var token = view.querySelector('[name="flow_token"]');
     var email = view.querySelector('[data-ui-email]');
     var title = view.querySelector('[data-ui-verification-title]');
@@ -625,7 +687,7 @@
     switchView(root, 'verify');
     var form = view.querySelector('form');
     if (form) status(form, data.message || '', 'success');
-    cooldown(root);
+    cooldown(root, sentAt);
   }
 
   function clearLinkSession(button) {
@@ -797,6 +859,7 @@
       if (codeInput) {
         codeInput.required = true;
         codeInput.value = '';
+        codeInput.setAttribute('inputmode', method === 'recovery' ? 'text' : 'numeric');
         codeInput.placeholder = method === 'recovery' ? recoveryLabel : frontendString('oneTimeCode', 'One-time code');
         window.setTimeout(function () { codeInput.focus(); }, 50);
       }
@@ -807,14 +870,16 @@
     });
   }
 
-  function cooldown(root) {
+  function cooldown(root, sentAt) {
     var btn = root.querySelector('[data-ui-resend]');
     if (!btn) return;
     var remaining = parseInt(HMDIA_Login_Frontend.resendSeconds, 10) || 60;
-    btn.disabled = true;
+    if (sentAt) remaining -= Math.max(0, Math.floor((Date.now() - sentAt) / 1000));
     var baseLabel = btn.getAttribute('data-ui-resend-base') || HMDIA_Login_Frontend.strings.resend;
-    btn.textContent = baseLabel + ' (' + remaining + 's)';
     if (btn._savTimer) clearInterval(btn._savTimer);
+    btn.disabled = remaining > 0;
+    btn.textContent = remaining > 0 ? baseLabel + ' (' + remaining + 's)' : baseLabel;
+    if (remaining <= 0) return;
     btn._savTimer = setInterval(function () {
       remaining -= 1;
       if (remaining <= 0) {
@@ -828,6 +893,7 @@
   }
 
   function expireVerification(root, form, message) {
+    forgetVerification();
     var view = root.querySelector('[data-view="verify"]');
     if (!view) return;
     var submit = view.querySelector('.ui-submit');
@@ -975,21 +1041,20 @@
 
     status(form, '', '');
     passkeyStatus(root.querySelector('[data-ui-passkey-login-status]'), '', '');
-    if (method === 'password' && passwordInput) {
-      window.setTimeout(function () {
-        if (initialRender) {
-          // Leave focus where the visitor or browser has already placed it.
-          var focused = document.activeElement;
-          if (focused && focused !== document.body && focused !== document.documentElement) return;
-          if (!methodInput || methodInput.value !== 'password' ||
-              !document.documentElement.contains(passwordInput) || passwordInput.matches(':disabled') ||
-              !passwordInput.getClientRects().length || window.getComputedStyle(passwordInput).visibility !== 'visible') return;
-        }
-        passwordInput.focus();
-      }, 30);
-    } else if (activeIdentityInput) {
-      window.setTimeout(function () { activeIdentityInput.focus(); }, 30);
-    }
+    // Start in the first empty field. On a touch screen, focus on page load would open the keyboard.
+    var focusInput = method === 'password' && passwordInput && activeIdentityInput && activeIdentityInput.value ? passwordInput : activeIdentityInput;
+    if (!focusInput || (initialRender && window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) return;
+    window.setTimeout(function () {
+      if (initialRender) {
+        // Leave focus where the visitor or browser has already placed it.
+        var focused = document.activeElement;
+        if (focused && focused !== document.body && focused !== document.documentElement) return;
+        if (!methodInput || methodInput.value !== method ||
+            !document.documentElement.contains(focusInput) || focusInput.matches(':disabled') ||
+            !focusInput.getClientRects().length || window.getComputedStyle(focusInput).visibility !== 'visible') return;
+      }
+      focusInput.focus();
+    }, 30);
   }
 
   function submitPasskeyLogin(root, loginForm) {
@@ -1245,6 +1310,7 @@
       var restartVerification = e.target.closest('[data-ui-verification-restart]');
       if (restartVerification) {
         e.preventDefault();
+        forgetVerification();
         var verifyView = root.querySelector('[data-view="verify"]');
         var verifyForm = verifyView ? verifyView.querySelector('[data-ui-form="verify"]') : null;
         var tokenInput = verifyForm ? verifyForm.querySelector('[name="flow_token"]') : null;
@@ -1260,6 +1326,7 @@
       var backVerification = e.target.closest('[data-ui-verification-back]');
       if (backVerification) {
         e.preventDefault();
+        forgetVerification();
         var backVerifyView = root.querySelector('[data-view="verify"]');
         var backVerifyForm = backVerifyView ? backVerifyView.querySelector('[data-ui-form="verify"]') : null;
         var backTokenInput = backVerifyForm ? backVerifyForm.querySelector('[name="flow_token"]') : null;
@@ -1290,6 +1357,8 @@
           if (res.success) {
             status(verify, res.data.message, 'success');
             cooldown(root);
+            var step = savedVerification();
+            if (step && step.data && step.data.token === token.value) saveVerification(root, step.data);
           } else {
             var resendMessage = (res.data && res.data.message) || HMDIA_Login_Frontend.strings.genericError;
             if (res.data && res.data.code === 'invalid_flow') {
@@ -1407,6 +1476,7 @@
             return;
           }
 
+          if (kind === 'verify') forgetVerification();
           if (res.data && res.data.verification) {
             beginVerification(root, res.data);
             return;
@@ -1457,6 +1527,8 @@
         methods: initialTwoFactorView.getAttribute('data-ui-initial-2fa-methods') || '',
         message: ''
       });
+    } else {
+      restoreVerification(root);
     }
 
   }

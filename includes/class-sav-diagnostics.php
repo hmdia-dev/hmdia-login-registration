@@ -8,19 +8,59 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class HMDIA_Registration_Diagnostics {
     private const MAIL_FAILURE_TRANSIENT = 'hmdia_registration_mail_failure';
+    private const MAIL_NOTICE_META = 'hmdia_registration_mail_notice_dismissed';
+    private const MAIL_NOTICE_ACTION = 'hmdia_registration_dismiss_mail_notice';
 
     public function __construct() {
+        if ( wp_doing_ajax() ) {
+            add_action( 'wp_ajax_hmdia_registration_cache_probe', array( __CLASS__, 'cache_probe_targets' ) );
+        }
         add_action( 'admin_post_hmdia_registration_export_diagnostics', array( $this, 'export' ) );
         add_action( 'admin_post_hmdia_registration_emergency_reset', array( $this, 'handle_emergency_reset' ) );
         add_action( 'hmdia_email_sent', array( $this, 'record_mail_failure' ), 10, 1 );
+        add_action( 'admin_notices', array( $this, 'render_mail_failure_notice' ) );
+        add_action( 'admin_post_' . self::MAIL_NOTICE_ACTION, array( $this, 'dismiss_mail_failure_notice' ) );
         add_action( 'init', array( $this, 'register_cli' ), 99 );
     }
 
     /** Record only a short-lived failure flag from the HMDIA account mailer. */
     public function record_mail_failure( $sent ) {
-        if ( false === $sent ) {
-            set_transient( self::MAIL_FAILURE_TRANSIENT, 1, DAY_IN_SECONDS );
+        if ( false === $sent && ! get_transient( self::MAIL_FAILURE_TRANSIENT ) ) {
+            set_transient( self::MAIL_FAILURE_TRANSIENT, time(), DAY_IN_SECONDS );
         }
+    }
+
+    public static function clear_mail_failure() {
+        delete_transient( self::MAIL_FAILURE_TRANSIENT );
+    }
+
+    public function render_mail_failure_notice() {
+        $screen = get_current_screen();
+        if ( ! $screen || ! in_array( $screen->id, array( 'dashboard', 'plugins', 'users', 'toplevel_page_hmdia-registration-settings' ), true ) || ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        $failure = (string) get_transient( self::MAIL_FAILURE_TRANSIENT );
+        if ( '' === $failure || $failure === (string) get_user_meta( get_current_user_id(), self::MAIL_NOTICE_META, true ) ) {
+            return;
+        }
+        ?>
+        <div class="notice notice-error hmdia-registration-admin-notice" data-hmdia-mail-notice>
+            <p><strong><?php esc_html_e( 'Your site could not send an email.', 'hmdia-login-registration' ); ?></strong> <?php esc_html_e( 'Sign-in codes, Magic Links and password reset links may not arrive. Check your mail settings.', 'hmdia-login-registration' ); ?></p>
+            <p>
+                <a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=hmdia-registration-settings#tools-diagnostics' ) ); ?>"><?php esc_html_e( 'Open Diagnostics', 'hmdia-login-registration' ); ?></a>
+                <a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=' . self::MAIL_NOTICE_ACTION ), self::MAIL_NOTICE_ACTION ) ); ?>"><?php esc_html_e( 'Dismiss', 'hmdia-login-registration' ); ?></a>
+            </p>
+        </div>
+        <?php
+    }
+
+    public function dismiss_mail_failure_notice() {
+        if ( ! current_user_can( 'manage_options' ) || ! wp_verify_nonce( HMDIA_Registration_Security::nonce_value(), self::MAIL_NOTICE_ACTION ) ) {
+            wp_die( esc_html__( 'Security verification expired. Refresh the page and try again.', 'hmdia-login-registration' ), '', array( 'response' => 403 ) );
+        }
+        update_user_meta( get_current_user_id(), self::MAIL_NOTICE_META, (string) get_transient( self::MAIL_FAILURE_TRANSIENT ) );
+        wp_safe_redirect( wp_get_referer() ?: admin_url() );
+        exit;
     }
 
     /**
@@ -349,6 +389,22 @@ final class HMDIA_Registration_Diagnostics {
         );
     }
 
+    public static function render_cache_probe() {
+        if ( current_user_can( 'manage_options' ) ) {
+            require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-cache-probe.php';
+            HMDIA_Registration_Cache_Probe::render();
+        }
+    }
+
+    public static function cache_probe_targets() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( null, 403 );
+        }
+        check_ajax_referer( 'hmdia_registration_cache_probe', 'nonce' );
+        require_once HMDIA_REGISTRATION_DIR . 'includes/class-hmdia-registration-cache-probe.php';
+        wp_send_json_success( HMDIA_Registration_Cache_Probe::targets() );
+    }
+
     /** Cache setup guidance; does not test or change another cache's settings. */
     public static function render_cache_compatibility() {
         if ( ! current_user_can( 'manage_options' ) || ! class_exists( 'HMDIA_Registration_Cache_Compatibility' ) || ! class_exists( 'HMDIA_Registration_Cache_Guidance' ) ) {
@@ -480,8 +536,8 @@ final class HMDIA_Registration_Diagnostics {
             'reg_show_phone'                         => 0,
             'reg_required_icon_phone'                => 0,
             'reg_show_password_confirm'              => 0,
-            'login_identity'                         => 'email',
-            'login_show_username'                    => 0,
+            'login_identity'                         => 'username_email',
+            'login_show_username'                    => 1,
             'login_show_password'                    => 1,
             'passkey_passwordless_enabled'           => 0,
             'two_factor_enabled'                     => 0,

@@ -3644,7 +3644,8 @@ body .hmdia-account-image-help-popover>span:where([data-hmdia-form-design],[data
   left: var(--ui-date-left,12px) !important;
   right: auto !important;
   bottom: auto !important;
-  display: block !important;
+  display: flex !important;
+  flex-direction: column !important;
   width: var(--ui-date-width,340px) !important;
   min-width: 0 !important;
   max-width: calc(100vw - 24px) !important;
@@ -3662,14 +3663,30 @@ body .hmdia-account-image-help-popover>span:where([data-hmdia-form-design],[data
   text-align: start !important;
   box-sizing: border-box !important;
   box-shadow: 0 18px 50px rgba(15,23,42,.20) !important;
-  overflow: auto !important;
+  overflow: hidden !important;
   overscroll-behavior: contain !important;
   pointer-events: auto !important;
   outline: none !important;
 }
 .ui-date-portal .ui-date-popup[hidden]:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)),
-.ui-date-portal .ui-date-month-year[hidden]:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)) {
+.ui-date-portal .ui-date-month-year[hidden]:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)),
+.ui-date-portal .ui-date-grid[hidden]:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)),
+.ui-date-portal .ui-date-weekdays[hidden]:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)) {
   display: none !important;
+}
+.ui-date-portal .ui-date-header:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)),
+.ui-date-portal .ui-date-weekdays:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)),
+.ui-date-portal .ui-date-footer:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)) {
+  flex: none !important;
+}
+.ui-date-portal .ui-date-grid:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)),
+.ui-date-portal .ui-date-month-year:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)) {
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+}
+.ui-date-portal .ui-date-grid:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)) {
+  grid-auto-rows: max-content !important;
 }
 .ui-date-portal .ui-date-header:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)) {
   display: grid !important;
@@ -3971,6 +3988,25 @@ body .hmdia-account-image-help-popover>span:where([data-hmdia-form-design],[data
 .ui-date-portal .ui-date-day:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)) {
   min-height: 36px !important;
   padding: 7px 1px !important;
+}
+}
+@media(max-height:460px) {
+.ui-date-portal .ui-date-popup:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)) {
+  padding: 8px 12px !important;
+}
+.ui-date-portal .ui-date-header:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)) {
+  margin-bottom: 4px !important;
+}
+.ui-date-portal .ui-date-weekdays>span:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)) {
+  min-height: 21px !important;
+}
+.ui-date-portal .ui-date-day:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)) {
+  min-height: 32px !important;
+  padding: 6px 1px !important;
+}
+.ui-date-portal .ui-date-footer:where([data-hmdia-form-design],[data-hmdia-form-design] *):not(:where(.ui-account-custom-content :not([data-hmdia-form-design],.ui-account-custom-content [data-hmdia-form-design] *),.ui-captcha *)) {
+  margin-top: 6px !important;
+  padding-top: 6px !important;
 }
 }
 @media(forced-colors:active) {

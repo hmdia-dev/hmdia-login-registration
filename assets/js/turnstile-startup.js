@@ -28,6 +28,23 @@
     return strings.turnstileError || 'Cloudflare Turnstile could not complete verification. Please refresh and try again.';
   }
 
+  // A finished check only removes messages about the check itself. Sign-in errors
+  // and success messages stay, because a submitted form starts a new check.
+  function clearCheckMessage(form) {
+    var el = form && form.querySelector('.ui-status, .ui-native-captcha-status');
+    if (!el || !el.textContent) return;
+    var strings = messages();
+    if ([
+      strings.captchaRequired || 'Please complete the security verification.',
+      strings.captchaLoading || 'Security verification is still loading. Please try again.',
+      strings.captchaLoadError || 'Security verification could not load. Please refresh and try again.',
+      'Cloudflare Turnstile could not load. Please refresh and try again.',
+      errorMessage('110200'),
+      errorMessage('110100'),
+      errorMessage('')
+    ].indexOf(el.textContent) !== -1) status(form, '', '');
+  }
+
   function render() {
     if (!window.turnstile || typeof window.turnstile.render !== 'function') {
       if (apiFailed) document.querySelectorAll(selector).forEach(function (el) {
@@ -58,7 +75,7 @@
           'refresh-timeout': 'auto',
           callback: function () {
             el.dataset.uiCaptchaState = 'ready';
-            status(form, '', '');
+            clearCheckMessage(form);
           },
           'before-interactive-callback': function () {
             el.dataset.uiCaptchaState = 'interactive';

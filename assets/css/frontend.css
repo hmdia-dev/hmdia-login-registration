@@ -719,3 +719,8 @@ html.ui-woo-popup-open{overflow:hidden}
 @media (scripting: enabled) {
   .ui-wrap .hmdia-form-noscript-notice {display:none!important}
 }
+
+.ui-notice.hmdia-closable{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ui-notice.hmdia-closable .hmdia-close-message{all:unset;box-sizing:border-box;flex:0 0 28px;width:28px;height:28px;margin-block:-4px;margin-inline-end:-4px;border-radius:7px;color:#15803d;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ui-notice.hmdia-closable .hmdia-close-message:hover{background:rgba(21,128,61,.09)}
+.ui-notice.hmdia-closable .hmdia-close-message:focus-visible{outline:2px solid #15803d;outline-offset:1px}

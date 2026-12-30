@@ -4,7 +4,7 @@ Tags: user registration, passkeys, magic link, otp, passwordless
 Requires at least: 6.4
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 2.4.1
+Stable tag: 2.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -173,6 +173,14 @@ When an SMS code is requested, the plugin sends the recipient's phone number, co
 10. Traffic analytics.
 
 == Changelog ==
+
+= 2.4.2 =
+
+* Added an Orders link and a sign-in destination for WooCommerce customers.
+* Added a dashboard notice when account emails cannot be sent.
+* Improved compatibility with caching plugins and reduced memory use.
+* Fixed form messages disappearing when Cloudflare Turnstile is on.
+* Clearer messages and other small improvements.
 
 = 2.4.1 =
 

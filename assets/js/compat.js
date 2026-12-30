@@ -269,7 +269,50 @@
     return true;
   }
 
+  // Browsers describe a lost connection in technical, untranslated text.
+  function request(url, options) {
+    return window.fetch(url, options).catch(function (error) {
+      if (error && error.name === 'AbortError') throw error;
+      var failure = new Error(window.HMDIA_Registration_Compat.offline || 'No connection. Check your internet and try again.');
+      failure.offline = true;
+      throw failure;
+    });
+  }
+
+  function failureText(error, fallback) {
+    return error && error.offline ? error.message : fallback;
+  }
+
+  // One-time codes contain only digits. Copied codes often include spaces.
+  function codeInput(target) {
+    return target && target.matches && target.matches('input[autocomplete="one-time-code"][inputmode="numeric"]') ? target : null;
+  }
+  document.addEventListener('paste', function (event) {
+    var input = codeInput(event.target);
+    var clipboard = event.clipboardData || window.clipboardData;
+    var digits = input && clipboard ? String(clipboard.getData('text') || '').replace(/\D+/g, '') : '';
+    if (!digits) return;
+    event.preventDefault();
+    input.value = input.maxLength > 0 ? digits.slice(0, input.maxLength) : digits;
+    input.dispatchEvent(new window.CustomEvent('input', { bubbles: true }));
+  }, true);
+  document.addEventListener('input', function (event) {
+    var input = codeInput(event.target);
+    if (input && /\D/.test(input.value)) input.value = input.value.replace(/\D+/g, '');
+  }, true);
+
+  document.addEventListener('click', function (event) {
+    var close = event.target && event.target.closest ? event.target.closest('[data-hmdia-close-message]') : null;
+    if (close) close.parentNode.remove();
+  });
+  // The sign-out message belongs to this visit only, not to a reload or a shared address.
+  if (/[?&]hmdia_registration_signed_out=/.test(window.location.search) && window.history.replaceState) {
+    window.history.replaceState(window.history.state, '', updateQuery(window.location.href, '', null, ['hmdia_registration_signed_out']));
+  }
+
   window.HMDIA_Registration_Compat = window.HMDIA_Registration_Compat || {};
+  window.HMDIA_Registration_Compat.request = request;
+  window.HMDIA_Registration_Compat.failureText = failureText;
   window.HMDIA_Registration_Compat.queryParam = queryParam;
   window.HMDIA_Registration_Compat.updateQuery = updateQuery;
   window.HMDIA_Registration_Compat.appendFormToParams = appendFormToParams;

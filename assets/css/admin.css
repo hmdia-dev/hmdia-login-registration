@@ -12787,6 +12787,13 @@ html.sav-design-confirm-open{overflow:hidden!important}
 }
 .sav-admin-wrap .sav-diagnostics-section .sav-section-help{display:block!important;margin:0!important;color:#64748b;font-size:12px;line-height:1.55}
 .sav-admin-wrap .sav-diagnostics-section .sav-field{margin:0!important}
+.sav-admin-wrap .hmdia-link-forms-hint{margin:12px 0 0;padding:10px 13px;border:1px solid #f3d9a4;border-radius:8px;background:#fff8eb;color:#7c4a03;font-size:13px;line-height:1.5}
+.sav-admin-wrap .hmdia-link-forms-hint a{color:#4338ca;font-weight:600}
+.sav-admin-wrap .hmdia-cache-probe-heading{display:flex;align-items:center;justify-content:space-between;gap:10px 18px}
+.sav-admin-wrap .hmdia-cache-probe-heading h3{margin:0!important;font-size:14px!important;font-weight:600!important}
+.sav-admin-wrap .hmdia-cache-probe-heading .button{flex:0 0 auto;min-height:36px;padding:0 14px;border:1px solid #d5d9e2;border-radius:8px;background:#fff;box-shadow:none;color:#1f2937;font-weight:600}
+.sav-admin-wrap .hmdia-cache-probe-heading .button:is(:hover,:focus){border-color:#a5b4fc;background:#f8faff;color:#4338ca}
+@media(max-width:600px){.sav-admin-wrap .hmdia-cache-probe-heading{align-items:flex-start;flex-direction:column}}
 .sav-admin-wrap .sav-tools-settings-panel[data-tools-settings-panel="diagnostics"] .sav-cache-compatibility{gap:8px}
 .sav-admin-wrap .sav-cache-exclusion-pages{min-width:0;display:grid;gap:6px}
 .sav-admin-wrap .sav-cache-exclusion-pages h4{margin:0!important;font-size:13px!important;font-weight:600!important}
